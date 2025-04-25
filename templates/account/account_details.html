@@ -1,0 +1,754 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load i18n %}  {# Important: Load i18n for translations #}
+
+{% block content %}
+    <style>
+        .emp-profile{
+            padding: 3%;
+            margin-top: 3%;
+            margin-bottom: 3%;
+            border-radius: 0.5rem;
+            background: #fff;
+        }
+        .profile-head h5{
+            color: #333;
+        }
+        .profile-head h6{
+            color: #0062cc;
+        }
+        .profile-edit-btn{
+            border: none;
+            border-radius: 1.5rem;
+            width: 70%;
+            /*padding: 2%;*/
+            font-weight: 600;
+            color: #6c757d;
+            cursor: pointer;
+        }
+        .proile-rating{
+            font-size: 12px;
+            color: #818182;
+            margin-top: 5%;
+        }
+        .proile-rating span{
+            color: #495057;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .profile-content .nav-tabs{
+            margin-bottom: 32px;
+        }
+        .profile-content .nav-tabs .nav-link{
+            font-weight:600;
+            border: none;
+        }
+        .profile-content .nav-tabs .nav-link.active{
+            border: none;
+            border-bottom:2px solid #0062cc;
+        }
+        .profile-work{
+            padding: 14%;
+            margin-top: -15%;
+        }
+        .profile-work p{
+            font-size: 12px;
+            color: #818182;
+            font-weight: 600;
+            margin-top: 10%;
+        }
+        .profile-work a{
+            text-decoration: none;
+            color: #495057;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .profile-work ul{
+            list-style: none;
+        }
+        .profile-tab label{
+            font-weight: 600;
+        }
+        .profile-tab p{
+            font-weight: 600;
+            color: #0062cc;
+        }
+        .scrolling-tabs {
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+    </style>
+    {% comment %} <style>
+        .scrolling-tabs::-webkit-scrollbar {
+            height: 6px;
+        }
+        .scrolling-tabs::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+    </style> {% endcomment %}
+
+    <div style="height:40px">
+    </div>
+
+    <div class="container emp-profile mt-5">
+        {% include "partials/_alerts.html" with time=6000%}
+        <div class="row w-100" style="background-color: none;">
+            <div class="col-md-5">
+                <div class="profile-head">
+                    <h5>
+                       {{  user.first_name  }} {{  user.last_name  }} 
+                               {% if tier == 'Gold' %}
+                                   <img src="{% static 'assets/img/gold.png' %}"width="40" alt="Gold Tier" class="tier-icon">
+                               {% elif tier == 'Silver' %}
+                                   <img src="{% static 'assets/img/silver.png' %}" width="40" alt="Silver Tier" class="tier-icon">
+                               {% elif tier == 'Bronze' %}
+                                   <img src="{% static 'assets/img/bronze.png' %}" width="40" alt="Bronze Tier" class="tier-icon">
+                               {% else %}
+                                   <img src="{% static 'assets/img/newbie.png' %}" width="40" alt="No Tier" class="tier-icon">
+                               {% endif %}
+                    </h5>
+                            
+                    {% if user.title %}
+                        <h6>
+                            {{  user.title  }}
+                        </h6>
+                    {% else %}
+                        <p class="text-danger">
+                            {% trans "Edit profile to add your profession" %}
+                        </p>
+                    {% endif %}
+                            
+                    <p class="proile-rating">
+                                <span></span>
+                            </p>
+                </div>
+            </div>
+                    
+
+            <div class="col-md-7">
+                <div class="1">
+                    <a class="profile-edit-btn" href="{% url 'profile' %}">
+                        <span class="me-2"><i class="bi bi-pencil-square"></i></span>
+                        {% trans "Edit Profile" %}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div style="height:32px">
+        </div>
+
+        <div class="profile-content">
+            <ul class="nav nav-tabs scrolling-tabs flex-nowrap" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-3 active" id="projects-tab" data-bs-target="#projects" data-bs-toggle="tab" role="tab" aria-controls="projects" aria-selected="false">
+                        {% trans "My projects" %}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-3" id="projects-tab" data-bs-target="#investment" data-bs-toggle="tab" role="tab" aria-controls="projects" aria-selected="false">
+                        {% trans "My investment" %}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-3" id="profile-tab" data-bs-target="#profile" data-bs-toggle="tab" role="tab" aria-controls="profile" aria-selected="true">
+                        {% trans "About" %}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-3" id="request-tab" data-bs-target="#request" data-bs-toggle="tab" role="tab" aria-controls="request" aria-selected="true">
+                        {% trans "Investment Request" %}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-3" id="application-tab" data-bs-target="#application" data-bs-toggle="tab" role="tab" aria-controls="application" aria-selected="true">
+                        {% trans "Application" %}
+                    </button>
+                </li>
+                {% if user.investorprofile or user.partnerprofile or user.mentorprofile %}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="request-tab" data-bs-target="#my_request" data-bs-toggle="tab" role="tab" aria-controls="my_request" aria-selected="true">
+                            {% trans "My Investment Request" %}
+                        </button>
+                    </li>
+                {% endif %}
+            </ul>
+
+            <div class="col-md-12">
+                <div class="tab-content profile-tab" id="myTabContent">
+
+                    <!-- About Tab -->
+                    <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label>
+                                    {% trans "Name" %}
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <p>{{ user.first_name }} {{ user.last_name }}</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label>
+                                    {% trans "Email" %}
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <p>{{ user.email }}</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label>
+                                    {% trans "Phone" %}
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <p>123 456 7890</p>
+                            </div>
+                        </div>
+
+                        {% if user.investorprofile.interests %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label>
+                                        {% trans "Interests" %}
+                                    </label>
+                                </div>
+                                <div class="col-md-6">
+                                    <p>{{ user.investorprofile.interests }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if user.title %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label>
+                                        {% trans "Profession" %}
+                                    </label>
+                                </div>
+                                <div class="col-md-6">
+                                    <p>{{ user.title }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if user.investorprofile.preferred_domains %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label>
+                                        {% trans "Preferred Domains" %}
+                                    </label>
+                                </div>
+                                <div class="col-md-6">
+                                    <p>{{ user.investorprofile.preferred_domains }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <!-- End About Tab -->
+
+                    <!-- My Projects Tab -->
+                    <div class="tab-pane fade show active" id="projects" role="tabpanel" aria-labelledby="projects-tab" tabindex="0">
+                        <section class="values section">
+                            <div class="container">
+                                <div class="row gy-6">
+                                    {% if page_obj %}
+                                        {% for pr in page_obj %}
+                                        <div class="col-lg-4 mb-3" data-aos="fade-up" data-aos-delay="100">
+                                          <div class="card">
+                                            <div class="d-flex justify-content-center align-items-center">
+                                                <img src="{{pr.logo.url}}" width="150" height="150" class="img-fluid" alt="">
+                                                </div>
+                                                <h3>{{pr.title}} 
+                                                    {% if pr.get_status_display == "Active" %}
+                                                    <i class="bi bi-patch-check-fill"></i>
+                                                    {% endif %}
+                                                </h3>  
+                                                <div>
+
+                                                    {% if pr.status == "ACTIVE" %}
+                                                    <button type="submit" name="accept" value="accept" class="btn btn-success mt-2 text-white">
+                                                        {% trans "Accepted" %}
+                                                    </button>
+                                                {% elif pr.status == "PENDING" %}
+                                                    <button type="submit" name="accept" value="accept" class="btn btn-warning mt-2 text-white">
+                                                        {% trans "Pending" %}
+                                                    </button>
+                                                {% else %}
+                                                    <button type="submit" name="accept" value="accept" class="btn btn-danger mt-2 text-white">
+                                                        {% trans "Rejected" %}
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                            <div class="">
+                                                <hr>
+                                                {% if pr.status == "ACTIVE" %}
+                                                    <a href="{% url 'project_details' pr.pk %}" class="read-more stretched-link">
+                                                        <span>{% trans "Read More" %}</span>
+                                                        <i class="bi bi-arrow-right"></i>
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                            
+                                          </div>
+                                        </div><!-- End Card Item -->
+                                        {% endfor %}
+                                    {% else %}
+                                        <div class="d-flex justify-content-center">
+                                            <div class="ms-5 col-12">
+                                                <h1 class="text-center">
+                                                    {% trans "No Project submitted" %}
+                                                </h1>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                        <div class="pagination">
+                                            {% if page_obj.has_previous %}
+                                              <a href="?page={{ page_obj.previous_page_number }}" class="pagination-button prev-next">&laquo; Prev</a>
+                                            {% else %}
+                                              <span class="pagination-button prev-next disabled">&laquo; Prev</span>
+                                            {% endif %}
+                                          
+                                            {% for pagenum in page_obj.paginator.page_range %}
+                                              {% if pagenum == page_obj.number %}
+                                                <span class="pagination-button number active">{{ pagenum }}</span>
+                                              {% else %}
+                                                <a href="?page={{ pagenum }}" class="pagination-button number">{{ pagenum }}</a>
+                                              {% endif %}
+                                            {% endfor %}
+                                          
+                                            {% if page_obj.has_next %}
+                                              <a href="?page={{ page_obj.next_page_number }}" class="pagination-button prev-next">Next &raquo;</a>
+                                            {% else %}
+                                              <span class="pagination-button prev-next disabled">Next &raquo;</span>
+                                            {% endif %}
+                                          </div>
+                                       
+                                      </div>                         
+                                    </div>                             
+                                  </section><!-- /Values Section -->
+                            </div>
+
+                    <!-- My Investment Tab -->
+                    <div class="tab-pane fade" id="investment" role="tabpanel" aria-labelledby="profile-tab" tabindex="0">
+                        <div class="col-md-12 text-center d-flex justify-content-end">
+                            <div class="col-8 ps-4">
+                            </div>
+                        </div>
+                        <section class="values section">
+                            <div class="container">
+                                <div class="row gy-6">
+                                    {% if user.investorprofile %}
+                                        {% if page_obj2 %}
+                                            {% for pr in page_obj2 %}
+                                                <div class="col-lg-4 mb-3" data-aos="fade-up" data-aos-delay="100">
+                                                    <a href="{% url 'project_details' pr.pk %}">
+                                                        <div class="card">
+                                                            <img src="{{ pr.logo.url }}" class="img-fluid" alt="">
+                                                            <h3>{{ pr.title }}</h3>
+                                                            <div>
+                                                                <p>${{ pr.total_investment }} {% trans "investment" %}</p>
+                                                            </div>
+                                                        </div>
+                                                    </a>
+                                                </div><!-- End Card Item -->
+                                            {% endfor %}
+                                        {% else %}
+                                            <div class="d-flex justify-content-end">
+                                                <div class="col-4 me-2">
+                                                    <h1>
+                                                        {% trans "No investment" %}
+                                                    </h1>
+                                                </div>
+                                                <div class="col-1">
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="d-flex justify-content-center">
+                                            <div class="col-4 text-center">
+                                                <a type="button" href="{% url 'investor_application' %}" class="btn mt-2 text-white" id="button-allauth">
+                                                    {% trans "Become an investor" %}
+                                                </a>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </section><!-- /Values Section -->
+                    </div>
+                    <!-- End My Investment Tab -->
+
+                            <div class="tab-pane fade" id="request" role="tabpanel" aria-labelledby="request-tab" tabindex="0">
+                         
+                                <section class="values section">
+
+                                    <div class="container">
+                                
+                                      <div class="row gy-6">
+                                        {% if investment_request %}
+                                       {% for i in investment_request %}
+                                       
+                                      
+                                        <div class="col-lg-4 mb-3">
+                                           
+                                          <div class="card">
+                                            <h3> 
+                                                {% trans "Request" %} {{ i.investment_type }} {% trans "for" %}
+                                            </h3>
+                                            <h4>{{i.project.title}}</h4>
+                                            <div class=" ">
+                                                {% trans "Made by" %}
+                                                {% if "Investor" in i.get_investment_type_display%}
+                                                <a href="{% url "investor_profile_details" i.user.pk %}">{{i.user.first_name}} {{i.user.last_name}}</a>
+                                                {% elif "Mentor" in i.get_investment_type_display %}
+                                                <a href="{% url "mentor_profile_details" i.user.pk %}">{{i.user.first_name}} {{i.user.last_name}}</a>
+                                                {% else %}
+                                                <a href="{% url "partner_profile_details" i.user.pk %}">{{i.user.first_name}} {{i.user.last_name}}</a>
+                                                {% endif %}
+                                                
+                                                <hr>
+                                                {% if i.status == "ACTIVE" %}
+                                                <div class="row d-flex justify-content-center">
+                                                    <div class="col-4">
+                                                    <button type="submit" name="accept" value="accept" class="btn btn-success mt-2 text-white" >
+                                                        {% trans "Accepted" %}
+                                                    </button>
+                                                </div>
+                                                <div class="col-4">
+                                                    <form method="post" action="{% url "feedback_client" i.pk %}">
+                                                        {% csrf_token %}
+                                                        <button type="submit" name="accept" value="accept" class="btn mt-2 text-white" id="button-allauth">
+                                                            {% trans "Rate" %}
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                </div>
+                                                {% elif i.status == "PENDING" %}
+                                                            <form method="post" action="{% url 'approve_request' i.pk %}">
+                                                                {% csrf_token %}
+                                                                <button type="submit" name="accept" value="accept" class="btn mt-2 text-white" id="button-allauth">
+                                                                    {% trans "Accept" %}
+                                                                </button>
+                                                                <button type="submit" name="reject" value="reject" class="btn mt-2 text-white btn-danger">
+                                                                    {% trans "Reject" %}
+                                                                </button>
+                                                            </form>
+                                                        {% else %}
+                                                            <button type="submit" value="accept" class="btn btn-danger mt-2 text-white">
+                                                                {% trans "Rejected" %}
+                                                            </button>
+                                                        {% endif %}
+                                           
+                                            </div>
+                                          </div>
+                                        </div><!-- End Card Item -->
+                                        {% endfor %}
+                                    {% else %}
+                                        <div class="d-flex justify-content-end">
+                                            <div class="col-12">
+                                                <h1 class="text-center">
+                                                    {% trans "No investment request" %}
+                                                </h1>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </section><!-- /Values Section -->
+                    </div>
+                    <!-- End Investment Request Tab -->
+
+                    <!-- My Investment Request Tab -->
+                    <div class="tab-pane fade" id="my_request" role="tabpanel" aria-labelledby="my_request-tab" tabindex="0">
+                        <section class="values section">
+                            <div class="container">
+                                <div class="row gy-6">
+                                    {% for i in my_investment_request %}
+                                        <div class="col-lg-4 mb-3">
+                                          <div class="card">
+                                            <h3>
+                                                {% trans "Request" %} {{ i.investment_type }} {% trans "for" %}
+                                            </h3>
+                                            <h4>{{i.project.title}}</h4>
+                                            <div class=" ">
+                                                <hr>
+                                                {% if i.status == "ACTIVE" %}
+                                                <div class="row d-flex justify-content-center">
+                                                    <div class="col-4">
+                                                    <button type="submit" name="accept" value="accept" class="btn btn-success mt-2 text-white" >
+                                                        {% trans "Accepted" %}
+                                                    </button>
+                                                </div>
+                                                <div class="col-4">
+                                                    <form method="post" action="{% url "feedback_project" i.project.pk %}">
+                                                        {% csrf_token %}
+                                                        <button type="submit" name="accept" value="accept" class="btn mt-2 text-white" id="button-allauth">
+                                                            {% trans "Rate" %}
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                                </div>
+                                                {% elif i.status == "PENDING" %}
+                                                <button type="submit" name="accept" value="accept" class="btn btn-warning mt-2 text-white">
+                                                    {% trans "Pending" %}
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" name="accept" value="accept" class="btn btn-danger mt-2 text-white">
+                                                    {% trans "Rejected" %}
+                                                </button>
+                                            {% endif %}
+                                            </form>
+                                            </div>
+                                          </div>
+                                        </div><!-- End Card Item -->
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </section><!-- /Values Section -->
+                    </div>
+                    <!-- End My Investment Request Tab -->
+
+                    <!-- Application Tab -->
+                    <div class="tab-pane fade" id="application" role="tabpanel" aria-labelledby="application-tab" tabindex="0">
+                        <section class="values section" style="padding-top:12px">
+                            <div class="container">
+                                <ul class="nav nav-tabs scrolling-tabs flex-nowrap" id="myAppTab" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link px-5 active" id="mentor-tab" data-bs-target="#mentor" data-bs-toggle="tab" role="tab" aria-controls="mentor" aria-selected="false">
+                                            {% trans "Mentor" %}
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link px-5" id="investor-tab" data-bs-target="#investor" data-bs-toggle="tab" role="tab" aria-controls="investor" aria-selected="false">
+                                            {% trans "Investor" %}
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link px-5" id="partner-tab" data-bs-target="#partner" data-bs-toggle="tab" role="tab" aria-controls="partner" aria-selected="false">
+                                            {% trans "Partner" %}
+                                        </button>
+                                    </li>
+                                </ul>
+
+                                <div class="tab-content application-tab" id="myAppTabContent">
+
+                                    <!-- Mentor Application -->
+                                    <div class="tab-pane fade show active" id="mentor" role="tabpanel" aria-labelledby="mentor-tab" tabindex="0">
+                                        {% if not mentor_app %}
+                                            <h3 class="text-center">
+                                                <a type="button" href="{% url 'mentor_application' %}" class="btn text-white m-2" id="button-allauth">
+                                                    {% trans "Apply" %}
+                                                </a>
+                                                {% trans "to become a Mentor" %}
+                                            </h3>
+                                        {% else %}
+                                            <div class="row text-center">
+                                                {% for m in mentor_app %}
+                                                    <div class="col-lg-4 mb-3">
+                                                        <div class="card">
+                                                            <h3>
+                                                                {% trans "Application for mentor" %} #{{ m.id }}
+                                                            </h3>
+                                                            <h4>{{ m.created_at }}</h4>
+                                                            <div>
+                                                                <hr>
+                                                                {% if m.status == "approved" %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-success mt-2 text-white">
+                                                                        {% trans "Approved" %}
+                                                                    </button>
+                                                                {% elif m.status == "pending" %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-warning mt-2 text-white">
+                                                                        {% trans "Pending" %}
+                                                                    </button>
+                                                                {% else %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-danger mt-2 text-white">
+                                                                        {% trans "Rejected" %}
+                                                                    </button>
+                                                                {% endif %}
+                                                            </div>
+                                                        </div>
+                                                    </div><!-- End Card Item -->
+                                                {% endfor %}
+                                            </div>
+                                            {% for m in mentor_app %}
+                                                {% if m.status == "approved" %}
+                                                    <div class="text-center">
+                                                        <a type="button" href="{% url 'mentor_profile' %}" class="btn text-white m-2" id="button-allauth">
+                                                            {% trans "View Mentor profile" %}
+                                                        </a>
+                                                    </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                    <!-- End Mentor Application -->
+
+                                    <!-- Investor Application -->
+                                    <div class="tab-pane fade" id="investor" role="tabpanel" aria-labelledby="investor-tab" tabindex="0">
+                                        {% if not investor_app %}
+                                            <h3 class="text-center">
+                                                <a type="button" href="{% url 'investor_application' %}" class="btn text-white m-2" id="button-allauth">
+                                                    {% trans "Apply" %}
+                                                </a>
+                                                {% trans "to become an Investor" %}
+                                            </h3>
+                                        {% else %}
+                                            <div class="row text-center">
+                                                {% for m in investor_app %}
+                                                    <div class="col-lg-4 mb-3">
+                                                        <div class="card">
+                                                            <h3>
+                                                                {% trans "Application for investor" %} #{{ m.id }}
+                                                            </h3>
+                                                            <h4>{{ m.created_at }}</h4>
+                                                            <div>
+                                                                <hr>
+                                                                {% if m.status == "approved" %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-success mt-2 text-white">
+                                                                        {% trans "Approved" %}
+                                                                    </button>
+                                                                {% elif m.status == "pending" %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-warning mt-2 text-white">
+                                                                        {% trans "Pending" %}
+                                                                    </button>
+                                                                {% else %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-danger mt-2 text-white">
+                                                                        {% trans "Rejected" %}
+                                                                    </button>
+                                                                {% endif %}
+                                                            </div>
+                                                        </div>
+                                                    </div><!-- End Card Item -->
+                                                {% endfor %}
+                                            </div>
+                                            {% for m in investor_app %}
+                                                {% if m.status == "approved" %}
+                                                    <div class="text-center">
+                                                        <a type="button" href="{% url 'investor_profile' %}" class="btn text-white m-2" id="button-allauth">
+                                                            {% trans "View Investor profile" %}
+                                                        </a>
+                                                    </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                    <!-- End Investor Application -->
+
+                                    <!-- Partner Application -->
+                                    <div class="tab-pane fade" id="partner" role="tabpanel" aria-labelledby="mentor-tab" tabindex="0">
+                                        {% if not partner_app %}
+                                            <h3 class="text-center">
+                                                <a type="button" href="{% url 'partner_application' %}" class="btn text-white m-2" id="button-allauth">
+                                                    {% trans "Apply" %}
+                                                </a>
+                                                {% trans "to become a Partner" %}
+                                            </h3>
+                                        {% else %}
+                                            <div class="row text-center">
+                                                {% for m in partner_app %}
+                                                    <div class="col-lg-4 mb-3">
+                                                        <div class="card">
+                                                            <h3>
+                                                                {% trans "Application for partner" %} #{{ m.id }}
+                                                            </h3>
+                                                            <h4>{{ m.created_at }}</h4>
+                                                            <div>
+                                                                <hr>
+                                                                {% if m.status == "approved" %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-success mt-2 text-white">
+                                                                        {% trans "Approved" %}
+                                                                    </button>
+                                                                {% elif m.status == "pending" %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-warning mt-2 text-white">
+                                                                        {% trans "Pending" %}
+                                                                    </button>
+                                                                {% else %}
+                                                                    <button type="submit" name="accept" value="accept" class="btn btn-danger mt-2 text-white">
+                                                                        {% trans "Rejected" %}
+                                                                    </button>
+                                                                {% endif %}
+                                                            </div>
+                                                        </div>
+                                                    </div><!-- End Card Item -->
+                                                {% endfor %}
+                                            </div>
+                                            {% for m in partner_app %}
+                                                {% if m.status == "approved" %}
+                                                    <div class="text-center">
+                                                        <a type="button" href="{% url 'partner_profile' %}" class="btn text-white m-2" id="button-allauth">
+                                                            {% trans "View Partner profile" %}
+                                                        </a>
+                                                    </div>
+                                                {% endif %}
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                    <!-- End Partner Application -->
+                                </div>
+                            </div>
+                        </section><!-- /Values Section -->
+                    </div>
+                    <!-- End Application Tab -->
+
+                </div>
+            </div>
+        </div>
+        <style>
+            .pagination {
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              gap: 10px; /* Space between buttons */
+              margin: 20px 0; /* Adjust the margin around the pagination */
+            }
+          
+            .pagination-button {
+              display: inline-block;
+              padding: 10px 20px; /* Adjust padding for size */
+              border: 1px solid #4154f1; /* Border width, style, and color */
+              /* background-color: #f8f9fa; /* Button background */
+              color: #4154f1; /* Text color */
+              text-decoration: none; /* Remove underline */
+              font-size: 16px; /* Adjust text size */
+              /* font-weight: bold; */
+              cursor: pointer; /* Pointer cursor on hover */
+              transition: background-color 0.3s ease, color 0.3s ease; /* Smooth hover effect */
+            }
+          
+            /* Circular buttons for numbers */
+            .pagination-button.number {
+              display: flex; /* Flexbox for centering */
+              justify-content: center; /* Horizontal centering */
+              align-items: center; /* Vertical centering */
+              width: 35px;
+              height: 35px;
+              padding: 0; /* Remove padding for perfect circle */
+              border-radius: 50%; /* Circular shape */
+              text-align: center; /* Center text inside the circle */
+            }
+          
+            /* Slightly rounded corners for Prev/Next */
+            .pagination-button.prev-next {
+              border-radius: 40px; /* Rounded corners */
+              padding: 5px 10px; /* Maintain spacing */
+            }
+          
+            /* Hover effect */
+            .pagination-button:hover {
+              background-color: #4154f1; /* Hover background */
+              color: #fff; /* Hover text color */
+            }
+          
+            /* Active button styling */
+            .pagination-button.active {
+              background-color: #4154f1; /* Active button background */
+              color: #fff; /* Active button text color */
+              cursor: default; /* No pointer cursor for active button */
+            }
+          </style>
+{% endblock content %}
