@@ -12,7 +12,7 @@ class Pocket(models.Model):
         on_delete=models.CASCADE, 
         related_name='admin'
     )
-    user = models.ForeignKey(
+    agent = models.ForeignKey(
         User, 
         on_delete=models.CASCADE, 
         related_name='user_pockets'
@@ -26,7 +26,7 @@ class Pocket(models.Model):
     def __str__(self):
         return f"Pocket {self.id} - {self.user} - {self.amount}"
 
-class SavingsPlan(models.Model):
+class SavingPlans(models.Model):
     SAVINGS_TYPE_CHOICES = [
         ('regular', 'Regular Savings'),
         ('irregular', 'Irregular Savings'),
@@ -44,6 +44,7 @@ class SavingsPlan(models.Model):
     period = models.PositiveIntegerField(help_text="Period in days")
     created_at = models.DateTimeField(auto_now_add=True)
     end_at = models.DateTimeField()
+    start_at = models.DateTimeField()
     is_active = models.BooleanField(default=True)
     
     class Meta:
@@ -66,14 +67,8 @@ class SavingsPlan(models.Model):
         super().save(*args, **kwargs)
 
 class Deposit(models.Model):
-    agent = models.ForeignKey(
-        User, 
-        on_delete=models.SET_NULL, 
-        null=True, 
-        related_name='agent_deposits'
-    )
     plan = models.ForeignKey(
-        SavingsPlan, 
+        SavingPlans, 
         on_delete=models.CASCADE, 
         related_name='deposits'
     )
@@ -86,7 +81,7 @@ class Deposit(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
         
     class Meta:
-        ordering = ['-date']
+        ordering = ['-created_at']
     
     def __str__(self):
         return f"Deposit {self.id} - {self.amount} - {self.plan}"
@@ -112,7 +107,25 @@ class Withdrawal(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
         
     class Meta:
-        ordering = ['-date']
+        ordering = ['-created_at']
     
     def __str__(self):
         return f"Withdrawal {self.id} - {self.amount} - {self.user}"
+    
+class Transfer(models.Model):
+    send_user = models.ForeignKey(
+        User, 
+        on_delete=models.SET_NULL, 
+        null=True, 
+        related_name='agent_transfer'
+    )
+    receive_user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='user_transfer'
+    )
+    amount = models.DecimalField(max_digits=100, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+        
+    class Meta:
+        ordering = ['-created_at']

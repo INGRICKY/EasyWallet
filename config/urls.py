@@ -27,6 +27,7 @@ from  django.contrib.sitemaps.views import sitemap
 urlpatterns = i18n_patterns(
     path('',include('pages.urls') ),
     path('accounts/',include('accounts.urls') ),
+    path('savings',include('savings.urls') ),
     path('admin/', admin.site.urls),
 )
 

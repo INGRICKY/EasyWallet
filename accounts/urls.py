@@ -3,4 +3,5 @@ from .views import *
 
 urlpatterns = [
     path('', include('allauth.urls')),
+    path('profile',profile, name="profile")
 ]

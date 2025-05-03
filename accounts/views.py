@@ -4,6 +4,7 @@ from django.contrib import messages
 from .models import User
 from .forms import CustomSignupForm, CustomUserChangeForm,CustomUserCreationForm
 
-def is_admin(user):
-    return user.is_superuser
 
+
+def profile(request):
+    return render(request,'pages/profile.html')

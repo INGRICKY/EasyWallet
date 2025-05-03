@@ -15,3 +15,12 @@ class User(AbstractUser):
 
     def __str__(self):
         return f'{self.email}'
+    
+class UserCode(models.Model):
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='user_code'
+    )
+    secret_code = models.CharField(max_length=128)
+      
