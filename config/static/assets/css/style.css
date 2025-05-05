@@ -807,7 +807,45 @@ a:hover, a:focus {
     background-color: #212026;
     border-left: 3px solid rgba(var(--primary-rgb), 1);
 }
+/* try solde sidebar */
+.balance-card {
+    margin: 10px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6e8efb, #a777e3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
 
+.balance-card:hover {
+    transform: translateY(-3px);
+}
+
+.balance-container {
+    padding: 15px;
+    color: white;
+}
+
+.balance-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.9em;
+    opacity: 0.9;
+}
+
+.balance-header i {
+    margin-right: 8px;
+    font-size: 1.1em;
+}
+
+.balance-amount {
+    font-size: 1.8em;
+    font-weight: bold;
+    margin: 20px 0;
+    letter-spacing: 0.5px;
+}
+
+/* END try solde sidebar */
 
 #main-menu-wrapper li a:hover, #main-menu-wrapper li.open a {
     background-color: rgba(var(--primary-rgb), 1);
@@ -964,7 +1002,7 @@ a:hover, a:focus {
 }
 .page-sidebar .project-info .block1 {
     display: inline-block;
-    height: 40px;
+    height: 60px;
     padding: 8px 0 5px 30px;
 }
 .page-sidebar .project-info .block2 {
