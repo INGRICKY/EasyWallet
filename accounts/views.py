@@ -8,3 +8,9 @@ from .forms import CustomSignupForm, CustomUserChangeForm,CustomUserCreationForm
 
 def profile(request):
     return render(request,'pages/profile.html')
+
+def transactions_view(request):
+    return render(request,'pages/transactions.html')
+
+def notifications_view(request):
+    return render(request,'pages/notifications.html')

@@ -2,10 +2,6 @@
 {% load static %}
 {% block content %}
 
-    
-   
-
-       
         <!--  SIDEBAR - END -->
         <!-- START CONTENT -->
         <section id="main-content" class=" ">
@@ -15,20 +11,7 @@
                     <div class="page-title">
 
                         <div class="float-left">
-                            <h1 class="title">PLANS</h1>                            </div>
-
-                        <div class="float-right d-none">
-                            <ol class="breadcrumb">
-                                <li>
-                                    <a href="index.html"><i class="fa fa-home"></i>Home</a>
-                                </li>
-                                <li>
-                                    <a href="layout-default.html">Layouts</a>
-                                </li>
-                                <li class="active">
-                                    <strong>Default Layout</strong>
-                                </li>
-                            </ol>
+                            <h1 class="title">Mes PLANS</h1>  
                         </div>
 
                     </div>
@@ -36,24 +19,84 @@
                 <div class="clearfix"></div>
 
                 <div class="col-xl-12">
+                    <section class="box">
+                        <header class="panel_header">
+                            <h2 class="title float-left">Epargne Regulier </h2>
+                            <div class="actions panel_actions float-right">
+                                <i class="box_toggle fa fa-chevron-down"></i>
+                            </div>
+                        </header>
+
+                        <div class="content-body" style="padding: 10px">    
+
+                            <div class="row">
+                                
+                                    <div class="col-lg-3 col-md-6 col-12">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-dollar icon-md icon-rounded icon-purple'></i>
+                                            <div class="stats">
+                                                <h4><strong>$3424</strong></h4>
+                                                <span>Profit Today</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                          
+                            </div> <!-- End .row -->	
+
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-xl-12">
                     <section class="box ">
                         <header class="panel_header">
-                            <h2 class="title float-left">Section </h2>
+                            <h2 class="title float-left">Eparge irregulier </h2>
+                            <div class="actions panel_actions float-right">
+                                <i class="box_toggle fa fa-chevron-down"></i>
+                            </div>
+                        </header>
+                        <div class="content-body" style="padding: 10px">    
+
+                            <div class="row">
+                                
+                                    <div class="col-lg-3 col-md-6 col-12">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-dollar icon-md icon-rounded icon-purple'></i>
+                                            <div class="stats">
+                                                <h4><strong>$3424</strong></h4>
+                                                <span>Profit Today</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                          
+                            </div> <!-- End .row -->	
+
+                        </div>
+                    </section>
+                </div>
+
+                <div class="col-xl-12">
+                    <section class="box ">
+                        {% comment %} <header class="panel_header">
+                            <h2 class="title float-left">Effecuter une transaction</h2>
                             <div class="actions panel_actions float-right">
                                 <i class="box_toggle fa fa-chevron-down"></i>
                                 <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
                                 <i class="box_close fa fa-times"></i>
                             </div>
-                        </header>
-                        <div class="content-body">    <div class="row">
-                                <div class="col-lg-12 col-md-12 col-12">
-                                    Your content goes here
+                        </header> {% endcomment %}
+                        <div class="content-body" style="padding: 10px">    
+                            <div class="row justify-content-end">
+                                <div class=" right15 left15">
+                                    <button type="button" class="btn btn-primary btn-corner">Faire un retrait</button>
+                                </div>
+                                <div class=" right15">
+                                    <button type="button" class="btn btn-primary btn-corner">Faire un transfert</button>
                                 </div>
                             </div>
                         </div>
-                    </section></div>
-
-
+                    </section>
+                </div>
             </section>
         </section>
         <!-- END CONTENT -->
