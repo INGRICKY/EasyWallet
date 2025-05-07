@@ -14,3 +14,6 @@ def transactions_view(request):
 
 def notifications_view(request):
     return render(request,'pages/notifications.html')
+
+def agent_space_view(request):
+    return render(request,'agent/agent_space.html')
