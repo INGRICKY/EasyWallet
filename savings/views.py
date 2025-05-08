@@ -1,5 +1,232 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from .models import (
+    PocketAdmin, Pocket, SavingPlans, Deposit, 
+    Withdrawal, Transfer
+)
+from .forms import (
+    PocketAdminForm, PocketForm, SavingPlansForm,
+    DepositForm, WithdrawalForm, TransferForm
+)
 
-# Create your views here.
-def deposit_view(request):
-    return render(request,'agent/deposit.html')
+# PocketAdmin Views
+@login_required
+def pocket_admin_list(request):
+    pockets = PocketAdmin.objects.all()
+    return render(request, 'pocket_admin/list.html', {'pockets': pockets})
+
+@login_required
+def pocket_admin_create(request):
+    if request.method == 'POST':
+        form = PocketAdminForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('pocket_admin_list')
+    else:
+        form = PocketAdminForm()
+    return render(request, 'pocket_admin/form.html', {'form': form})
+
+@login_required
+def pocket_admin_update(request, pk):
+    pocket = get_object_or_404(PocketAdmin, pk=pk)
+    if request.method == 'POST':
+        form = PocketAdminForm(request.POST, instance=pocket)
+        if form.is_valid():
+            form.save()
+            return redirect('pocket_admin_list')
+    else:
+        form = PocketAdminForm(instance=pocket)
+    return render(request, 'pocket_admin/form.html', {'form': form})
+
+@login_required
+def pocket_admin_delete(request, pk):
+    pocket = get_object_or_404(PocketAdmin, pk=pk)
+    if request.method == 'POST':
+        pocket.delete()
+        return redirect('pocket_admin_list')
+    return render(request, 'pocket_admin/confirm_delete.html', {'object': pocket})
+
+# Pocket Views
+@login_required
+def pocket_list(request):
+    pockets = Pocket.objects.all()
+    return render(request, 'pocket/list.html', {'pockets': pockets})
+
+@login_required
+def pocket_create(request):
+    if request.method == 'POST':
+        form = PocketForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('pocket_list')
+    else:
+        form = PocketForm()
+    return render(request, 'pocket/form.html', {'form': form})
+
+@login_required
+def pocket_update(request, pk):
+    pocket = get_object_or_404(Pocket, pk=pk)
+    if request.method == 'POST':
+        form = PocketForm(request.POST, instance=pocket)
+        if form.is_valid():
+            form.save()
+            return redirect('pocket_list')
+    else:
+        form = PocketForm(instance=pocket)
+    return render(request, 'pocket/form.html', {'form': form})
+
+@login_required
+def pocket_delete(request, pk):
+    pocket = get_object_or_404(Pocket, pk=pk)
+    if request.method == 'POST':
+        pocket.delete()
+        return redirect('pocket_list')
+    return render(request, 'pocket/confirm_delete.html', {'object': pocket})
+
+# SavingPlans Views
+@login_required
+def saving_plans_list(request):
+    plans = SavingPlans.objects.all()
+    return render(request, 'saving_plans/list.html', {'plans': plans})
+
+@login_required
+def saving_plans_create(request):
+    if request.method == 'POST':
+        form = SavingPlansForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('saving_plans_list')
+    else:
+        form = SavingPlansForm()
+    return render(request, 'saving_plans/form.html', {'form': form})
+
+@login_required
+def saving_plans_update(request, pk):
+    plan = get_object_or_404(SavingPlans, pk=pk)
+    if request.method == 'POST':
+        form = SavingPlansForm(request.POST, instance=plan)
+        if form.is_valid():
+            form.save()
+            return redirect('saving_plans_list')
+    else:
+        form = SavingPlansForm(instance=plan)
+    return render(request, 'saving_plans/form.html', {'form': form})
+
+@login_required
+def saving_plans_delete(request, pk):
+    plan = get_object_or_404(SavingPlans, pk=pk)
+    if request.method == 'POST':
+        plan.delete()
+        return redirect('saving_plans_list')
+    return render(request, 'saving_plans/confirm_delete.html', {'object': plan})
+
+# Deposit Views
+@login_required
+def deposit_list(request):
+    deposits = Deposit.objects.all()
+    return render(request, 'deposit/list.html', {'deposits': deposits})
+
+@login_required
+def deposit_create(request):
+    if request.method == 'POST':
+        form = DepositForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('deposit_list')
+    else:
+        form = DepositForm()
+    return render(request, 'deposit/form.html', {'form': form})
+
+@login_required
+def deposit_update(request, pk):
+    deposit = get_object_or_404(Deposit, pk=pk)
+    if request.method == 'POST':
+        form = DepositForm(request.POST, instance=deposit)
+        if form.is_valid():
+            form.save()
+            return redirect('deposit_list')
+    else:
+        form = DepositForm(instance=deposit)
+    return render(request, 'deposit/form.html', {'form': form})
+
+@login_required
+def deposit_delete(request, pk):
+    deposit = get_object_or_404(Deposit, pk=pk)
+    if request.method == 'POST':
+        deposit.delete()
+        return redirect('deposit_list')
+    return render(request, 'deposit/confirm_delete.html', {'object': deposit})
+
+# Withdrawal Views
+@login_required
+def withdrawal_list(request):
+    withdrawals = Withdrawal.objects.all()
+    return render(request, 'withdrawal/list.html', {'withdrawals': withdrawals})
+
+@login_required
+def withdrawal_create(request):
+    if request.method == 'POST':
+        form = WithdrawalForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('withdrawal_list')
+    else:
+        form = WithdrawalForm()
+    return render(request, 'withdrawal/form.html', {'form': form})
+
+@login_required
+def withdrawal_update(request, pk):
+    withdrawal = get_object_or_404(Withdrawal, pk=pk)
+    if request.method == 'POST':
+        form = WithdrawalForm(request.POST, instance=withdrawal)
+        if form.is_valid():
+            form.save()
+            return redirect('withdrawal_list')
+    else:
+        form = WithdrawalForm(instance=withdrawal)
+    return render(request, 'withdrawal/form.html', {'form': form})
+
+@login_required
+def withdrawal_delete(request, pk):
+    withdrawal = get_object_or_404(Withdrawal, pk=pk)
+    if request.method == 'POST':
+        withdrawal.delete()
+        return redirect('withdrawal_list')
+    return render(request, 'withdrawal/confirm_delete.html', {'object': withdrawal})
+
+# Transfer Views
+@login_required
+def transfer_list(request):
+    transfers = Transfer.objects.all()
+    return render(request, 'transfer/list.html', {'transfers': transfers})
+
+@login_required
+def transfer_create(request):
+    if request.method == 'POST':
+        form = TransferForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('transfer_list')
+    else:
+        form = TransferForm()
+    return render(request, 'transfer/form.html', {'form': form})
+
+@login_required
+def transfer_update(request, pk):
+    transfer = get_object_or_404(Transfer, pk=pk)
+    if request.method == 'POST':
+        form = TransferForm(request.POST, instance=transfer)
+        if form.is_valid():
+            form.save()
+            return redirect('transfer_list')
+    else:
+        form = TransferForm(instance=transfer)
+    return render(request, 'transfer/form.html', {'form': form})
+
+@login_required
+def transfer_delete(request, pk):
+    transfer = get_object_or_404(Transfer, pk=pk)
+    if request.method == 'POST':
+        transfer.delete()
+        return redirect('transfer_list')
+    return render(request, 'transfer/confirm_delete.html', {'object': transfer})

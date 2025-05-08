@@ -3,8 +3,13 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from datetime import timedelta
+import uuid
 User = get_user_model()
-
+class Status(models.TextChoices):
+        WAITING_VALIDATION = 'WAITING_VALIDATION', ("Waiting validation")
+        CANCEL = 'CANCEL', ("Cancel")
+        COMPLETE = 'COMPLETE', ("Complete")
+        
 class PocketAdmin(models.Model):
     user = models.ForeignKey(
         User, 
@@ -143,3 +148,15 @@ class Transfer(models.Model):
         
     class Meta:
         ordering = ['-created_at']
+
+class Transaction(models.Model):
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='transaction'
+    )
+    order_id = models.CharField(("Order id"), max_length=50,default=uuid.uuid4,unique=True)
+    meta_data = models.JSONField(("Meta data"),null=True,blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    status = models.CharField(('Status'),max_length=25,choices=Status.choices,default=Status.WAITING_VALIDATION,blank=False)
