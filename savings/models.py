@@ -167,6 +167,19 @@ class Deposit(models.Model):
             data[f.name] = [i.id for i in f.value_from_object(self)]
         return data
     
+    def save(self,*args, **kwargs):
+        super(Deposit, self).save(*args, **kwargs)
+        saving_user = User.objects.get(pk=self.plan.user.pk)
+        account = SavingAccount.objects.get(user=saving_user.pk)
+        if self.pocket.amount >= self.amount :
+            self.pocket.amount -= account.amount
+            self.pocket.save()
+            account.amount += self.amount
+            account.save()
+        else:
+            # This should never happen if clean() is called properly
+            raise ValidationError("Insufficient funds detected during save.")    
+    
 class Withdrawal(models.Model):
     agent = models.ForeignKey(
         User, 
@@ -203,6 +216,19 @@ class Withdrawal(models.Model):
         for f in opts.many_to_many:
             data[f.name] = [i.id for i in f.value_from_object(self)]
         return data
+    
+    def save(self,*args, **kwargs):
+        super(Withdrawal, self).save(*args, **kwargs)
+        account = SavingAccount.objects.get(user=self.user.pk)
+
+        if account.amount >= self.amount:
+            self.pocket.amount += account.amount
+            self.pocket.save()
+            account.amount -= self.amount
+            account.save()
+        else:
+            # This should never happen if clean() is called properly
+            raise ValidationError("Insufficient funds detected during save.")   
     
 class Transfer(models.Model):
     send_user = models.ForeignKey(
@@ -259,3 +285,12 @@ class Transaction(models.Model):
         if not self.pk:  # Only set end_at when creating
             self.end_at = timezone.now() + timedelta(days=self.period)
         super().save(*args, **kwargs)
+
+
+class SavingAccount(models.Model):
+    user = models.ForeignKey(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='account'
+    )
+    amount = models.DecimalField(max_digits=100, decimal_places=2)

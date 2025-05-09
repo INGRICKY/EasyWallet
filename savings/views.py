@@ -1,8 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model
+User = get_user_model()
+from django.db import transaction
 from .models import (
     PocketAdmin, Pocket, SavingPlans, Deposit, 
-    Withdrawal, Transfer,Transaction, TansactionType, Status
+    Withdrawal, Transfer,Transaction, TansactionType, Status,SavingAccount
 )
 from .forms import (
     PocketAdminForm, PocketForm, SavingPlansForm,
@@ -127,22 +130,20 @@ def deposit_list(request):
     return render(request, 'deposit/list.html', {'deposits': deposits})
 
 @login_required
+@transaction.atomic 
 def deposit_create(request):
     if request.method == 'POST':
         form = DepositForm(request.POST)
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
-            if pocket.amount >= int(valid_form.amount):
-                pocket.amount = pocket.amount - int(valid_form.amount)
-                pocket.save()
-                valid_form.pocket = pocket
-                deposit_dict= Deposit.to_dict(valid_form)
-                data={
-                    'deposit_dict':deposit_dict,
-                }
-                valid_form.save()
-                Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.DEPOSIT, status=Status.COMPLETE)
+            valid_form.pocket = pocket
+            deposit_dict= Deposit.to_dict(valid_form)
+            data={
+                'deposit_dict':deposit_dict,
+            }
+            valid_form.save()
+            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.DEPOSIT, status=Status.COMPLETE)
 
             return redirect('deposit_list')
     else:
@@ -176,18 +177,22 @@ def withdrawal_list(request):
     return render(request, 'withdrawal/list.html', {'withdrawals': withdrawals})
 
 @login_required
+@transaction.atomic 
 def withdrawal_create(request):
     if request.method == 'POST':
         form = WithdrawalForm(request.POST,current_user=request.user)
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
-            valid_form.pocket = pocket
-            withdrawal_dict= Withdrawal.to_dict(valid_form)
-            data={
-                'withdrawal_dict':withdrawal_dict,
-            }
-            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
+            if pocket.amount >= int(valid_form.amount):
+                pocket.amount = pocket.amount + int(valid_form.amount)
+                pocket.save()
+                valid_form.pocket = pocket
+                withdrawal_dict= Withdrawal.to_dict(valid_form)
+                data={
+                    'withdrawal_dict':withdrawal_dict,
+                }
+                Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
             return redirect('withdrawal_list')
     else:
         form = WithdrawalForm(current_user=request.user)
