@@ -133,12 +133,17 @@ def deposit_create(request):
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
-            valid_form.pocket = pocket
-            deposit_dict= Deposit.to_dict(valid_form)
-            data={
-                'deposit_dict':deposit_dict,
-            }
-            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.DEPOSIT, status=Status.COMPLETE)
+            if pocket.amount >= int(valid_form.amount):
+                pocket.amount = pocket.amount - int(valid_form.amount)
+                pocket.save()
+                valid_form.pocket = pocket
+                deposit_dict= Deposit.to_dict(valid_form)
+                data={
+                    'deposit_dict':deposit_dict,
+                }
+                valid_form.save()
+                Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.DEPOSIT, status=Status.COMPLETE)
+
             return redirect('deposit_list')
     else:
         form = DepositForm()
