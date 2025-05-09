@@ -47,10 +47,9 @@ class SavingPlansForm(forms.ModelForm):
 class DepositForm(forms.ModelForm):
     class Meta:
         model = Deposit
-        fields = ['plan', 'pocket', 'amount']
+        fields = ['plan','amount']
         widgets = {
             'plan': forms.Select(attrs={'class': 'form-control'}),
-            'pocket': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }
 
@@ -60,7 +59,6 @@ class WithdrawalForm(forms.ModelForm):
         fields = ['user', 'pocket', 'amount']
         widgets = {
             'user': forms.Select(attrs={'class': 'form-control'}),
-            'pocket': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }
     def __init__(self,*args, **kwargs ):

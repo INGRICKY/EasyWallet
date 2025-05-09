@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import (
     PocketAdmin, Pocket, SavingPlans, Deposit, 
-    Withdrawal, Transfer,Transaction
+    Withdrawal, Transfer,Transaction, TansactionType, Status
 )
 from .forms import (
     PocketAdminForm, PocketForm, SavingPlansForm,
@@ -131,7 +131,14 @@ def deposit_create(request):
     if request.method == 'POST':
         form = DepositForm(request.POST)
         if form.is_valid():
-            form.save()
+            valid_form = form.save(commit=False)
+            pocket = Pocket.objects.get(agent=request.user)
+            valid_form.pocket = pocket
+            deposit_dict= Deposit.to_dict(valid_form)
+            data={
+                'deposit_dict':deposit_dict,
+            }
+            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.DEPOSIT, status=Status.COMPLETE)
             return redirect('deposit_list')
     else:
         form = DepositForm()
@@ -169,11 +176,13 @@ def withdrawal_create(request):
         form = WithdrawalForm(request.POST,current_user=request.user)
         if form.is_valid():
             valid_form = form.save(commit=False)
+            pocket = Pocket.objects.get(agent=request.user)
+            valid_form.pocket = pocket
             withdrawal_dict= Withdrawal.to_dict(valid_form)
             data={
                 'withdrawal_dict':withdrawal_dict,
             }
-            Transaction.objects.create(user=request.user,meta_data=data)
+            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
             return redirect('withdrawal_list')
     else:
         form = WithdrawalForm(current_user=request.user)

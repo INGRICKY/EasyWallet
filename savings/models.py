@@ -8,10 +8,18 @@ import datetime
 import uuid
 User = get_user_model()
 class Status(models.TextChoices):
-        PENDING ='PENDING',("Pending")
-        WAITING_VALIDATION = 'WAITING_VALIDATION', ("Waiting validation")
-        CANCEL = 'CANCEL', ("Cancel")
-        COMPLETE = 'COMPLETE', ("Complete")
+    PENDING ='PENDING',("Pending")
+    WAITING_VALIDATION = 'WAITING_VALIDATION', ("Waiting validation")
+    CANCEL = 'CANCEL', ("Cancel")
+    COMPLETE = 'COMPLETE', ("Complete")
+
+class TansactionType(models.TextChoices):
+    WITHDRAWAL ='WITHDRAWAL',("Withdrawal")
+    DEPOSIT = 'DEPOSIT', ("Deposit")
+    TRANSFER = 'TRANSFER', ("Transfer")
+    FUNDPOCKET = 'FUNDPOCKET', ("Fund Pocket")
+        
+
 PERIOD_CHOICES = [
     (30, '30 days'),
     (110, '110 days'),
@@ -227,13 +235,27 @@ class Transfer(models.Model):
         return data
 
 class Transaction(models.Model):
+    TRANSACTION_TYPES = [
+        ('withdrawal', 'Regular Savings'),
+        ('', 'Irregular Savings'),
+    ]
     user = models.ForeignKey(
         User, 
         on_delete=models.CASCADE, 
         related_name='transaction'
+    )
+    type = models.CharField(
+        max_length=100, 
+        choices=TansactionType.choices
     )
     order_id = models.CharField(("Order id"), max_length=50,default=uuid.uuid4,unique=True)
     meta_data = models.JSONField(("Meta data"),null=True,blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     status = models.CharField(('Status'),max_length=25,choices=Status.choices,default=Status.PENDING,blank=False)
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        if not self.pk:  # Only set end_at when creating
+            self.end_at = timezone.now() + timedelta(days=self.period)
+        super().save(*args, **kwargs)
