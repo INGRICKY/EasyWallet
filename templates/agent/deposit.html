@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load crispy_forms_tags %}
 {% block content %}
 
         <!-- START CONTENT -->
@@ -32,47 +33,20 @@
                         <div class="content-body">
                             <div class="row">
                                 <div class="col-lg-8 col-md-9 col-10">
-
+                                    <form method="POST">
                                     <div class="form-group">
-                                        <label class="form-label" for="field-1">Name</label>
-                                        <span class="desc">e.g. "Beautiful Mind"</span>
-                                        <div class="controls">
-                                            <input type="text" class="form-control" id="field-1" >
-                                        </div>
+                                       
+                                        {{form.plan|as_crispy_field}}
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="form-label" for="field-1">Name</label>
-                                        <span class="desc">e.g. "Beautiful Mind"</span>
-                                        <div class="controls">
-                                            <input type="text" class="form-control" id="field-1" >
-                                        </div>
+                                       
+                                        {{form.amount|as_crispy_field}}
                                     </div>
 
-                                    <div class="form-group">
-                                        <label class="form-label" for="field-1">Name</label>
-                                        <span class="desc">e.g. "Beautiful Mind"</span>
-                                        <div class="controls">
-                                            <input type="text" class="form-control" id="field-1" >
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label" for="field-1">Name</label>
-                                        <span class="desc">e.g. "Beautiful Mind"</span>
-                                        <div class="controls">
-                                            <input type="text" class="form-control" id="field-1" >
-                                        </div>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label class="form-label" for="field-1">Name</label>
-                                        <span class="desc">e.g. "Beautiful Mind"</span>
-                                        <div class="controls">
-                                            <input type="text" class="form-control" id="field-1" >
-                                        </div>
-                                    </div>
-                                    <button type="button" class="btn btn-primary btn-block">Envoyer</button>
+                                   
+                                    <button type="submit" class="btn btn-primary btn-block">Envoyer</button>
+                                </form>
                                 </div>
                             </div>
 

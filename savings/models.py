@@ -3,13 +3,19 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from datetime import timedelta
+from itertools import chain
+import datetime
 import uuid
 User = get_user_model()
 class Status(models.TextChoices):
+        PENDING ='PENDING',("Pending")
         WAITING_VALIDATION = 'WAITING_VALIDATION', ("Waiting validation")
         CANCEL = 'CANCEL', ("Cancel")
         COMPLETE = 'COMPLETE', ("Complete")
-        
+PERIOD_CHOICES = [
+    (30, '30 days'),
+    (110, '110 days'),
+    ]    
 class PocketAdmin(models.Model):
     user = models.ForeignKey(
         User, 
@@ -24,6 +30,17 @@ class PocketAdmin(models.Model):
     
     def __str__(self):
         return f"Pocket {self.id} - {self.user} - {self.amount}"
+    
+    def to_dict(self):
+        opts = self._meta
+        data = {}
+        for f in chain(opts.concrete_fields, opts.private_fields):
+            if not isinstance(f.value_from_object(self), (models.ImageField.attr_class, models.FileField.attr_class)):
+                data[f.name] =  f.value_from_object(self).isoformat() if isinstance(f.value_from_object(self), (datetime.date, datetime.datetime))  else f.value_from_object(self)
+            
+        for f in opts.many_to_many:
+            data[f.name] = [i.id for i in f.value_from_object(self)]
+        return data
 
 class Pocket(models.Model):
     admin_user = models.ForeignKey(
@@ -44,6 +61,17 @@ class Pocket(models.Model):
     
     def __str__(self):
         return f"Pocket {self.id} - {self.user} - {self.amount}"
+    
+    def to_dict(self):
+        opts = self._meta
+        data = {}
+        for f in chain(opts.concrete_fields, opts.private_fields):
+            if not isinstance(f.value_from_object(self), (models.ImageField.attr_class, models.FileField.attr_class)):
+                data[f.name] =  f.value_from_object(self).isoformat() if isinstance(f.value_from_object(self), (datetime.date, datetime.datetime))  else f.value_from_object(self)
+            
+        for f in opts.many_to_many:
+            data[f.name] = [i.id for i in f.value_from_object(self)]
+        return data
 
 class SavingPlans(models.Model):
     SAVINGS_TYPE_CHOICES = [
@@ -60,7 +88,12 @@ class SavingPlans(models.Model):
         max_length=20, 
         choices=SAVINGS_TYPE_CHOICES
     )
-    period = models.PositiveIntegerField(help_text="Period in days")
+    period = models.PositiveIntegerField(
+        choices=PERIOD_CHOICES,
+        help_text="Period in days",
+        default=30  # optional: you can set a default value
+    )
+    amount = models.DecimalField(max_digits=100, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
     end_at = models.DateTimeField()
     start_at = models.DateTimeField()
@@ -70,20 +103,24 @@ class SavingPlans(models.Model):
         ordering = ['-created_at']
     
     def __str__(self):
-        return f"Plan {self.id} - {self.get_savings_type_display()} - {self.user}"
-      
-    def clean(self):
-        if self.savings_type == 'regular' and self.period != 110:
-            raise ValidationError("Regular savings must have a 110-day period.")
-        
-        if self.savings_type == 'irregular' and self.period not in [30, 110]:
-            raise ValidationError("Irregular savings can only be 30 or 110 days.")
+        return f"Plan {self.amount}/{self.period} {self.get_savings_type_display()} - {self.user}"
     
     def save(self, *args, **kwargs):
         self.full_clean()
         if not self.pk:  # Only set end_at when creating
             self.end_at = timezone.now() + timedelta(days=self.period)
         super().save(*args, **kwargs)
+
+    def to_dict(self):
+        opts = self._meta
+        data = {}
+        for f in chain(opts.concrete_fields, opts.private_fields):
+            if not isinstance(f.value_from_object(self), (models.ImageField.attr_class, models.FileField.attr_class)):
+                data[f.name] =  f.value_from_object(self).isoformat() if isinstance(f.value_from_object(self), (datetime.date, datetime.datetime))  else f.value_from_object(self)
+            
+        for f in opts.many_to_many:
+            data[f.name] = [i.id for i in f.value_from_object(self)]
+        return data
 
 class Deposit(models.Model):
     plan = models.ForeignKey(
@@ -104,6 +141,17 @@ class Deposit(models.Model):
     
     def __str__(self):
         return f"Deposit {self.id} - {self.amount} - {self.plan}"
+    
+    def to_dict(self):
+        opts = self._meta
+        data = {}
+        for f in chain(opts.concrete_fields, opts.private_fields):
+            if not isinstance(f.value_from_object(self), (models.ImageField.attr_class, models.FileField.attr_class)):
+                data[f.name] =  f.value_from_object(self).isoformat() if isinstance(f.value_from_object(self), (datetime.date, datetime.datetime))  else f.value_from_object(self)
+            
+        for f in opts.many_to_many:
+            data[f.name] = [i.id for i in f.value_from_object(self)]
+        return data
     
 class Withdrawal(models.Model):
     agent = models.ForeignKey(
@@ -131,6 +179,17 @@ class Withdrawal(models.Model):
     def __str__(self):
         return f"Withdrawal {self.id} - {self.amount} - {self.user}"
     
+    def to_dict(self):
+        opts = self._meta
+        data = {}
+        for f in chain(opts.concrete_fields, opts.private_fields):
+            if not isinstance(f.value_from_object(self), (models.ImageField.attr_class, models.FileField.attr_class)):
+                data[f.name] =  f.value_from_object(self).isoformat() if isinstance(f.value_from_object(self), (datetime.date, datetime.datetime))  else f.value_from_object(self)
+            
+        for f in opts.many_to_many:
+            data[f.name] = [i.id for i in f.value_from_object(self)]
+        return data
+    
 class Transfer(models.Model):
     send_user = models.ForeignKey(
         User, 
@@ -145,9 +204,21 @@ class Transfer(models.Model):
     )
     amount = models.DecimalField(max_digits=100, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
+    
         
     class Meta:
         ordering = ['-created_at']
+
+    def to_dict(self):
+        opts = self._meta
+        data = {}
+        for f in chain(opts.concrete_fields, opts.private_fields):
+            if not isinstance(f.value_from_object(self), (models.ImageField.attr_class, models.FileField.attr_class)):
+                data[f.name] =  f.value_from_object(self).isoformat() if isinstance(f.value_from_object(self), (datetime.date, datetime.datetime))  else f.value_from_object(self)
+            
+        for f in opts.many_to_many:
+            data[f.name] = [i.id for i in f.value_from_object(self)]
+        return data
 
 class Transaction(models.Model):
     user = models.ForeignKey(
@@ -159,4 +230,4 @@ class Transaction(models.Model):
     meta_data = models.JSONField(("Meta data"),null=True,blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    status = models.CharField(('Status'),max_length=25,choices=Status.choices,default=Status.WAITING_VALIDATION,blank=False)
+    status = models.CharField(('Status'),max_length=25,choices=Status.choices,default=Status.PENDING,blank=False)

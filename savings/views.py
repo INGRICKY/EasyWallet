@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .models import (
     PocketAdmin, Pocket, SavingPlans, Deposit, 
-    Withdrawal, Transfer
+    Withdrawal, Transfer,Transaction
 )
 from .forms import (
     PocketAdminForm, PocketForm, SavingPlansForm,
@@ -135,7 +135,7 @@ def deposit_create(request):
             return redirect('deposit_list')
     else:
         form = DepositForm()
-    return render(request, 'deposit/form.html', {'form': form})
+    return render(request, 'agent/deposit.html', {'form': form})
 
 @login_required
 def deposit_update(request, pk):
@@ -166,13 +166,18 @@ def withdrawal_list(request):
 @login_required
 def withdrawal_create(request):
     if request.method == 'POST':
-        form = WithdrawalForm(request.POST)
+        form = WithdrawalForm(request.POST,current_user=request.user)
         if form.is_valid():
-            form.save()
+            valid_form = form.save(commit=False)
+            withdrawal_dict= Withdrawal.to_dict(valid_form)
+            data={
+                'withdrawal_dict':withdrawal_dict,
+            }
+            Transaction.objects.create(user=request.user,meta_data=data)
             return redirect('withdrawal_list')
     else:
-        form = WithdrawalForm()
-    return render(request, 'withdrawal/form.html', {'form': form})
+        form = WithdrawalForm(current_user=request.user)
+    return render(request, 'agent/withdrawal.html', {'form': form})
 
 @login_required
 def withdrawal_update(request, pk):

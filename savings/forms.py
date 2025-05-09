@@ -2,6 +2,8 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from datetime import timedelta
+from django.contrib.auth import get_user_model
+User = get_user_model()
 from .models import (
     PocketAdmin, Pocket, SavingPlans, Deposit, 
     Withdrawal, Transfer
@@ -61,13 +63,22 @@ class DepositForm(forms.ModelForm):
 class WithdrawalForm(forms.ModelForm):
     class Meta:
         model = Withdrawal
-        fields = ['agent', 'user', 'pocket', 'amount']
+        fields = ['user', 'pocket', 'amount']
         widgets = {
-            'agent': forms.Select(attrs={'class': 'form-control'}),
             'user': forms.Select(attrs={'class': 'form-control'}),
             'pocket': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }
+    def __init__(self,*args, **kwargs ):
+        # Get the user from kwargs if passed (useful when you want to filter by current user)
+        self.request_user = kwargs.pop('user', None)
+        self.current_user = kwargs.pop('current_user', None)
+        super().__init__(*args, **kwargs)
+        
+        # Filter users if needed (example: show only active users)
+        if 'user' in self.fields:
+            self.fields['user'].queryset = User.objects.filter(is_active=True, is_superuser=False).exclude(pk=self.current_user.pk)
+            # Or if you want to show only the current user
 
 class TransferForm(forms.ModelForm):
     class Meta:
