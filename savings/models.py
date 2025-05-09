@@ -259,7 +259,19 @@ class Transfer(models.Model):
         for f in opts.many_to_many:
             data[f.name] = [i.id for i in f.value_from_object(self)]
         return data
-
+    
+    def save(self,*args, **kwargs):
+        super(Transfer, self).save(*args, **kwargs)
+        account_send_user = SavingAccount.objects.get(user=self.user.pk)
+        account_receive_user = SavingAccount.objects.get(user=self.user.pk)
+        if account_send_user.amount >= self.amount:
+            account_send_user.amount -= self.amount
+            account_send_user.save()
+            account_receive_user.amount += self.amount
+            account_receive_user.save()
+        else:
+            # This should never happen if clean() is called properly
+            raise ValidationError("Insufficient funds detected during save.")  
 class Transaction(models.Model):
     TRANSACTION_TYPES = [
         ('withdrawal', 'Regular Savings'),
@@ -294,3 +306,5 @@ class SavingAccount(models.Model):
         related_name='account'
     )
     amount = models.DecimalField(max_digits=100, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
