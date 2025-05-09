@@ -31,24 +31,18 @@ class PocketForm(forms.ModelForm):
 class SavingPlansForm(forms.ModelForm):
     class Meta:
         model = SavingPlans
-        fields = ['user', 'savings_type', 'period', 'start_at']
+        fields = ['user','amount', 'savings_type', 'period', 'start_at']
         widgets = {
-            'user': forms.Select(attrs={'class': 'form-control'}),
             'savings_type': forms.Select(attrs={'class': 'form-control'}),
-            'period': forms.NumberInput(attrs={'class': 'form-control'}),
-            'start_at': forms.DateTimeInput(attrs={'class': 'form-control', 'type': 'datetime-local'}),
+            'period': forms.Select(attrs={'class': 'form-control'}),
         }
 
-    def clean(self):
-        cleaned_data = super().clean()
-        savings_type = cleaned_data.get('savings_type')
-        period = cleaned_data.get('period')
-
-        if savings_type == 'regular' and period != 110:
-            raise ValidationError("Regular savings must have a 110-day period.")
-        
-        if savings_type == 'irregular' and period not in [30, 110]:
-            raise ValidationError("Irregular savings can only be 30 or 110 days.")
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)  # Get the user from kwargs
+        super().__init__(*args, **kwargs)
+        # Customize the amount field to show dollar signs
+        self.fields['amount'].choices = [(i, f"${i}") for i in range(5, 1001, 5)]
+       
 
 class DepositForm(forms.ModelForm):
     class Meta:
