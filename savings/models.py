@@ -78,6 +78,7 @@ class SavingPlans(models.Model):
         ('regular', 'Regular Savings'),
         ('irregular', 'Irregular Savings'),
     ]
+    AMOUNT_CHOICES = [(i, str(i)) for i in range(5, 1001, 5)] 
     
     user = models.ForeignKey(
         User, 
@@ -93,7 +94,12 @@ class SavingPlans(models.Model):
         help_text="Period in days",
         default=30  # optional: you can set a default value
     )
-    amount = models.DecimalField(max_digits=100, decimal_places=2)
+    amount = models.DecimalField(
+        max_digits=100,
+        decimal_places=2,
+        choices=AMOUNT_CHOICES,
+        default=5
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     end_at = models.DateTimeField()
     start_at = models.DateTimeField()
