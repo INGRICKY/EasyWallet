@@ -137,6 +137,7 @@ class SavingPlans(models.Model):
         return data
 
 class Deposit(models.Model):
+    AMOUNT_CHOICES = [(i, str(i)) for i in range(5, 1001, 5)]
     plan = models.ForeignKey(
         SavingPlans, 
         on_delete=models.CASCADE, 
@@ -147,7 +148,12 @@ class Deposit(models.Model):
         on_delete=models.CASCADE,  
         related_name='plan_deposits'
     )
-    amount = models.DecimalField(max_digits=100, decimal_places=2)
+    amount = models.DecimalField(
+        max_digits=100,
+        decimal_places=2,
+        choices=AMOUNT_CHOICES,
+        default=5
+    )
     created_at = models.DateTimeField(auto_now_add=True)
         
     class Meta:
