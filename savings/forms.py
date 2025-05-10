@@ -50,8 +50,12 @@ class DepositForm(forms.ModelForm):
         fields = ['plan','amount']
         widgets = {
             'plan': forms.Select(attrs={'class': 'form-control'}),
-            'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)  # Get the user from kwargs
+        super().__init__(*args, **kwargs)
+        # Customize the amount field to show dollar signs
+        self.fields['amount'].choices = [(i, f"${i}") for i in range(5, 1001, 5)]
 
 class WithdrawalForm(forms.ModelForm):
     class Meta:
