@@ -56,10 +56,10 @@ class Pocket(models.Model):
         on_delete=models.CASCADE, 
         related_name='admin'
     )
-    agent = models.ForeignKey(
+    agent = models.OneToOneField(
         User, 
         on_delete=models.CASCADE, 
-        related_name='user_pockets'
+        related_name='user_pocket'
     )
     amount = models.DecimalField(max_digits=100, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -68,7 +68,7 @@ class Pocket(models.Model):
         ordering = ['-created_at']
     
     def __str__(self):
-        return f"Pocket {self.id} - {self.user} - {self.amount}"
+        return f"Pocket {self.id} - {self.agent} - {self.amount}"
     
     def to_dict(self):
         opts = self._meta
@@ -102,9 +102,7 @@ class SavingPlans(models.Model):
         help_text="Period in days",
         default=30  # optional: you can set a default value
     )
-    amount = models.DecimalField(
-        max_digits=100,
-        decimal_places=2,
+    amount = models.IntegerField(
         choices=AMOUNT_CHOICES,
         default=5
     )
@@ -148,9 +146,7 @@ class Deposit(models.Model):
         on_delete=models.CASCADE,  
         related_name='plan_deposits'
     )
-    amount = models.DecimalField(
-        max_digits=100,
-        decimal_places=2,
+    amount = models.IntegerField(
         choices=AMOUNT_CHOICES,
         default=5
     )
@@ -175,10 +171,9 @@ class Deposit(models.Model):
     
     def save(self,*args, **kwargs):
         super(Deposit, self).save(*args, **kwargs)
-        saving_user = User.objects.get(pk=self.plan.user.pk)
-        account = SavingAccount.objects.get(user=saving_user.pk)
+        account = SavingAccount.objects.get(user=self.plan.user.pk)
         if self.pocket.amount >= self.amount :
-            self.pocket.amount -= account.amount
+            self.pocket.amount -=  self.amount
             self.pocket.save()
             account.amount += self.amount
             account.save()
@@ -203,7 +198,7 @@ class Withdrawal(models.Model):
         on_delete=models.CASCADE,  
         related_name='pocket_withdrawals'
     )
-    amount = models.DecimalField(max_digits=100, decimal_places=2)
+    amount = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
         
     class Meta:
@@ -228,7 +223,7 @@ class Withdrawal(models.Model):
         account = SavingAccount.objects.get(user=self.user.pk)
 
         if account.amount >= self.amount:
-            self.pocket.amount += account.amount
+            self.pocket.amount += self.amount
             self.pocket.save()
             account.amount -= self.amount
             account.save()
@@ -248,7 +243,7 @@ class Transfer(models.Model):
         on_delete=models.CASCADE, 
         related_name='user_transfer'
     )
-    amount = models.DecimalField(max_digits=100, decimal_places=2)
+    amount = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     
         
@@ -271,7 +266,7 @@ class Transfer(models.Model):
         account_send_user = SavingAccount.objects.get(user=self.user.pk)
         account_receive_user = SavingAccount.objects.get(user=self.user.pk)
         if account_send_user.amount >= self.amount:
-            account_send_user.amount -= self.amount
+            account_send_user.amount = account_send_user.amount - self.amount
             account_send_user.save()
             account_receive_user.amount += self.amount
             account_receive_user.save()
@@ -298,19 +293,14 @@ class Transaction(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     status = models.CharField(('Status'),max_length=25,choices=Status.choices,default=Status.PENDING,blank=False)
 
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        if not self.pk:  # Only set end_at when creating
-            self.end_at = timezone.now() + timedelta(days=self.period)
-        super().save(*args, **kwargs)
 
 
 class SavingAccount(models.Model):
-    user = models.ForeignKey(
+    user = models.OneToOneField(
         User, 
         on_delete=models.CASCADE, 
         related_name='account'
     )
-    amount = models.DecimalField(max_digits=100, decimal_places=2)
+    amount = models.DecimalField(max_digits=100, decimal_places=2,default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

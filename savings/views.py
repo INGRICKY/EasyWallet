@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_http_methods
 from django.contrib.auth import get_user_model
+import json
 User = get_user_model()
 from django.db import transaction
 from .models import (
@@ -139,13 +141,15 @@ def deposit_create(request):
             pocket = Pocket.objects.get(agent=request.user)
             valid_form.pocket = pocket
             deposit_dict= Deposit.to_dict(valid_form)
+            print(deposit_dict)
             data={
                 'deposit_dict':deposit_dict,
             }
+            data=json.dumps(data)
             valid_form.save()
             Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.DEPOSIT, status=Status.COMPLETE)
 
-            return redirect('deposit_list')
+            return redirect('agent_transactions')
     else:
         form = DepositForm()
     return render(request, 'agent/deposit.html', {'form': form})
@@ -180,22 +184,20 @@ def withdrawal_list(request):
 @transaction.atomic 
 def withdrawal_create(request):
     if request.method == 'POST':
-        form = WithdrawalForm(request.POST,current_user=request.user)
+        form = WithdrawalForm(request.POST)
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
-            if pocket.amount >= int(valid_form.amount):
-                pocket.amount = pocket.amount + int(valid_form.amount)
-                pocket.save()
-                valid_form.pocket = pocket
-                withdrawal_dict= Withdrawal.to_dict(valid_form)
-                data={
-                    'withdrawal_dict':withdrawal_dict,
-                }
-                Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
-            return redirect('withdrawal_list')
+            valid_form.pocket = pocket
+            withdrawal_dict= Withdrawal.to_dict(valid_form)
+            data={
+                'withdrawal_dict':withdrawal_dict,
+            }
+            data=json.dumps(data)
+            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
+            return redirect('agent_transactions')
     else:
-        form = WithdrawalForm(current_user=request.user)
+        form = WithdrawalForm()
     return render(request, 'agent/withdrawal.html', {'form': form})
 
 @login_required
@@ -253,4 +255,4 @@ def transfer_delete(request, pk):
     if request.method == 'POST':
         transfer.delete()
         return redirect('transfer_list')
-    return render(request, 'transfer/confirm_delete.html', {'object': transfer})
+    return render(request, 'transfer/confirm_delete.html', {'object': transfer})       
