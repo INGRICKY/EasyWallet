@@ -43,43 +43,33 @@
                         <div class="content-body">    <div class="row">
                                 <div class="col-lg-12 col-md-12 col-12">
                                     <div class="table-responsive">
+                                        {% if my_pocket %}
                                         <table class="table table-bordered">
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>First Name</th>
-                                                    <th>Last Name</th>
-                                                    <th>Username</th>
-                                                    <th>Email</th>
-                                                    <th>Contact</th>
+                                                    <th>Nom</th>
+                                                    <th>Montant (SU)</th>
+                                                    <th>Date de creation</th>
+                                                   
+                                                
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                               
                                                 <tr>
-                                                    <th scope="row">1</th>
-                                                    <td>Mark</td>
-                                                    <td>Otto</td>
-                                                    <td>@mdo</td>
-                                                    <td>first.last@example.com</td>
-                                                    <td>+1-234-567-890</td>
+                                                    <th scope="row">{{my_pocket.pk}}</th>
+                                                    <td>My pocket</td>
+                                                    <td>{{my_pocket.amount}}</td>
+                                                    <td>{{my_pocket.created_at}}</td>
+                                                   
+                                                    
                                                 </tr>
-                                                <tr>
-                                                    <th scope="row">2</th>
-                                                    <td>Jacob</td>
-                                                    <td>Thornton</td>
-                                                    <td>@fat</td>
-                                                    <td>first.last@example.com</td>
-                                                    <td>+1-234-567-890</td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">3</th>
-                                                    <td colspan="2">Larry the Bird</td>
-                                                    <td>@twitter</td>
-                                                    <td>first.last@example.com</td>
-                                                    <td>+1-234-567-890</td>
-                                                </tr>
+                                               
+                                               
                                             </tbody>
                                         </table>
+                                        {% endif %}
                                     </div>
                                 </div>
                             </div>
