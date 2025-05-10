@@ -8,6 +8,9 @@ class User(AbstractUser):
 
     username = None
     email = models.EmailField(_("email address"), unique=True)
+    telephone = models.CharField(max_length=50,)
+    nif_or_cin = models.CharField(max_length=100,)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 

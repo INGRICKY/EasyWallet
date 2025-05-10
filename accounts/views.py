@@ -9,6 +9,7 @@ from savings.models import Transaction, SavingPlans, Status
 def profile(request):
     return render(request,'user-account/profile.html')
 
+@login_required
 def transactions_view(request):
     plan = SavingPlans.objects.get(user=request.user.pk)
     
@@ -16,6 +17,7 @@ def transactions_view(request):
     withdrawal_transactions = Transaction.objects.filter(meta_data__withdrawal_dict__user=request.user.pk,status=Status.COMPLETE)
     return render(request,'user-account/transactions.html',{'deposit_transactions':deposit_transactions,'withdrawal_transactions':withdrawal_transactions})
 
+@login_required
 def notifications_view(request):
     withdrawal_transactions = Transaction.objects.filter(meta_data__withdrawal_dict__user=request.user.pk,status=Status.PENDING)
     return render(request,'user-account/notifications.html',{'withdrawal_transactions':withdrawal_transactions})

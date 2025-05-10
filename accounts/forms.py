@@ -26,6 +26,8 @@ class CustomUserChangeForm(forms.ModelForm):
 class CustomSignupForm(SignupForm):
     first_name = forms.CharField(required=True)
     last_name = forms.CharField(required=True)
+    telephone = forms.CharField(required=True)
+    nif_or_cin = forms.CharField(required=True)
     
     def save(self, request):
         user = super(CustomSignupForm, self).save(request)
