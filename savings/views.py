@@ -141,11 +141,9 @@ def deposit_create(request):
             pocket = Pocket.objects.get(agent=request.user)
             valid_form.pocket = pocket
             deposit_dict= Deposit.to_dict(valid_form)
-            print(deposit_dict)
             data={
                 'deposit_dict':deposit_dict,
             }
-            data=json.dumps(data)
             valid_form.save()
             Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.DEPOSIT, status=Status.COMPLETE)
 
@@ -193,7 +191,6 @@ def withdrawal_create(request):
             data={
                 'withdrawal_dict':withdrawal_dict,
             }
-            data=json.dumps(data)
             Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
             return redirect('agent_transactions')
     else:

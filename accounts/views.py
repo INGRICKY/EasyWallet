@@ -3,17 +3,22 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from .models import User
 from .forms import CustomSignupForm, CustomUserChangeForm,CustomUserCreationForm
-
+from savings.models import Transaction, SavingPlans, Status
 
 
 def profile(request):
     return render(request,'user-account/profile.html')
 
 def transactions_view(request):
-    return render(request,'user-account/transactions.html')
+    plan = SavingPlans.objects.get(user=request.user.pk)
+    
+    deposit_transactions = Transaction.objects.filter(meta_data__deposit_dict__plan=plan.pk,status=Status.COMPLETE)
+    withdrawal_transactions = Transaction.objects.filter(meta_data__withdrawal_dict__user=request.user.pk,status=Status.COMPLETE)
+    return render(request,'user-account/transactions.html',{'deposit_transactions':deposit_transactions,'withdrawal_transactions':withdrawal_transactions})
 
 def notifications_view(request):
-    return render(request,'user-account/notifications.html')
+    withdrawal_transactions = Transaction.objects.filter(meta_data__withdrawal_dict__user=request.user.pk,status=Status.PENDING)
+    return render(request,'user-account/notifications.html',{'withdrawal_transactions':withdrawal_transactions})
 
 def agent_space_view(request):
     return render(request,'agent/agent_space.html')

@@ -47,37 +47,25 @@
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>First Name</th>
-                                                    <th>Last Name</th>
-                                                    <th>Username</th>
-                                                    <th>Email</th>
-                                                    <th>Contact</th>
+                                                    <th>Transaction Id</th>
+                                                    <th>Type</th>
+                                                    <th>Status</th>
+                                                    <th>Date de creation</th>
+                                                    <th>Actions</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
+                                                {% for t in withdrawal_transactions %}
                                                 <tr>
-                                                    <th scope="row">1</th>
-                                                    <td>Mark</td>
-                                                    <td>Otto</td>
-                                                    <td>@mdo</td>
-                                                    <td>first.last@example.com</td>
-                                                    <td>+1-234-567-890</td>
+                                                    <th scope="row">{{t.pk}}</th>
+                                                    <td>{{t.order_id}}</td>
+                                                    <td>{{t.type}}</td>
+                                                    <td>{{t.status}}</td>
+                                                    <td>{{t.created_at}}</td>
+                                                    <td> <button type="button" class="btn btn-primary btn-corner">Valider cette transaction</button></td>
                                                 </tr>
-                                                <tr>
-                                                    <th scope="row">2</th>
-                                                    <td>Jacob</td>
-                                                    <td>Thornton</td>
-                                                    <td>@fat</td>
-                                                    <td>first.last@example.com</td>
-                                                    <td>+1-234-567-890</td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">3</th>
-                                                    <td colspan="2">Larry the Bird</td>
-                                                    <td>@twitter</td>
-                                                    <td>first.last@example.com</td>
-                                                    <td>+1-234-567-890</td>
-                                                </tr>
+                                                {% endfor %}
+                                               
                                             </tbody>
                                         </table>
                                     </div>

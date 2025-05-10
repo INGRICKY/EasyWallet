@@ -273,6 +273,7 @@ class Transfer(models.Model):
         else:
             # This should never happen if clean() is called properly
             raise ValidationError("Insufficient funds detected during save.")  
+        
 class Transaction(models.Model):
     TRANSACTION_TYPES = [
         ('withdrawal', 'Regular Savings'),
