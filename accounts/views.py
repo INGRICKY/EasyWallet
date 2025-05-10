@@ -7,13 +7,13 @@ from .forms import CustomSignupForm, CustomUserChangeForm,CustomUserCreationForm
 
 
 def profile(request):
-    return render(request,'pages/profile.html')
+    return render(request,'user-account/profile.html')
 
 def transactions_view(request):
-    return render(request,'pages/transactions.html')
+    return render(request,'user-account/transactions.html')
 
 def notifications_view(request):
-    return render(request,'pages/notifications.html')
+    return render(request,'user-account/notifications.html')
 
 def agent_space_view(request):
     return render(request,'agent/agent_space.html')

@@ -7,4 +7,4 @@ from django.contrib.auth.decorators import login_required
 
 
 def home(request):
-    return render(request,'pages/index.html')
+    return render(request,'user-account/index.html')
