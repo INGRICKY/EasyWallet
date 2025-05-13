@@ -14,8 +14,9 @@
 
                         <div class="float-left">
                             <h1 class="title">Mes PLANS</h1>  
+                            <div> Allez auprès d'un agent pour activer votre plan s'il n'est pas activer</div>
                         </div>
-
+                       
                     </div>
                 </div>
                 <div class="clearfix"></div>
@@ -30,10 +31,7 @@
                             </div>
                         </header>
 
-                        <div class="content-body" style="padding: 10px">    
-                         
-                                <div> Allez aupres d'un agent pour activer votre plan</div>
-                           
+                        <div class="content-body" style="padding: 10px">
                             <div class="row">
                                     {% for r in my_regular_plans %}
                                     <div class="col-lg-3 col-md-6 col-12">
@@ -46,6 +44,7 @@
                                                 <div>Date du Dernier depôt : {{result.date|naturaltime}}</div>
                                                 <div>Nombre de depôt: {{result.count}}</div>
                                                 <div>Plan Activé: {{r.is_active|yesno:"Oui,Non"}}</div>
+                                                <div>Date de debut: {{r.start_at|naturalday}}</div>
                                                 <div>Date de fin: {{r.end_at|naturalday}}</div>
                                                 {% endwith %}
                                             </div>
@@ -87,6 +86,7 @@
                                             <div>Date du Dernier depôt : {{result.date|naturalday}}</div>
                                             <div>Nombre de depôt: {{result.count}}</div>
                                             <div>Plan Activé: {{r.is_active|yesno:"Oui,Non"}}</div>
+                                            <div>Date de debut: {{r.start_at|naturalday}}</div>
                                             <div>Date de fin: {{r.end_at|naturalday}}</div>
                                             {% endwith %}
                                         </div>

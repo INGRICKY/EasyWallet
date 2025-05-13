@@ -184,7 +184,7 @@ def withdrawal_list(request):
 @transaction.atomic 
 def withdrawal_create(request):
     if request.method == 'POST':
-        form = WithdrawalForm(request.POST)
+        form = WithdrawalForm(request.POST,current_user=request.user)
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
@@ -196,7 +196,7 @@ def withdrawal_create(request):
             Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
             return redirect('agent_transactions')
     else:
-        form = WithdrawalForm()
+        form = WithdrawalForm(current_user=request.user)
     return render(request, 'agent/withdrawal.html', {'form': form})
 
 @login_required
