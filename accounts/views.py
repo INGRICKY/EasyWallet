@@ -11,9 +11,9 @@ def profile(request):
 
 @login_required
 def transactions_view(request):
-    plan = SavingPlans.objects.get(user=request.user.pk)
-    
-    deposit_transactions = Transaction.objects.filter(meta_data__deposit_dict__plan=plan.pk,status=Status.COMPLETE)
+    plan = SavingPlans.objects.filter(user=request.user.pk)
+    plan_list = [el.pk for el in plan ]
+    deposit_transactions = Transaction.objects.filter(meta_data__deposit_dict__plan__in=plan_list,status=Status.COMPLETE)
     withdrawal_transactions = Transaction.objects.filter(meta_data__withdrawal_dict__user=request.user.pk,status=Status.COMPLETE)
     return render(request,'user-account/transactions.html',{'deposit_transactions':deposit_transactions,'withdrawal_transactions':withdrawal_transactions})
 
