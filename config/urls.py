@@ -28,7 +28,7 @@ urlpatterns = i18n_patterns(
     path('',include('pages.urls') ),
     path('accounts/',include('accounts.urls') ),
     path('agent',include('agent.urls')),
-    path('savings',include('savings.urls') ),
+    path('savings/',include('savings.urls') ),
     path('admin/', admin.site.urls),
 )
 

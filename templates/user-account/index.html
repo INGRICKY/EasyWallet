@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load object_operations %}
+{% load humanize %}
 {% block content %}
 
         <!--  SIDEBAR - END -->
@@ -17,8 +19,9 @@
                     </div>
                 </div>
                 <div class="clearfix"></div>
-
+                {% if my_regular_plans %}
                 <div class="col-xl-12">
+
                     <section class="box">
                         <header class="panel_header">
                             <h2 class="title float-left">Epargne Regulier </h2>
@@ -28,25 +31,39 @@
                         </header>
 
                         <div class="content-body" style="padding: 10px">    
-
+                         
+                                <div> Allez aupres d'un agent pour activer votre plan</div>
+                           
                             <div class="row">
-                                
+                                    {% for r in my_regular_plans %}
                                     <div class="col-lg-3 col-md-6 col-12">
                                         <div class="r4_counter db_box">
                                             <i class='float-left fa fa-dollar icon-md icon-rounded icon-purple'></i>
                                             <div class="stats">
-                                                <h4><strong>$3424</strong></h4>
-                                                <span>Profit Today</span>
+                                                {% with result=r.deposits.all|operations %}
+                                                <h4><strong> {{result.amount}} SUC</strong></h4>
+                                                <div>Plan : {{r.amount}}/{{r.period}}</div>
+                                                <div>Date du Dernier depôt : {{result.date|naturaltime}}</div>
+                                                <div>Nombre de depôt: {{result.count}}</div>
+                                                <div>Plan Activé: {{r.is_active|yesno:"Oui,Non"}}</div>
+                                                <div>Date de fin: {{r.end_at|naturalday}}</div>
+                                                {% endwith %}
                                             </div>
                                         </div>
+                                        
                                     </div>
+                                   
+                                    {% endfor %}
+                                    
                           
                             </div> <!-- End .row -->	
 
                         </div>
                     </section>
+                    
                 </div>
-
+                {% endif %}
+                {% if my_irregular_plans %}
                 <div class="col-xl-12">
                     <section class="box ">
                         <header class="panel_header">
@@ -59,22 +76,30 @@
 
                             <div class="row">
                                 
-                                    <div class="col-lg-3 col-md-6 col-12">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-dollar icon-md icon-rounded icon-purple'></i>
-                                            <div class="stats">
-                                                <h4><strong>$3424</strong></h4>
-                                                <span>Profit Today</span>
-                                            </div>
+                                {% for r in my_irregular_plans %}
+                                <div class="col-lg-3 col-md-6 col-12">
+                                    <div class="r4_counter db_box">
+                                        <i class='float-left fa fa-dollar icon-md icon-rounded icon-purple'></i>
+                                        <div class="stats">
+                                            {% with result=r.deposits.all|operations %}
+                                            <h4><strong> {{result.amount}} SUC</strong></h4>
+                                            <div>Plan : {{r.amount}}/{{r.period}}</div>
+                                            <div>Date du Dernier depôt : {{result.date|naturalday}}</div>
+                                            <div>Nombre de depôt: {{result.count}}</div>
+                                            <div>Plan Activé: {{r.is_active|yesno:"Oui,Non"}}</div>
+                                            <div>Date de fin: {{r.end_at|naturalday}}</div>
+                                            {% endwith %}
                                         </div>
                                     </div>
+                                </div>
+                                {% endfor %}
                           
                             </div> <!-- End .row -->	
 
                         </div>
                     </section>
                 </div>
-
+                {% endif %}
                 <div class="col-xl-12">
                     <section class="box ">
                         {% comment %} <header class="panel_header">
@@ -87,14 +112,14 @@
                         </header> {% endcomment %}
                         <div class="content-body" style="padding: 10px">    
                             <div class="row justify-content-end">
-                                <div class=" right15 left15">
+                                {% comment %} <div class=" right15 left15">
                                     <button type="button" class="btn btn-primary btn-corner">Faire un retrait</button>
-                                </div>
+                                </div> {% endcomment %}
                                 <div class=" right15">
                                     <button type="button" class="btn btn-primary btn-corner">Faire un transfert</button>
                                 </div>
                                 <div class=" right15">
-                                    <button type="button" class="btn btn-primary btn-corner">Initier un plan</button>
+                                    <a href="{% url "saving_plans_create" %}" class="btn btn-primary btn-corner">Creer un plan</a>
                                 </div>
                             </div>
                         </div>

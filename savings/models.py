@@ -107,9 +107,9 @@ class SavingPlans(models.Model):
         default=5
     )
     created_at = models.DateTimeField(auto_now_add=True)
-    end_at = models.DateTimeField()
-    start_at = models.DateTimeField()
-    is_active = models.BooleanField(default=True)
+    end_at = models.DateTimeField(blank=True,null=True)
+    start_at = models.DateTimeField(blank=True,null=True)
+    is_active = models.BooleanField(default=False)
     
     class Meta:
         ordering = ['-created_at']
@@ -177,6 +177,14 @@ class Deposit(models.Model):
             self.pocket.save()
             account.amount += self.amount
             account.save()
+            
+            is_first_deposit = not Deposit.objects.filter(plan=self.plan).exclude(pk=self.pk).exists()
+        
+            if is_first_deposit:
+                self.plan.start_at = self.created_at
+                self.plan.end_at = self.created_at + timedelta(self.plan.period)
+                self.plan.is_active = True
+                self.plan.save()
         else:
             # This should never happen if clean() is called properly
             raise ValidationError("Insufficient funds detected during save.")    

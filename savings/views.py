@@ -99,11 +99,13 @@ def saving_plans_create(request):
     if request.method == 'POST':
         form = SavingPlansForm(request.POST)
         if form.is_valid():
-            form.save()
-            return redirect('saving_plans_list')
+            valid_form = form.save(commit=False)
+            valid_form.user = request.user
+            valid_form.save()
+            return redirect('home')
     else:
         form = SavingPlansForm()
-    return render(request, 'saving_plans/form.html', {'form': form})
+    return render(request, 'user-account/saving_plans.html', {'form': form})
 
 @login_required
 def saving_plans_update(request, pk):
