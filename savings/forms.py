@@ -79,9 +79,8 @@ class WithdrawalForm(forms.ModelForm):
 class TransferForm(forms.ModelForm):
     class Meta:
         model = Transfer
-        fields = ['send_user', 'receive_user', 'amount']
+        fields = [ 'receive_user', 'amount']
         widgets = {
-            'send_user': forms.Select(attrs={'class': 'form-control'}),
             'receive_user': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }

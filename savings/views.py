@@ -229,12 +229,19 @@ def transfer_list(request):
 def transfer_create(request):
     if request.method == 'POST':
         form = TransferForm(request.POST)
+        print(form.errors)
         if form.is_valid():
-            form.save()
-            return redirect('transfer_list')
+            valid_form=form.save(commit=False)
+            valid_form.send_user = request.user
+            withdrawal_dict= Transfer.to_dict(valid_form)
+            data={
+                'transfer_dict':withdrawal_dict,
+            }
+            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.TRANSFER)
+            return redirect('transactions')
     else:
         form = TransferForm()
-    return render(request, 'transfer/form.html', {'form': form})
+    return render(request, 'user-account/transfer.html', {'form': form})
 
 @login_required
 def transfer_update(request, pk):

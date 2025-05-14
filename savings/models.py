@@ -271,8 +271,8 @@ class Transfer(models.Model):
     
     def save(self,*args, **kwargs):
         super(Transfer, self).save(*args, **kwargs)
-        account_send_user = SavingAccount.objects.get(user=self.user.pk)
-        account_receive_user = SavingAccount.objects.get(user=self.user.pk)
+        account_send_user = SavingAccount.objects.get(user=self.send_user.pk)
+        account_receive_user = SavingAccount.objects.get(user=self.receive_user.pk)
         if account_send_user.amount >= self.amount:
             account_send_user.amount = account_send_user.amount - self.amount
             account_send_user.save()

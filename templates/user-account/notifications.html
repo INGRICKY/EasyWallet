@@ -33,7 +33,7 @@
                 <div class="col-xl-12">
                     <section class="box ">
                         <header class="panel_header">
-                            <h2 class="title float-left">Responsive Table</h2>
+                            <h2 class="title float-left">Transactions</h2>
                             <div class="actions panel_actions float-right">
                                 <i class="box_toggle fa fa-chevron-down"></i>
                                 <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
@@ -50,6 +50,7 @@
                                                     <th>Transaction Id</th>
                                                     <th>Type</th>
                                                     <th>Status</th>
+                                                    <th>Montant</th>
                                                     <th>Date de creation</th>
                                                     <th>Actions</th>
                                                 </tr>
@@ -61,6 +62,18 @@
                                                     <td>{{t.order_id}}</td>
                                                     <td>{{t.type}}</td>
                                                     <td>{{t.status}}</td>
+                                                    <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
+                                                    <td>{{t.created_at}}</td>
+                                                    <td> <button type="button" class="btn btn-primary btn-corner">Valider cette transaction</button></td>
+                                                </tr>
+                                                {% endfor %}
+                                                {% for t in transfer_transactions %}
+                                                <tr>
+                                                    <th scope="row">{{t.pk}}</th>
+                                                    <td>{{t.order_id}}</td>
+                                                    <td>{{t.type}}</td>
+                                                    <td>{{t.status}}</td>
+                                                    <td>{{t.meta_data.transfer_dict.amount}} SUC</td>
                                                     <td>{{t.created_at}}</td>
                                                     <td> <button type="button" class="btn btn-primary btn-corner">Valider cette transaction</button></td>
                                                 </tr>
@@ -69,6 +82,8 @@
                                             </tbody>
                                         </table>
                                     </div>
+
+                                  
                                 </div>
                             </div>
                         </div>

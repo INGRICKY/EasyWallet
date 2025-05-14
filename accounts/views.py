@@ -15,12 +15,15 @@ def transactions_view(request):
     plan_list = [el.pk for el in plan ]
     deposit_transactions = Transaction.objects.filter(meta_data__deposit_dict__plan__in=plan_list,status=Status.COMPLETE)
     withdrawal_transactions = Transaction.objects.filter(meta_data__withdrawal_dict__user=request.user.pk,status=Status.COMPLETE)
-    return render(request,'user-account/transactions.html',{'deposit_transactions':deposit_transactions,'withdrawal_transactions':withdrawal_transactions})
+    transfer_transactions = Transaction.objects.filter(meta_data__transfer_dict__send_user=request.user.pk,status=Status.COMPLETE)
+    return render(request,'user-account/transactions.html',{'deposit_transactions':deposit_transactions,'withdrawal_transactions':withdrawal_transactions,'transfer_transactions':transfer_transactions})
 
 @login_required
 def notifications_view(request):
     withdrawal_transactions = Transaction.objects.filter(meta_data__withdrawal_dict__user=request.user.pk,status=Status.PENDING)
-    return render(request,'user-account/notifications.html',{'withdrawal_transactions':withdrawal_transactions})
+    transfer_transactions = Transaction.objects.filter(meta_data__transfer_dict__send_user=request.user.pk,status=Status.PENDING)
+    print(transfer_transactions)
+    return render(request,'user-account/notifications.html',{'withdrawal_transactions':withdrawal_transactions,'transfer_transactions':transfer_transactions})
 
 def agent_space_view(request):
     return render(request,'agent/agent_space.html')

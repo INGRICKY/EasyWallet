@@ -55,8 +55,8 @@
                                                     <th>Transaction Id</th>
                                                     <th>Type</th>
                                                     <th>Status</th>
+                                                    <th>Montant</th>
                                                     <th>Date de creation</th>
-                                                
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -66,8 +66,8 @@
                                                     <td>{{t.order_id}}</td>
                                                     <td>{{t.type}}</td>
                                                     <td>{{t.status}}</td>
+                                                    <td>{{t.meta_data.deposit_dict.amount}} SUC</td>
                                                     <td>{{t.created_at}}</td>
-                                                    
                                                 </tr>
                                                 {% endfor %}
                                               
@@ -98,6 +98,7 @@
                                                     <th>Transaction Id</th>
                                                     <th>Type</th>
                                                     <th>Status</th>
+                                                    <th>Montant</th>
                                                     <th>Date de creation</th>
                                                 
                                                 </tr>
@@ -109,6 +110,7 @@
                                                     <td>{{t.order_id}}</td>
                                                     <td>{{t.type}}</td>
                                                     <td>{{t.status}}</td>
+                                                    <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
                                                     <td>{{t.created_at}}</td>
                                                     
                                                 </tr>
