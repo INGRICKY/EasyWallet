@@ -57,6 +57,20 @@ class DepositForm(forms.ModelForm):
         # Customize the amount field to show dollar signs
         self.fields['amount'].choices = [(i, f"${i}") for i in range(5, 1001, 5)]
 
+    def clean(self):
+        cleaned_data = super().clean()
+        amount = cleaned_data.get('amount')
+        plan = SavingPlans.objects.get(pk=cleaned_data.get('plan').pk)
+        last_deposit = Deposit.objects.filter(plan=plan.pk).last()
+        if plan.savings_type == "regular":
+            if amount != plan.amount:
+                self.add_error('amount', f"Amount must be {plan.amount}")
+        else:
+            if amount != plan.amount + last_deposit.amount:
+                self.add_error('amount', f"Amount must be {plan.amount + last_deposit.amount}")
+               
+        return cleaned_data
+
 class WithdrawalForm(forms.ModelForm):
     class Meta:
         model = Withdrawal

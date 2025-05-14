@@ -229,16 +229,24 @@ def transfer_list(request):
 def transfer_create(request):
     if request.method == 'POST':
         form = TransferForm(request.POST)
-        print(form.errors)
+       
         if form.is_valid():
-            valid_form=form.save(commit=False)
-            valid_form.send_user = request.user
-            withdrawal_dict= Transfer.to_dict(valid_form)
-            data={
-                'transfer_dict':withdrawal_dict,
-            }
-            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.TRANSFER)
-            return redirect('transactions')
+              # Additional validation
+            amount = form.cleaned_data.get('amount')
+            saving = SavingAccount.objects.get(user=request.user.pk)
+            is_valid = form.is_valid()
+            if saving.amount < amount :
+                form.add_error('amount', "Votre compte est insuffisant")
+                is_valid = False
+            if is_valid:
+                valid_form=form.save(commit=False)
+                valid_form.send_user = request.user
+                withdrawal_dict= Transfer.to_dict(valid_form)
+                data={
+                    'transfer_dict':withdrawal_dict,
+                }
+                Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.TRANSFER)
+                return redirect('transactions')
     else:
         form = TransferForm()
     return render(request, 'user-account/transfer.html', {'form': form})
