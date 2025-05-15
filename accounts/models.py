@@ -20,7 +20,7 @@ class User(AbstractUser):
         return f'{self.first_name} {self.last_name}, {self.telephone},{self.email}'
     
 class UserCode(models.Model):
-    user = models.ForeignKey(
+    user = models.OneToOneField(
         User, 
         on_delete=models.CASCADE, 
         related_name='user_code'
