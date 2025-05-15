@@ -3,6 +3,11 @@ from django.contrib.auth.models import AbstractUser
 from django.utils.translation import gettext_lazy as _
 
 from .managers import CustomUserManager
+class ProfileType(models.TextChoices):
+    USER ='USER',("USER")
+    AGENT = 'AGENT', ("AGENT")
+    ADMIN = 'ADMIN', ("ADMIN")
+    SUPERADMIN = 'SUPERADMIN', ("Super Admin")
 
 class User(AbstractUser):
 
@@ -26,4 +31,16 @@ class UserCode(models.Model):
         related_name='user_code'
     )
     secret_code = models.CharField(max_length=128)
+
+class Profile(models.Model):
+    user = models.OneToOneField(
+        User, 
+        on_delete=models.CASCADE, 
+        related_name='profile'
+    )
+    type = models.CharField(
+        max_length=100, 
+        choices=ProfileType.choices,
+        default=ProfileType.USER
+    )
       
