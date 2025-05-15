@@ -39,4 +39,10 @@ class UserUpdateForm(forms.ModelForm):
         fields = ['first_name','last_name']  # Ajoutez d'autres champs si nécessaire
 
 
-
+class UserCodeForm(forms.ModelForm):
+    class Meta:
+        model = UserCode
+        fields = ['secret_code']
+        widgets = {
+            'secret_code': forms.TextInput(attrs={'type': 'password'}),
+        }

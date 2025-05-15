@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load crispy_forms_tags %}
 {% block content %}
 
         <!-- START CONTENT -->
@@ -64,7 +65,7 @@
                                                     <td>{{t.status}}</td>
                                                     <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
                                                     <td>{{t.created_at}}</td>
-                                                    <td> <button type="button" class="btn btn-primary btn-corner">Valider cette transaction</button></td>
+                                                    <td> <button type="button" class="btn btn-primary btn-corner" data-toggle="modal" href="#ultraModal-1" >Valider cette transaction</button></td>
                                                 </tr>
                                                 {% endfor %}
                                                 {% for t in transfer_transactions %}
@@ -291,7 +292,25 @@
      </div>
  
 
+     <div class="modal fade" id="ultraModal-1" tabindex="-1" role="dialog" aria-labelledby="ultraModal-Label" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
 
+                    <h4 class="modal-title">Modal Title</h4><button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                </div>
+                <div class="modal-body">
+
+                   {{form.secret_code|as_crispy_field}}
+
+                </div>
+                <div class="modal-footer">
+                    <button data-dismiss="modal" class="btn btn-default" type="button">Close</button>
+                    <button class="btn btn-success" type="button">Save changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 
 
