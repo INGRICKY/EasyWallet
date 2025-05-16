@@ -102,6 +102,7 @@ def saving_plans_create(request):
             valid_form = form.save(commit=False)
             valid_form.user = request.user
             valid_form.save()
+            SavingAccount.objects.create(user=request.user)
             return redirect('home')
     else:
         form = SavingPlansForm()
@@ -188,6 +189,7 @@ def withdrawal_create(request):
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
+            valid_form.agent = request.user
             valid_form.pocket = pocket
             withdrawal_dict= Withdrawal.to_dict(valid_form)
             data={

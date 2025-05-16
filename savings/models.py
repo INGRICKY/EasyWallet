@@ -6,6 +6,7 @@ from datetime import timedelta
 from itertools import chain
 import datetime
 import uuid
+from decimal import Decimal
 User = get_user_model()
 class Status(models.TextChoices):
     PENDING ='PENDING',("Pending")
@@ -18,6 +19,7 @@ class TansactionType(models.TextChoices):
     DEPOSIT = 'DEPOSIT', ("Deposit")
     TRANSFER = 'TRANSFER', ("Transfer")
     FUNDPOCKET = 'FUNDPOCKET', ("Fund Pocket")
+    AGENT_REQUEST = 'AGENT_REQUEST', ("Agent Request")
         
 
 PERIOD_CHOICES = [
@@ -30,7 +32,7 @@ class PocketAdmin(models.Model):
         on_delete=models.CASCADE, 
         related_name='user_admin_pockets'
     )
-    amount = models.DecimalField(max_digits=100, decimal_places=2)
+    amount = models.DecimalField(max_digits=10000, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
@@ -61,7 +63,7 @@ class Pocket(models.Model):
         on_delete=models.CASCADE, 
         related_name='user_pocket'
     )
-    amount = models.DecimalField(max_digits=100, decimal_places=2)
+    amount = models.DecimalField(max_digits=10000, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
@@ -206,7 +208,7 @@ class Withdrawal(models.Model):
         on_delete=models.CASCADE,  
         related_name='pocket_withdrawals'
     )
-    amount = models.IntegerField()
+    amount = models.DecimalField(max_digits=10000, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
         
     class Meta:
@@ -251,7 +253,7 @@ class Transfer(models.Model):
         on_delete=models.CASCADE, 
         related_name='user_transfer'
     )
-    amount = models.IntegerField()
+    amount = models.DecimalField(max_digits=10000, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
     
         
@@ -273,8 +275,12 @@ class Transfer(models.Model):
         super(Transfer, self).save(*args, **kwargs)
         account_send_user = SavingAccount.objects.get(user=self.send_user.pk)
         account_receive_user = SavingAccount.objects.get(user=self.receive_user.pk)
-        if account_send_user.amount >= self.amount:
-            account_send_user.amount = account_send_user.amount - self.amount
+        pocket_admin = PocketAdmin.objects.all().first()
+        if account_send_user.amount >= (self.amount * 1.03):
+            
+            pocket_admin.amount = self.amount * 0.03
+            pocket_admin.save()
+            account_send_user.amount -= Decimal(str(self.amount * 1.03)) 
             account_send_user.save()
             account_receive_user.amount += self.amount
             account_receive_user.save()
@@ -302,14 +308,12 @@ class Transaction(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     status = models.CharField(('Status'),max_length=25,choices=Status.choices,default=Status.PENDING,blank=False)
 
-
-
 class SavingAccount(models.Model):
     user = models.OneToOneField(
         User, 
         on_delete=models.CASCADE, 
         related_name='account'
     )
-    amount = models.DecimalField(max_digits=100, decimal_places=2,default=0)
+    amount = models.DecimalField(max_digits=10000, decimal_places=2,default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

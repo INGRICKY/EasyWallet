@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
-from .models import User
-from .forms import CustomSignupForm, CustomUserChangeForm,CustomUserCreationForm, UserCodeForm
-from savings.models import Transaction, SavingPlans, Status
-
+from .models import User, UserCode
+from .forms import  UserCodeForm
+from savings.models import Transaction, SavingPlans, Status, Withdrawal,Transfer, Pocket
+from django.db import transaction
+from django.core.exceptions import ValidationError
 
 def profile(request):
     return render(request,'user-account/profile.html')
@@ -19,6 +20,7 @@ def transactions_view(request):
     return render(request,'user-account/transactions.html',{'deposit_transactions':deposit_transactions,'withdrawal_transactions':withdrawal_transactions,'transfer_transactions':transfer_transactions})
 
 @login_required
+@transaction.atomic 
 def notifications_view(request):
     
     withdrawal_transactions = Transaction.objects.filter(meta_data__withdrawal_dict__user=request.user.pk,status=Status.PENDING)
@@ -26,7 +28,30 @@ def notifications_view(request):
     if request.method == 'POST':
         form = UserCodeForm(request.POST)
         if form.is_valid():
-            form.save()
+            valid_form = form.save(commit=False)
+            
+            if valid_form.secret_code == request.user.user_code.secret_code:
+                try:
+                    data = withdrawal_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
+                    data.status=Status.COMPLETE
+                    agent = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['agent']))
+                    user = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['user']))
+                    pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
+                   
+                    Withdrawal.objects.create(agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
+                    data.save()
+                except ValidationError:
+                    print("not this type")
+                try:
+                    data = transfer_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
+                    data.status=Status.COMPLETE
+                    re_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['receive_user']))
+                    Transfer.objects.create(send_user=request.user,receive_user=re_user,amount=int(data.meta_data['transfer_dict']['amount']))
+                    data.save()
+                except:
+                    print("not this type")
+                
+
     else:
         form = UserCodeForm()
     return render(request,'user-account/notifications.html',{'withdrawal_transactions':withdrawal_transactions,'transfer_transactions':transfer_transactions,'form':form})
