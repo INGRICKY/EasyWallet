@@ -37,7 +37,6 @@ def notifications_view(request):
                     agent = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['agent']))
                     user = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['user']))
                     pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
-                   
                     Withdrawal.objects.create(agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
                     data.save()
                 except ValidationError:
