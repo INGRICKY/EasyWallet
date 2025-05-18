@@ -1,0 +1,112 @@
+{% extends 'display/base.html' %}
+{% load static %}
+{% block extra_css %}
+<style>
+.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+    font-size: 0.9em;
+    min-width: 400px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.styled-table thead tr {
+    background-color: rgba(123, 74, 141, 1.0);
+    color: #ffffff;
+    text-align: left;
+    font-weight: bold;
+}
+
+.styled-table th,
+.styled-table td {
+    padding: 12px 15px;
+}
+
+.styled-table tbody tr {
+    border-bottom: 1px solid #dddddd;
+}
+
+.styled-table tbody tr:nth-of-type(even) {
+    background-color: #f3f3f3;
+}
+
+.styled-table tbody tr:last-of-type {
+    border-bottom: 2px solidrgb(212, 138, 239);
+}
+
+.styled-table tbody tr:hover {
+    background-color: #e0f7fa;
+    color:rgb(151, 94, 151);
+    font-weight: bold;
+}
+
+/* Caption styling */
+.styled-table caption {
+    font-size: 1.2em;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #333;
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<section id="main-content" class=" ">
+    <section class="wrapper main-wrapper" style=''>
+<table class="styled-table">
+    <caption>User Information</caption>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Salary</th>
+            <th>Join Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>01</td>
+            <td>John Smith</td>
+            <td>Marketing</td>
+            <td>$75,000</td>
+            <td>2020-05-15</td>
+        </tr>
+        <tr>
+            <td>02</td>
+            <td>Sarah Johnson</td>
+            <td>Engineering</td>
+            <td>$85,000</td>
+            <td>2019-08-22</td>
+        </tr>
+        <tr>
+            <td>03</td>
+            <td>Michael Brown</td>
+            <td>HR</td>
+            <td>$65,000</td>
+            <td>2021-01-10</td>
+        </tr>
+        <tr>
+            <td>04</td>
+            <td>Emily Davis</td>
+            <td>Finance</td>
+            <td>$78,000</td>
+            <td>2020-11-05</td>
+        </tr>
+        <tr>
+            <td>05</td>
+            <td>Robert Wilson</td>
+            <td>Engineering</td>
+            <td>$92,000</td>
+            <td>2018-03-18</td>
+        </tr>
+    </tbody>
+</table>
+</section>
+    
+</section>
+{% endblock %}

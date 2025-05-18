@@ -57,3 +57,8 @@ def notifications_view(request):
 
 def agent_space_view(request):
     return render(request,'agent/agent_space.html')
+
+
+
+def admin_space_view(request):
+    return render(request,'display/admin_space.html')

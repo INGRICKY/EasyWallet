@@ -13,7 +13,7 @@ from .forms import (
     PocketAdminForm, PocketForm, SavingPlansForm,
     DepositForm, WithdrawalForm, TransferForm
 )
-
+from accounts.models import ProfileType
 # PocketAdmin Views
 @login_required
 def pocket_admin_list(request):
@@ -51,11 +51,44 @@ def pocket_admin_delete(request, pk):
         return redirect('pocket_admin_list')
     return render(request, 'pocket_admin/confirm_delete.html', {'object': pocket})
 
-# Pocket Views
-@login_required
+
+
+
+
+
+# /////////////////////////////////// DISPLAY LIST /////////////////
+
+# @login_required
 def pocket_list(request):
     pockets = Pocket.objects.all()
-    return render(request, 'pocket/list.html', {'pockets': pockets})
+    return render(request, 'display/list_pocket.html', {'pockets': pockets})
+
+
+
+# @login_required
+def agent_list(request):
+    agents = User.objects.filter(profile__type=ProfileType.AGENT)
+    return render(request, 'display/list_agent.html', {'agents': agents})
+
+
+# @login_required
+def user_list(request):
+    users = User.objects.filter(profile__isnull=False)
+    return render(request, 'display/list_user.html', {'users': users})
+
+
+# Pocket Views
+# @login_required
+def transaction_list(request):
+    transactions = Pocket.objects.all()
+    return render(request, 'display/list_transaction.html', {'transactions': transactions})
+
+
+
+
+# ///////////////////////END DISPLAY LIST/////////////////////////////////
+
+
 
 @login_required
 def pocket_create(request):
@@ -99,14 +132,11 @@ def saving_plans_create(request):
     if request.method == 'POST':
         form = SavingPlansForm(request.POST)
         if form.is_valid():
-            valid_form = form.save(commit=False)
-            valid_form.user = request.user
-            valid_form.save()
-            SavingAccount.objects.create(user=request.user)
-            return redirect('home')
+            form.save()
+            return redirect('saving_plans_list')
     else:
         form = SavingPlansForm()
-    return render(request, 'user-account/saving_plans.html', {'form': form})
+    return render(request, 'saving_plans/form.html', {'form': form})
 
 @login_required
 def saving_plans_update(request, pk):
@@ -185,11 +215,10 @@ def withdrawal_list(request):
 @transaction.atomic 
 def withdrawal_create(request):
     if request.method == 'POST':
-        form = WithdrawalForm(request.POST,current_user=request.user)
+        form = WithdrawalForm(request.POST)
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
-            valid_form.agent = request.user
             valid_form.pocket = pocket
             withdrawal_dict= Withdrawal.to_dict(valid_form)
             data={
@@ -198,7 +227,7 @@ def withdrawal_create(request):
             Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
             return redirect('agent_transactions')
     else:
-        form = WithdrawalForm(current_user=request.user)
+        form = WithdrawalForm()
     return render(request, 'agent/withdrawal.html', {'form': form})
 
 @login_required
@@ -231,27 +260,12 @@ def transfer_list(request):
 def transfer_create(request):
     if request.method == 'POST':
         form = TransferForm(request.POST)
-       
         if form.is_valid():
-              # Additional validation
-            amount = form.cleaned_data.get('amount')
-            saving = SavingAccount.objects.get(user=request.user.pk)
-            is_valid = form.is_valid()
-            if saving.amount < amount :
-                form.add_error('amount', "Votre compte est insuffisant")
-                is_valid = False
-            if is_valid:
-                valid_form=form.save(commit=False)
-                valid_form.send_user = request.user
-                withdrawal_dict= Transfer.to_dict(valid_form)
-                data={
-                    'transfer_dict':withdrawal_dict,
-                }
-                Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.TRANSFER)
-                return redirect('transactions')
+            form.save()
+            return redirect('transfer_list')
     else:
         form = TransferForm()
-    return render(request, 'user-account/transfer.html', {'form': form})
+    return render(request, 'transfer/form.html', {'form': form})
 
 @login_required
 def transfer_update(request, pk):
@@ -271,4 +285,8 @@ def transfer_delete(request, pk):
     if request.method == 'POST':
         transfer.delete()
         return redirect('transfer_list')
-    return render(request, 'transfer/confirm_delete.html', {'object': transfer})       
+    return render(request, 'transfer/confirm_delete.html', {'object': transfer})  
+
+
+
+
