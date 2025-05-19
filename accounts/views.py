@@ -61,4 +61,4 @@ def agent_space_view(request):
 
 
 def admin_space_view(request):
-    return render(request,'display/admin_space.html')
+    return render(request,'admins/admin_space.html')

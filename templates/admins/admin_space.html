@@ -1,7 +1,8 @@
-{% extends 'display/base.html' %}
+{% extends 'admins/base.html' %}
 {% load static %}
 {% block content %}
 
+        <!--  SIDEBAR - END -->
         <!-- START CONTENT -->
         <section id="main-content" class=" ">
             <section class="wrapper main-wrapper" style=''>
@@ -10,74 +11,72 @@
                     <div class="page-title">
 
                         <div class="float-left">
-                            <h1 class="title">Notifications</h1> </div>
-
-                        <div class="float-right d-none">
-                            <ol class="breadcrumb">
-                                <li>
-                                    <a href="index.html"><i class="fa fa-home"></i>Home</a>
-                                </li>
-                                <li>
-                                    <a href="layout-default.html">Layouts</a>
-                                </li>
-                                <li class="active">
-                                    <strong>Default Layout</strong>
-                                </li>
-                            </ol>
+                            <h1 class="title">Mon compte </h1>  
                         </div>
 
                     </div>
                 </div>
+                
                 <div class="clearfix"></div>
 
                 <div class="col-xl-12">
-                    <section class="box ">
+                    <section class="box" style="background-color: unset">
                         <header class="panel_header">
-                            <h2 class="title float-left">Responsive Table</h2>
+                            <h2 class="title float-left">Operations</h2>
                             <div class="actions panel_actions float-right">
                                 <i class="box_toggle fa fa-chevron-down"></i>
-                                <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
-                                <i class="box_close fa fa-times"></i>
                             </div>
                         </header>
-                        <div class="content-body">    <div class="row">
-                                <div class="col-lg-12 col-md-12 col-12">
-                                    <div class="table-responsive">
-                                        {% if my_pocket %}
-                                        <table class="table table-bordered">
-                                            <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>Nom</th>
-                                                    <th>Montant (SU)</th>
-                                                    <th>Date de creation</th>
-                                                   
-                                                
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                               
-                                                <tr>
-                                                    <th scope="row">{{my_pocket.pk}}</th>
-                                                    <td>My pocket</td>
-                                                    <td>{{my_pocket.amount}}</td>
-                                                    <td>{{my_pocket.created_at}}</td>
-                                                   
-                                                    
-                                                </tr>
-                                               
-                                               
-                                            </tbody>
-                                        </table>
-                                        {% endif %}
-                                    </div>
+
+                        <div class="content-body" style="padding: 10px; background-color: unset">
+
+                            <div class="row">
+
+
+                                <div class="col-lg-4 col-md-6 col-12">
+                                    <a href="{% url 'deposit_create' %}">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-money icon-md icon-rounded icon-purple'></i>
+                                            <div class="stats">
+                                                <h4><strong>Recharger un utilisateur</strong></h4>
+                                                <span>Cliquer pour recharger un utilisateur</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+
+                                <div class="col-lg-4 col-md-6 col-12">
+                                    <a href="{% url 'withdrawal_create' %}">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-money icon-md icon-rounded icon-purple'></i>
+                                            <div class="stats">
+                                                <h4><strong>Retrait pour un utilisateur</strong></h4>
+                                                <span>Cliquer pour retrait pour un utilisateur</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                          
+                            </div> <!-- End .row -->	
+                        </div>
+                    </section>
+                </div>
+
+                {% comment %} <div class="col-xl-12">
+                    <section class="box ">
+    
+                        <div class="content-body" style="padding: 10px">    
+                            <div class="row justify-content-end">
+                                <div class=" right15 left15">
+                                    <button type="button" class="btn btn-primary btn-corner">Faire un retrait</button>
+                                </div>
+                                <div class=" right15">
+                                    <button type="button" class="btn btn-primary btn-corner">Faire un transfert</button>
                                 </div>
                             </div>
                         </div>
-                    </div>		
-
-                </div> <!-- End .row -->
-
+                    </section>
+                </div> {% endcomment %}
             </section>
         </section>
 

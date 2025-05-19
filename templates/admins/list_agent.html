@@ -1,4 +1,4 @@
-{% extends 'display/base.html' %}
+{% extends 'admins/base.html' %}
 {% load static %}
 {% block extra_css %}
 <style>
@@ -58,8 +58,8 @@
 <section id="main-content" class=" ">
     <section class="wrapper main-wrapper" style=''>
 <table class="styled-table">
-    <caption>User Information</caption>
-    <thead>
+    <caption>Agent Information</caption>
+   <thead>
         <tr>
             <th>ID</th>
             <th>Name</th>
@@ -70,14 +70,14 @@
         </tr>
     </thead>
     <tbody>
-         {% for user in users %}
+         {% for agent in agents %}
         <tr>
-            <td>{{ user.id }} </td>
-            <td>{{ user.first_name }} {{ user.last_name }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.telephone }}</td>
-            <td>{{ user.nif_or_cin }}</td>
-            <td>{{ user.date_joined|date:"Y-m-d" }}</td>
+            <td>{{ agent.id }} </td>
+            <td>{{ agent.first_name }} {{ agent.last_name }}</td>
+            <td>{{ agent.email }}</td>
+            <td>{{ agent.telephone }}</td>
+            <td>{{ agent.nif_or_cin }}</td>
+            <td>{{ agent.date_joined|date:"Y-m-d" }}</td>
         </tr>
         {% empty %}
         <tr>
