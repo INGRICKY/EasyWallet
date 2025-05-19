@@ -61,49 +61,29 @@
     <caption>Pocket Information</caption>
     <thead>
         <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Department</th>
-            <th>Salary</th>
-            <th>Join Date</th>
+            <tr>
+                <th>ID</th>
+                <th>Nom de l’Agent</th>
+                <th>Admin</th>
+                <th>Montant</th>
+                <th>Date de création</th>
+        </tr>
         </tr>
     </thead>
     <tbody>
-        <tr>
-            <td>01</td>
-            <td>John Smith</td>
-            <td>Marketing</td>
-            <td>$75,000</td>
-            <td>2020-05-15</td>
-        </tr>
-        <tr>
-            <td>02</td>
-            <td>Sarah Johnson</td>
-            <td>Engineering</td>
-            <td>$85,000</td>
-            <td>2019-08-22</td>
-        </tr>
-        <tr>
-            <td>03</td>
-            <td>Michael Brown</td>
-            <td>HR</td>
-            <td>$65,000</td>
-            <td>2021-01-10</td>
-        </tr>
-        <tr>
-            <td>04</td>
-            <td>Emily Davis</td>
-            <td>Finance</td>
-            <td>$78,000</td>
-            <td>2020-11-05</td>
-        </tr>
-        <tr>
-            <td>05</td>
-            <td>Robert Wilson</td>
-            <td>Engineering</td>
-            <td>$92,000</td>
-            <td>2018-03-18</td>
-        </tr>
+        {% for pocket in pockets %}
+                <tr>
+                    <td>{{ pocket.id }}</td>
+                    <td>{{ pocket.agent.get_full_name }} ({{ pocket.agent.email }})</td>
+                    <td>{{ pocket.admin_user.get_full_name }}</td>
+                    <td>{{ pocket.amount }}</td>
+                    <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">Aucune pochette trouvée.</td>
+                </tr>
+                {% endfor %}
     </tbody>
 </table>
 </section>

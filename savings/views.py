@@ -60,7 +60,7 @@ def pocket_admin_delete(request, pk):
 
 # @login_required
 def pocket_list(request):
-    pockets = Pocket.objects.all()
+    pockets = Pocket.objects.select_related('agent', 'admin_user')
     return render(request, 'display/list_pocket.html', {'pockets': pockets})
 
 
@@ -73,14 +73,14 @@ def agent_list(request):
 
 # @login_required
 def user_list(request):
-    users = User.objects.filter(profile__isnull=False)
+    users = User.objects.filter(profile__type=ProfileType.USER)
     return render(request, 'display/list_user.html', {'users': users})
 
 
 # Pocket Views
 # @login_required
 def transaction_list(request):
-    transactions = Pocket.objects.all()
+    transactions = Transaction.objects.select_related('user').order_by('-created_at')
     return render(request, 'display/list_transaction.html', {'transactions': transactions})
 
 

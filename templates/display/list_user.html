@@ -63,47 +63,27 @@
         <tr>
             <th>ID</th>
             <th>Name</th>
-            <th>Department</th>
-            <th>Salary</th>
-            <th>Join Date</th>
+            <th>Email</th>
+            <th>Telephone</th>
+            <th>Nif or Cin </th>
+             <th>Join Date</th>
         </tr>
     </thead>
     <tbody>
+         {% for user in users %}
         <tr>
-            <td>01</td>
-            <td>John Smith</td>
-            <td>Marketing</td>
-            <td>$75,000</td>
-            <td>2020-05-15</td>
+            <td>{{ user.id }} </td>
+            <td>{{ user.first_name }} {{ user.last_name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.telephone }}</td>
+            <td>{{ user.nif_or_cin }}</td>
+            <td>{{ user.date_joined|date:"Y-m-d" }}</td>
         </tr>
+        {% empty %}
         <tr>
-            <td>02</td>
-            <td>Sarah Johnson</td>
-            <td>Engineering</td>
-            <td>$85,000</td>
-            <td>2019-08-22</td>
+            <td colspan="5">Aucun utilisateur trouvé.</td>
         </tr>
-        <tr>
-            <td>03</td>
-            <td>Michael Brown</td>
-            <td>HR</td>
-            <td>$65,000</td>
-            <td>2021-01-10</td>
-        </tr>
-        <tr>
-            <td>04</td>
-            <td>Emily Davis</td>
-            <td>Finance</td>
-            <td>$78,000</td>
-            <td>2020-11-05</td>
-        </tr>
-        <tr>
-            <td>05</td>
-            <td>Robert Wilson</td>
-            <td>Engineering</td>
-            <td>$92,000</td>
-            <td>2018-03-18</td>
-        </tr>
+        {% endfor %}
     </tbody>
 </table>
 </section>

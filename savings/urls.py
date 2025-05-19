@@ -18,7 +18,7 @@ urlpatterns = [
     
 
     # DISPLAY list
-    path('pocket/', views.agent_list, name='agent_list'),
+    path('pocket/', views.pocket_list, name='pocket_list'),
      path('user/', views.user_list, name='user_list'),
      path('agent/', views.agent_list, name='agent_list'),
     path('transaction/', views.transaction_list, name='transaction_list'),
