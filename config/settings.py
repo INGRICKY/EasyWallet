@@ -84,7 +84,7 @@ INSTALLED_APPS = [
     'accounts',
     'savings',
     'agent',
-    'display'
+    'admins'
     # "anymail",
 
     # Optional -- requires install using `django-allauth[socialaccount]`.
