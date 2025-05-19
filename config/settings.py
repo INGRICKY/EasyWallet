@@ -83,7 +83,8 @@ INSTALLED_APPS = [
     'multiselectfield',
     'accounts',
     'savings',
-    'agent'
+    'agent',
+    'display'
     # "anymail",
 
     # Optional -- requires install using `django-allauth[socialaccount]`.

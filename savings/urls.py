@@ -11,17 +11,11 @@ urlpatterns = [
     path('pocket-admin/delete/<int:pk>/', views.pocket_admin_delete, name='pocket_admin_delete'),
     
     # Pocket URLs
-    path('pocket/', views.pocket_list, name='pocket_list'),
     path('pocket/create/', views.pocket_create, name='pocket_create'),
     path('pocket/update/<int:pk>/', views.pocket_update, name='pocket_update'),
     path('pocket/delete/<int:pk>/', views.pocket_delete, name='pocket_delete'),
     
 
-    # DISPLAY list
-    path('pocket/', views.pocket_list, name='pocket_list'),
-     path('user/', views.user_list, name='user_list'),
-     path('agent/', views.agent_list, name='agent_list'),
-    path('transaction/', views.transaction_list, name='transaction_list'),
     
     # SavingPlans URLs
     path('saving-plans/', views.saving_plans_list, name='saving_plans_list'),
