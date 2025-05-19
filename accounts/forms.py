@@ -28,9 +28,21 @@ class CustomSignupForm(SignupForm):
     last_name = forms.CharField(required=True)
     telephone = forms.CharField(required=True)
     nif_or_cin = forms.CharField(required=True)
+    secret_code = forms.CharField(
+        required=True,
+        widget=forms.PasswordInput(),
+        label="Secret Code"
+    )
     
     def save(self, request):
         user = super(CustomSignupForm, self).save(request)
+        # Create and save the UserCode
+        UserCode.objects.create(
+            user=user,
+            secret_code=self.cleaned_data['secret_code']
+        )
+        Profile.objects.create(user=user,type=ProfileType.USER)
+
         return user
     
 class UserUpdateForm(forms.ModelForm):

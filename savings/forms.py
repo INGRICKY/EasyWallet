@@ -4,9 +4,10 @@ from django.utils import timezone
 from datetime import timedelta
 from django.contrib.auth import get_user_model
 User = get_user_model()
+import math
 from .models import (
     PocketAdmin, Pocket, SavingPlans, Deposit, 
-    Withdrawal, Transfer
+    Withdrawal, Transfer, UserFee
 )
 
 class PocketAdminForm(forms.ModelForm):
@@ -45,30 +46,50 @@ class SavingPlansForm(forms.ModelForm):
        
 
 class DepositForm(forms.ModelForm):
+    fees = forms.IntegerField(
+        required=False,
+        widget=forms.NumberInput(attrs={'class': 'form-control'}),
+        help_text="Frais d'activations"
+    )
     class Meta:
         model = Deposit
-        fields = ['plan','amount']
+        fields = ['plan','amount','payment_times']
         widgets = {
             'plan': forms.Select(attrs={'class': 'form-control'}),
         }
     def __init__(self, *args, **kwargs):
-        self.user = kwargs.pop('user', None)  # Get the user from kwargs
+        self.current_user = kwargs.pop('current_user', None)
         super().__init__(*args, **kwargs)
-        # Customize the amount field to show dollar signs
-        self.fields['amount'].choices = [(i, f"${i}") for i in range(5, 1001, 5)]
+        
+        plans = self.fields['plan'].queryset= SavingPlans.objects.exclude(user=self.current_user.pk)
+        max_plan_amounts={p.amount for p in plans}
+        self.fields['amount'].choices = [(i, f"{i} SUC") for i in max_plan_amounts]
 
     def clean(self):
         cleaned_data = super().clean()
         amount = cleaned_data.get('amount')
+        form_fees= cleaned_data.get('fees')
         plan = SavingPlans.objects.get(pk=cleaned_data.get('plan').pk)
-        last_deposit = Deposit.objects.filter(plan=plan.pk).last()
-        if plan.savings_type == "regular":
+        deposits = Deposit.objects.filter(plan=plan.pk)
+        total = 0
+        for d in deposits:
+            total += d.amount * d.payment_times
+        
+        if total == plan.amount * plan.period :
+            self.add_error('amount', f"You reach the plan final amount")
+        # last_deposit = Deposit.objects.filter(plan=plan.pk).last()
+        fees = math.ceil((plan.amount * plan.period * 500)/ 50500) * 2
+
+        if plan.savings_type:
             if amount != plan.amount:
                 self.add_error('amount', f"Amount must be {plan.amount}")
-        else:
-            if amount != plan.amount + last_deposit.amount:
-                self.add_error('amount', f"Amount must be {plan.amount + last_deposit.amount}")
-               
+
+        if not plan.is_active:
+            if form_fees != fees:
+                self.add_error('fees', f"the required fee is {fees}")
+            # else:
+            #      self.add_error('fees', f"Your plan is not activate yet, please pay the fees before")
+
         return cleaned_data
 
 class WithdrawalForm(forms.ModelForm):
@@ -94,6 +115,16 @@ class TransferForm(forms.ModelForm):
     class Meta:
         model = Transfer
         fields = [ 'receive_user', 'amount']
+        widgets = {
+            'receive_user': forms.Select(attrs={'class': 'form-control'}),
+            'amount': forms.NumberInput(attrs={'class': 'form-control'}),
+        }
+
+
+class UserFeeForm(forms.ModelForm):
+    class Meta:
+        model = UserFee
+        exclude = []
         widgets = {
             'receive_user': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),

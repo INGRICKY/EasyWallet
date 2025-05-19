@@ -32,7 +32,7 @@ class PocketAdmin(models.Model):
         on_delete=models.CASCADE, 
         related_name='user_admin_pockets'
     )
-    amount = models.DecimalField(max_digits=10000, decimal_places=2)
+    amount = models.FloatField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
@@ -63,7 +63,7 @@ class Pocket(models.Model):
         on_delete=models.CASCADE, 
         related_name='user_pocket'
     )
-    amount = models.DecimalField(max_digits=10000, decimal_places=2)
+    amount = models.FloatField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
@@ -150,8 +150,8 @@ class Deposit(models.Model):
     )
     amount = models.IntegerField(
         choices=AMOUNT_CHOICES,
-        default=5
     )
+    payment_times = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
         
     class Meta:
@@ -174,19 +174,40 @@ class Deposit(models.Model):
     def save(self,*args, **kwargs):
         super(Deposit, self).save(*args, **kwargs)
         account = SavingAccount.objects.get(user=self.plan.user.pk)
-        if self.pocket.amount >= self.amount :
-            self.pocket.amount -=  self.amount
+        pocket_admin = PocketAdmin.objects.all().first()
+        deposits = Deposit.objects.filter(plan=self.plan)
+        
+        if self.pocket.amount >= self.amount * self.payment_times :
+            self.pocket.amount -=  self.amount * self.payment_times
             self.pocket.save()
-            account.amount += self.amount
+            account.amount += self.amount * self.payment_times
             account.save()
             
             is_first_deposit = not Deposit.objects.filter(plan=self.plan).exclude(pk=self.pk).exists()
-        
+           
+            deposit_amount=0
+
+            
+            for d in  deposits:
+                deposit_amount += d.amount * d.payment_times
+            deposit_amount += self.amount * self.payment_times 
+            
+            percentage = (self.amount * self.payment_times * 100) / (self.plan.amount * self.plan.period)
+            fee = UserFee.objects.get(plan=self.plan.pk)
+
+            gain_for_agent = round(((fee.amount/2) * percentage) / 100,3)
+            
+            self.pocket.amount += gain_for_agent
+            pocket_admin.amount -= gain_for_agent
+            self.pocket.save()
+            pocket_admin.save()
+
             if is_first_deposit:
                 self.plan.start_at = self.created_at
                 self.plan.end_at = self.created_at + timedelta(self.plan.period)
                 self.plan.is_active = True
                 self.plan.save()
+            
         else:
             # This should never happen if clean() is called properly
             raise ValidationError("Insufficient funds detected during save.")    
@@ -208,7 +229,7 @@ class Withdrawal(models.Model):
         on_delete=models.CASCADE,  
         related_name='pocket_withdrawals'
     )
-    amount = models.DecimalField(max_digits=10000, decimal_places=2)
+    amount = models.FloatField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
         
     class Meta:
@@ -253,7 +274,7 @@ class Transfer(models.Model):
         on_delete=models.CASCADE, 
         related_name='user_transfer'
     )
-    amount = models.DecimalField(max_digits=10000, decimal_places=2)
+    amount = models.FloatField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     
         
@@ -280,7 +301,7 @@ class Transfer(models.Model):
             
             pocket_admin.amount = self.amount * 0.03
             pocket_admin.save()
-            account_send_user.amount -= Decimal(str(self.amount * 1.03)) 
+            account_send_user.amount -= self.amount * 1.03
             account_send_user.save()
             account_receive_user.amount += self.amount
             account_receive_user.save()
@@ -314,6 +335,29 @@ class SavingAccount(models.Model):
         on_delete=models.CASCADE, 
         related_name='account'
     )
-    amount = models.DecimalField(max_digits=10000, decimal_places=2,default=0)
+    amount = models.FloatField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class UserFee(models.Model):
+    agent = models.ForeignKey(
+        User, 
+        on_delete=models.SET_NULL, 
+        null=True, 
+        related_name='agent_fee'
+    )
+    plan = models.OneToOneField(
+        SavingPlans, 
+        on_delete=models.CASCADE, 
+        related_name='user_fee'
+    )
+    amount = models.FloatField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self,*args, **kwargs):
+        super(UserFee, self).save(*args, **kwargs)
+        admin_pocket = PocketAdmin.objects.all().first()
+        admin_pocket.amount += self.amount
+        admin_pocket.save()

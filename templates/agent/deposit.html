@@ -39,12 +39,17 @@
                                        
                                         {{form.plan|as_crispy_field}}
                                     </div>
-
+                                    
                                     <div class="form-group">
                                        
                                         {{form.amount|as_crispy_field}}
+                                        {{form.fees|as_crispy_field}}
                                     </div>
                                     
+                                    <div class="form-group">
+                                       
+                                        {{form.payment_times|as_crispy_field}}
+                                    </div>
                                    
                                     <button type="submit" class="btn btn-primary btn-block">Envoyer</button>
                                 </form>

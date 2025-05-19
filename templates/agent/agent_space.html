@@ -43,7 +43,7 @@
                                         </div>
                                     </a>
                                 </div> {% endcomment %}
-
+                               
                                 <div class="col-lg-4 col-md-6 col-12">
                                     <a href="{% url 'deposit_create' %}">
                                         <div class="r4_counter db_box">
@@ -67,7 +67,10 @@
                                         </div>
                                     </a>
                                 </div>
-                          
+                                
+                                {% comment %} <button type="button"class="btn btn-primary btn-corner" data-toggle="modal" href="#ultraModal-{{t.pk}}" > {{user.profile.type}} Devenir Agent</button>
+                                {% endif %} {% endcomment %}
+
                             </div> <!-- End .row -->	
                         </div>
                     </section>

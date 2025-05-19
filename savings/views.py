@@ -7,7 +7,7 @@ User = get_user_model()
 from django.db import transaction
 from .models import (
     PocketAdmin, Pocket, SavingPlans, Deposit, 
-    Withdrawal, Transfer,Transaction, TansactionType, Status,SavingAccount
+    Withdrawal, Transfer,Transaction, TansactionType, Status,SavingAccount, UserFee
 )
 from .forms import (
     PocketAdminForm, PocketForm, SavingPlansForm,
@@ -102,7 +102,7 @@ def saving_plans_create(request):
             valid_form = form.save(commit=False)
             valid_form.user = request.user
             valid_form.save()
-            SavingAccount.objects.create(user=request.user)
+            SavingAccount.objects.get_or_create(user=request.user)
             return redirect('home')
     else:
         form = SavingPlansForm()
@@ -138,12 +138,18 @@ def deposit_list(request):
 @transaction.atomic 
 def deposit_create(request):
     if request.method == 'POST':
-        form = DepositForm(request.POST)
+        form = DepositForm(request.POST,current_user=request.user)
+       
         if form.is_valid():
             valid_form = form.save(commit=False)
+            
+            plan = SavingPlans.objects.get(pk=valid_form.plan.pk)
+            if request.POST.get('fees'):
+                UserFee.objects.create(agent=request.user,plan=plan,amount=float(request.POST.get('fees')))
             pocket = Pocket.objects.get(agent=request.user)
             valid_form.pocket = pocket
             deposit_dict= Deposit.to_dict(valid_form)
+
             data={
                 'deposit_dict':deposit_dict,
             }
@@ -152,7 +158,7 @@ def deposit_create(request):
 
             return redirect('agent_transactions')
     else:
-        form = DepositForm()
+        form = DepositForm(current_user=request.user)
     return render(request, 'agent/deposit.html', {'form': form})
 
 @login_required

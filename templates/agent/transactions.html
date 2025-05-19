@@ -1,5 +1,6 @@
 {% extends 'agent/base.html' %}
 {% load static %}
+
 {% block content %}
 
     
@@ -68,7 +69,11 @@
                                                     <td>{{t.type}}</td>
                                                     <td>{{t.status}}</td>
                                                     {% if t.meta_data.deposit_dict %}
-                                                    <td>{{t.meta_data.deposit_dict.amount}} SUC</td>
+                                                    <td>
+                                                        {% with amount=t.meta_data.deposit_dict.amount|default:0 payment_times=t.meta_data.deposit_dict.payment_times|default:1 %}
+                                                            {% widthratio amount 1 payment_times %} SUC
+                                                        {% endwith %}
+                                                    </td>
                                                     {% else %}
                                                     <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
                                                     {% endif %}

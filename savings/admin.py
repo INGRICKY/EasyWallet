@@ -47,8 +47,22 @@ class SavingPlansAdmin(admin.ModelAdmin):
 
 class DepositAdmin(admin.ModelAdmin):
 
-    list_display = ('id', 'plan', 'pocket', 'amount', 'created_at')
-    list_filter = ('plan', 'pocket', 'created_at', 'id', 'amount')
+    list_display = (
+        'id',
+        'plan',
+        'pocket',
+        'amount',
+        'payment_times',
+        'created_at',
+    )
+    list_filter = (
+        'plan',
+        'pocket',
+        'created_at',
+        'id',
+        'amount',
+        'payment_times',
+    )
     date_hierarchy = 'created_at'
 
 
@@ -104,6 +118,27 @@ class SavingAccountAdmin(admin.ModelAdmin):
     date_hierarchy = 'created_at'
 
 
+class UserFeeAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'id',
+        'agent',
+        'plan',
+        'amount',
+        'created_at',
+        'updated_at',
+    )
+    list_filter = (
+        'agent',
+        'plan',
+        'created_at',
+        'updated_at',
+        'id',
+        'amount',
+    )
+    date_hierarchy = 'created_at'
+
+
 def _register(model, admin_class):
     admin.site.register(model, admin_class)
 
@@ -116,3 +151,4 @@ _register(models.Withdrawal, WithdrawalAdmin)
 _register(models.Transfer, TransferAdmin)
 _register(models.Transaction, TransactionAdmin)
 _register(models.SavingAccount, SavingAccountAdmin)
+_register(models.UserFee, UserFeeAdmin)

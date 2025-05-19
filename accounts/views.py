@@ -39,7 +39,7 @@ def notifications_view(request):
                     pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
                     Withdrawal.objects.create(agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
                     data.save()
-                except ValidationError:
+                except :
                     print("not this type")
                 try:
                     data = transfer_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
