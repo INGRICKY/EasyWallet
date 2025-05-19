@@ -1,0 +1,92 @@
+{% extends 'admins/base.html' %}
+{% load static %}
+{% block extra_css %}
+<style>
+.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 25px 0;
+    font-size: 0.9em;
+    min-width: 400px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.styled-table thead tr {
+    background-color: rgba(123, 74, 141, 1.0);
+    color: #ffffff;
+    text-align: left;
+    font-weight: bold;
+}
+
+.styled-table th,
+.styled-table td {
+    padding: 12px 15px;
+}
+
+.styled-table tbody tr {
+    border-bottom: 1px solid #dddddd;
+}
+
+.styled-table tbody tr:nth-of-type(even) {
+    background-color: #f3f3f3;
+}
+
+.styled-table tbody tr:last-of-type {
+    border-bottom: 2px solidrgb(212, 138, 239);
+}
+
+.styled-table tbody tr:hover {
+    background-color: #e0f7fa;
+    color:rgb(151, 94, 151);
+    font-weight: bold;
+}
+
+/* Caption styling */
+.styled-table caption {
+    font-size: 1.2em;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #333;
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<section id="main-content" class=" ">
+    <section class="wrapper main-wrapper" style=''>
+<table class="styled-table">
+    <caption>Pocket Information</caption>
+    <thead>
+        <tr>
+            <tr>
+                <th>ID</th>
+                <th>Nom de l’Agent</th>
+                <th>Admin</th>
+                <th>Montant</th>
+                <th>Date de création</th>
+        </tr>
+        </tr>
+    </thead>
+    <tbody>
+        {% for pocket in pockets %}
+                <tr>
+                    <td>{{ pocket.id }}</td>
+                    <td>{{ pocket.agent.get_full_name }} ({{ pocket.agent.email }})</td>
+                    <td>{{ pocket.admin_user.get_full_name }}</td>
+                    <td>{{ pocket.amount }}</td>
+                    <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">Aucune pochette trouvée.</td>
+                </tr>
+                {% endfor %}
+    </tbody>
+</table>
+</section>
+    
+</section>
+{% endblock %}

@@ -7,4 +7,5 @@ urlpatterns = [
     path('transactions',transactions_view, name="transactions"),
     path('notifications',notifications_view, name="notifications"),    
     path('agent-space',agent_space_view, name="agent_space"),  
+    path('admin-space',admin_space_view, name="admin_space"),  
 ]

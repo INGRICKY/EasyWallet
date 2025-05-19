@@ -1,0 +1,118 @@
+{% load static %}  
+ <!-- SIDEBAR - START -->
+ <div class="page-sidebar ">
+
+    <!-- MAIN MENU - START -->
+    <div class="page-sidebar-wrapper" id="main-menu-wrapper"> 
+
+        <!-- USER INFO - START -->
+        <div class="profile-info row">
+
+            <div class="profile-image col-lg-4 col-md-4 col-4">
+                <a href="ui-profile.html">
+                    <img src="data/profile/profile.png" class="img-fluid rounded-circle">
+                </a>
+            </div>
+
+            <div class="profile-details col-lg-8 col-md-8 col-8">
+
+                <h3>
+                    <a href="ui-profile.html">Jason Bourne</a>
+
+                    <!-- Available statuses: online, idle, busy, away and offline -->
+                    <span class="profile-status online"></span>
+                </h3>
+
+                <p class="profile-title">Web Developer</p>
+
+            </div>
+
+        </div>
+        <!-- USER INFO - END -->
+
+
+
+        <ul class='wraplist'>	
+
+
+          <!-- Box du solde total -->
+
+
+
+            <!-- Menu item -->
+            <li class=""> 
+                <a href="{% url 'agent_space' %}">
+                    {% comment %} <i class="fa fa-university"></i>
+                    <span class="title">Solde Total</span> {% endcomment %}
+                    <div  style="background-color: #1fb5ac; opacity: 1; color: white; padding: 15px; text-align: center; font-size: 18px; border-radius: 8px; margin: 10px;">
+                        Solde Actuel: <strong>{{ user.user_pocket.amount }} SUC</strong>
+                    </div>
+                </a>
+            </li>
+            <li class=""> 
+                <a href="{% url 'agent_transactions' %}">
+                    <i class="fa fa-file-text"></i>
+                    <span class="title">Historique transaction</span>
+                    {% comment %} <span class="arrow "></span><span class="badge badge-orange">NEW</span> {% endcomment %}
+                </a>
+            </li>
+            <li class=""> 
+                <a>
+                    <i class="fa fa-file-text"></i>
+                    <span class="title">Mes profits</span>
+                    {% comment %} <span class="arrow "></span><span class="badge badge-orange">NEW</span> {% endcomment %}
+                </a>
+            </li>
+            <li class=""> 
+                <a href="{% url "agent_notifications" %}">
+                    <i class="fa fa-exclamation"></i>
+                    <span class="title">Notifications</span>
+                    {% comment %} <span class="arrow "></span> {% endcomment %}
+                </a>
+            </li>
+            <li class=""> 
+                <a href="javascript:;">
+                    <i class="fa fa-user-circle"></i>
+                    <span class="title">Detail du compte </span>
+                    {% comment %} <span class="arrow "></span> {% endcomment %}
+                </a>
+            </li>
+            <li class=""> 
+                <a href="{% url 'home' %}">
+                    <i class="fa fa-exclamation"></i>
+                    <span class="title">Mon compte utilisateur</span>
+                    {% comment %} <span class="arrow "></span> {% endcomment %}
+                </a>
+            </li>
+        </ul>
+
+    </div>
+    <!-- MAIN MENU - END -->
+
+
+
+    <div class="project-info">
+
+        <div class="block1">
+            <div class="data">
+                <span class='title'>Déconnexion</span>
+              
+            </div>
+           
+        </div>
+
+        {% comment %} <div class="block2">
+            <div class="data">
+                <span class='title'>Visitors</span>
+                <span class='total'>345</span>
+            </div>
+            <div class="graph">
+                <span class="sidebar_visitors">...</span>
+            </div>
+        </div> {% endcomment %}
+
+    </div>
+
+
+
+</div>
