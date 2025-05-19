@@ -112,6 +112,8 @@ class SavingPlans(models.Model):
     end_at = models.DateTimeField(blank=True,null=True)
     start_at = models.DateTimeField(blank=True,null=True)
     is_active = models.BooleanField(default=False)
+    balance = models.FloatField()
+
     
     class Meta:
         ordering = ['-created_at']
@@ -119,6 +121,10 @@ class SavingPlans(models.Model):
     def __str__(self):
         return f"Plan {self.amount}/{self.period} {self.get_savings_type_display()} - {self.user}"
     
+    def adjust_balance(self,amount,type):
+        self.balance += amount
+        self.save()
+        
     def save(self, *args, **kwargs):
         self.full_clean()
         if not self.pk:  # Only set end_at when creating
@@ -213,6 +219,11 @@ class Deposit(models.Model):
             raise ValidationError("Insufficient funds detected during save.")    
     
 class Withdrawal(models.Model):
+    plan = models.ForeignKey(
+        SavingPlans, 
+        on_delete=models.CASCADE, 
+        related_name='withdrawal'
+    )
     agent = models.ForeignKey(
         User, 
         on_delete=models.SET_NULL, 
@@ -263,16 +274,21 @@ class Withdrawal(models.Model):
             raise ValidationError("Insufficient funds detected during save.")   
     
 class Transfer(models.Model):
+    plan = models.ForeignKey(
+        SavingPlans, 
+        on_delete=models.CASCADE, 
+        related_name='transfer'
+    )
     send_user = models.ForeignKey(
         User, 
         on_delete=models.SET_NULL, 
         null=True, 
-        related_name='agent_transfer'
+        related_name='send_user_transfer'
     )
     receive_user = models.ForeignKey(
         User, 
         on_delete=models.CASCADE, 
-        related_name='user_transfer'
+        related_name='receive_user_transfer'
     )
     amount = models.FloatField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)

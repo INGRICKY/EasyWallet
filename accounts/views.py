@@ -37,6 +37,8 @@ def notifications_view(request):
                     agent = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['agent']))
                     user = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['user']))
                     pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
+                    saving = SavingPlans.objects.get(user=user.pk)
+                    saving.adjust_balance()
                     Withdrawal.objects.create(agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
                     data.save()
                 except :
