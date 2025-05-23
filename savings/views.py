@@ -188,12 +188,15 @@ def withdrawal_list(request):
 @login_required
 @transaction.atomic 
 def withdrawal_create(request):
+    print("yes")
     if request.method == 'POST':
         form = WithdrawalForm(request.POST,current_user=request.user)
+        print(form.errors)
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
             valid_form.pocket = pocket
+            valid_form.agent = request.user
             withdrawal_dict= Withdrawal.to_dict(valid_form)
             data={
                 'withdrawal_dict':withdrawal_dict,

@@ -31,28 +31,24 @@ def notifications_view(request):
             valid_form = form.save(commit=False)
             
             if valid_form.secret_code == request.user.user_code.secret_code:
-                try:
-                    data = withdrawal_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
-                    data.status=Status.COMPLETE
-                    agent = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['agent']))
-                    user = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['user']))
-                    plan = SavingPlans.objects.get(pk=int(data.meta_data['withdrawal_dict']['plan']))
-                    pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
-                   
-                    plan.balance -= int(data.meta_data['withdrawal_dict']['amount'])
-                    plan.save()
-                    Withdrawal.objects.create(plan=plan,agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
-                    data.save()
-                except :
-                    print("not this type")
+              
+                data = withdrawal_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
+                data.status=Status.COMPLETE
+                agent = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['agent']))
+                user = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['user']))
+                plan = SavingPlans.objects.get(pk=int(data.meta_data['withdrawal_dict']['plan']))
+                pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
+                
+                Withdrawal.objects.create(plan=plan,agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
+                data.save()
+                
                 try:
                     data = transfer_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
                     data.status=Status.COMPLETE
                     re_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['receive_user']))
                     send_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['send_user']))
                     plan = SavingPlans.objects.get(pk=int(data.meta_data['transfer_dict']['plan']))
-                    plan.balance -= int(data.meta_data['transfer_dict']['amount'])
-                    plan.save()
+                   
                     Transfer.objects.create(plan=plan, send_user=send_user,receive_user=re_user,amount=int(data.meta_data['transfer_dict']['amount']))
                     data.save()
                 except:

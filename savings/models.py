@@ -227,7 +227,7 @@ class Deposit(models.Model):
             if self.plan.get_deposits_amount == self.plan.amount * self.plan.period:
                 account.amount = self.plan.balance
                 account.save()
-                
+
                 self.plan.is_end = True
                 self.plan.save()
                 raise ValidationError("you pay all the required amount for this plan")    
@@ -290,7 +290,7 @@ class Withdrawal(models.Model):
                 self.pocket.save()
                 account.amount -= self.amount * 1.05
                 account.save()
-
+            
             elif self.plan.balance >= self.amount * 1.05 :
                 pocket_admin.amount += fee * 0.6
                 pocket_admin.save()
