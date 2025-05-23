@@ -228,17 +228,32 @@ def withdrawal_delete(request, pk):
 @login_required
 def transfer_list(request):
     transfers = Transfer.objects.all()
-    return render(request, 'transfer/list.html', {'transfers': transfers})
+    return render(request, 'user-account/transactions.html', {'transfers': transfers})
 
 @login_required
 def transfer_create(request):
     if request.method == 'POST':
-        form = TransferForm(request.POST)
+        form = TransferForm(request.POST,current_user=request.user)
         if form.is_valid():
-            form.save()
-            return redirect('transfer_list')
+                # Additional validation
+                amount = form.cleaned_data.get('amount')
+                saving = SavingAccount.objects.get(user=request.user.pk)
+                solde = SavingPlans.objects.get(user=request.user.pk)
+                is_valid = form.is_valid()
+                if saving.amount < amount  and solde.balance < amount:
+                    form.add_error('amount', "Votre compte est insuffisant")
+                    is_valid = False
+                if is_valid:
+                    valid_form=form.save(commit=False)
+                    valid_form.send_user = request.user
+                    transfer_dict= Transfer.to_dict(valid_form)
+                    data={
+                        'transfer_dict':transfer_dict,
+                    }
+                    Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.TRANSFER)
+                    return redirect('transactions')
     else:
-        form = TransferForm()
+        form = TransferForm(current_user=request.user)
     return render(request, 'user-account/transfer.html', {'form': form})
 
 @login_required

@@ -114,7 +114,8 @@ class SavingPlans(models.Model):
     end_at = models.DateTimeField(blank=True,null=True)
     start_at = models.DateTimeField(blank=True,null=True)
     is_active = models.BooleanField(default=False)
-    balance = models.FloatField()
+    is_end = models.BooleanField(default=False)
+    balance = models.FloatField(default=0)
 
     
     class Meta:
@@ -226,6 +227,9 @@ class Deposit(models.Model):
             if self.plan.get_deposits_amount == self.plan.amount * self.plan.period:
                 account.amount = self.plan.balance
                 account.save()
+                
+                self.plan.is_end = True
+                self.plan.save()
                 raise ValidationError("you pay all the required amount for this plan")    
         else:
             # This should never happen if clean() is called properly

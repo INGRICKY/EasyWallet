@@ -36,10 +36,12 @@ def notifications_view(request):
                     data.status=Status.COMPLETE
                     agent = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['agent']))
                     user = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['user']))
+                    plan = SavingPlans.objects.get(pk=int(data.meta_data['withdrawal_dict']['plan']))
                     pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
-                    saving = SavingPlans.objects.get(user=user.pk)
-                    saving.adjust_balance()
-                    Withdrawal.objects.create(agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
+                   
+                    plan.balance -= int(data.meta_data['withdrawal_dict']['amount'])
+                    plan.save()
+                    Withdrawal.objects.create(plan=plan,agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
                     data.save()
                 except :
                     print("not this type")
@@ -47,7 +49,11 @@ def notifications_view(request):
                     data = transfer_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
                     data.status=Status.COMPLETE
                     re_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['receive_user']))
-                    Transfer.objects.create(send_user=request.user,receive_user=re_user,amount=int(data.meta_data['transfer_dict']['amount']))
+                    send_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['send_user']))
+                    plan = SavingPlans.objects.get(pk=int(data.meta_data['transfer_dict']['plan']))
+                    plan.balance -= int(data.meta_data['transfer_dict']['amount'])
+                    plan.save()
+                    Transfer.objects.create(plan=plan, send_user=send_user,receive_user=re_user,amount=int(data.meta_data['transfer_dict']['amount']))
                     data.save()
                 except:
                     print("not this type")
