@@ -1,14 +1,15 @@
-from django.shortcuts import render
+from django.shortcuts import render,redirect
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from datetime import datetime
+
 import json
 User = get_user_model()
 from savings.models import (
-     Pocket ,Transaction ,TansactionType
+     Pocket ,Transaction ,TansactionType,
 )
 
-from accounts.models import ProfileType
+from accounts.models import ProfileType,Profile
 # Create your views here.
 # @login_required
 def pocket_list(request):
@@ -77,3 +78,31 @@ def transaction_list(request):
 def report_list(request):
     reports = Transaction.objects.select_related('user').order_by('-created_at')
     return render(request, 'admins/report_list.html', {'reports': reports})
+
+
+
+def create_pocket(request):
+    if request.method == 'POST':
+            agent_id = request.POST.get('agent')
+            amount = request.POST.get('amount')
+            
+            if agent_id and amount:
+            
+                try:
+                    agent_profile = Profile.objects.get(user__id=agent_id, type=ProfileType.AGENT)
+                    Pocket.objects.create(
+                        admin_user=request.user,
+                        agent=agent_profile.user,
+                        amount=amount
+                    )
+                    return redirect('pocket_list')
+                except Profile.DoesNotExist:
+                    agents = Profile.objects.filter(type=ProfileType.AGENT)
+                    return render(request, 'create_pocket.html', {
+                        'agents': agents
+                    })
+    
+    agents = Profile.objects.filter(type=ProfileType.AGENT).select_related('user')
+    
+
+    return render(request, 'admins/create_pocket.html', {'agents': agents})
