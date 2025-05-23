@@ -95,8 +95,9 @@ class DepositForm(forms.ModelForm):
 class WithdrawalForm(forms.ModelForm):
     class Meta:
         model = Withdrawal
-        fields = ['user','amount']
+        fields = ['plan','user','amount']
         widgets = {
+            'plan': forms.Select(attrs={'class': 'form-control'}),
             'user': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }
@@ -114,8 +115,9 @@ class WithdrawalForm(forms.ModelForm):
 class TransferForm(forms.ModelForm):
     class Meta:
         model = Transfer
-        fields = [ 'receive_user', 'amount']
+        fields = ['plan', 'receive_user', 'amount']
         widgets = {
+              'plan': forms.Select(attrs={'class': 'form-control'}),
             'receive_user': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }
