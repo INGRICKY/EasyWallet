@@ -1,108 +1,106 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from datetime import datetime
 
 import json
+
 User = get_user_model()
 from savings.models import (
-     Pocket ,Transaction ,TansactionType,
+    Pocket,
+    Transaction,
+    TansactionType,
 )
 
-from accounts.models import ProfileType,Profile
+from accounts.models import ProfileType, Profile
+
+
 # Create your views here.
 # @login_required
 def pocket_list(request):
-    pockets = Pocket.objects.select_related('agent', 'admin_user')
-    return render(request, 'admins/list_pocket.html', {'pockets': pockets})
-
+    pockets = Pocket.objects.select_related("agent", "admin_user")
+    return render(request, "admins/list_pocket.html", {"pockets": pockets})
 
 
 # @login_required
 def agent_list(request):
     agents = User.objects.filter(profile__type=ProfileType.AGENT)
-    return render(request, 'admins/list_agent.html', {'agents': agents})
+    return render(request, "admins/list_agent.html", {"agents": agents})
 
 
 # @login_required
 def user_list(request):
     users = User.objects.filter(profile__type=ProfileType.USER)
-    return render(request, 'admins/list_user.html', {'users': users})
+    return render(request, "admins/list_user.html", {"users": users})
 
 
 # Pocket Views
 # @login_required
 def transaction_list(request):
-    transactions = Transaction.objects.select_related('user').order_by('-created_at')
-    
+    transactions = Transaction.objects.select_related("user").order_by("-created_at")
+
     # Get filter parameters
-    transaction_type = request.GET.get('transaction_type')
-    profile_type = request.GET.get('profile_type')
-    start_date = request.GET.get('start_date')
-    end_date = request.GET.get('end_date')
-    
+    transaction_type = request.GET.get("transaction_type")
+    profile_type = request.GET.get("profile_type")
+    start_date = request.GET.get("start_date")
+    end_date = request.GET.get("end_date")
+
     # Apply filters
     if transaction_type:
         transactions = transactions.filter(type=transaction_type)
-    
+
     if profile_type:
         transactions = transactions.filter(user__profile__type=profile_type)
-    
+
     if start_date:
         try:
-            start_date = datetime.strptime(start_date, '%Y-%m-%d').date()
+            start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
             transactions = transactions.filter(created_at__gte=start_date)
         except ValueError:
             pass
-    
+
     if end_date:
         try:
-            end_date = datetime.strptime(end_date, '%Y-%m-%d').date()
+            end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
             transactions = transactions.filter(created_at__lte=end_date)
         except ValueError:
             pass
-    
- 
+
     context = {
-        'transactions': transactions,
-        'transaction_types': TansactionType.choices,
-        'profile_types': [
-            ('USER', 'Utilisateur'),
-            ('AGENT', 'Agent')
-        ]
+        "transactions": transactions,
+        "transaction_types": TansactionType.choices,
+        "profile_types": [("USER", "Utilisateur"), ("AGENT", "Agent")],
     }
-    
-    return render(request, 'admins/list_transaction.html', context)
+
+    return render(request, "admins/list_transaction.html", context)
 
 
 def report_list(request):
-    reports = Transaction.objects.select_related('user').order_by('-created_at')
-    return render(request, 'admins/report_list.html', {'reports': reports})
-
+    reports = Transaction.objects.select_related("user").order_by("-created_at")
+    return render(request, "admins/report_list.html", {"reports": reports})
 
 
 def create_pocket(request):
-    if request.method == 'POST':
-            agent_id = request.POST.get('agent')
-            amount = request.POST.get('amount')
-            
-            if agent_id and amount:
-            
-                try:
-                    agent_profile = Profile.objects.get(user__id=agent_id, type=ProfileType.AGENT)
-                    Pocket.objects.create(
-                        admin_user=request.user,
-                        agent=agent_profile.user,
-                        amount=amount
-                    )
-                    return redirect('pocket_list')
-                except Profile.DoesNotExist:
-                    agents = Profile.objects.filter(type=ProfileType.AGENT)
-                    return render(request, 'create_pocket.html', {
-                        'agents': agents
-                    })
-    
-    agents = Profile.objects.filter(type=ProfileType.AGENT).select_related('user')
-    
+    if request.method == "POST":
+        agent_id = request.POST.get("agent")
+        amount = request.POST.get("amount")
 
-    return render(request, 'admins/create_pocket.html', {'agents': agents})
+        if agent_id and amount:
+
+            try:
+                agent_profile = Profile.objects.get(
+                    user__id=agent_id, type=ProfileType.AGENT
+                )
+                Pocket.objects.create(
+                    admin_user=request.user, agent=agent_profile.user, amount=amount
+                )
+                return redirect("pocket_list")
+            except Profile.DoesNotExist:
+                agents = Profile.objects.filter(type=ProfileType.AGENT)
+                return render(request, "create_pocket.html", {"agents": agents})
+
+    agents=Profile.objects.filter(type=ProfileType.AGENT).exclude(
+        user__user_pocket__isnull=False
+    ).select_related("user")
+
+    return render(request, "admins/create_pocket.html", {"agents": agents})
