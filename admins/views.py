@@ -1,9 +1,11 @@
 from django.shortcuts import render
 from django.contrib.auth import get_user_model
+from django.db.models import Q
+from datetime import datetime
 import json
 User = get_user_model()
 from savings.models import (
-     Pocket ,Transaction
+     Pocket ,Transaction ,TansactionType
 )
 
 from accounts.models import ProfileType
@@ -31,6 +33,47 @@ def user_list(request):
 # @login_required
 def transaction_list(request):
     transactions = Transaction.objects.select_related('user').order_by('-created_at')
-    return render(request, 'admins/list_transaction.html', {'transactions': transactions})
+    
+    # Get filter parameters
+    transaction_type = request.GET.get('transaction_type')
+    profile_type = request.GET.get('profile_type')
+    start_date = request.GET.get('start_date')
+    end_date = request.GET.get('end_date')
+    
+    # Apply filters
+    if transaction_type:
+        transactions = transactions.filter(type=transaction_type)
+    
+    if profile_type:
+        transactions = transactions.filter(user__profile__type=profile_type)
+    
+    if start_date:
+        try:
+            start_date = datetime.strptime(start_date, '%Y-%m-%d').date()
+            transactions = transactions.filter(created_at__gte=start_date)
+        except ValueError:
+            pass
+    
+    if end_date:
+        try:
+            end_date = datetime.strptime(end_date, '%Y-%m-%d').date()
+            transactions = transactions.filter(created_at__lte=end_date)
+        except ValueError:
+            pass
+    
+    # Prepare context
+    context = {
+        'transactions': transactions,
+        'transaction_types': TansactionType.choices,
+        'profile_types': [
+            ('USER', 'Utilisateur'),
+            ('AGENT', 'Agent')
+        ]
+    }
+    
+    return render(request, 'admins/list_transaction.html', context)
 
 
+def report_list(request):
+    reports = Transaction.objects.select_related('user').order_by('-created_at')
+    return render(request, 'admins/report_list.html', {'reports': reports})
