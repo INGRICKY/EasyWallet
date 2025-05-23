@@ -7,6 +7,8 @@ urlpatterns = [
      path('user/', views.user_list, name='user_list'),
      path('agent/', views.agent_list, name='agent_list'),
     path('transaction/', views.transaction_list, name='transaction_list'), 
+    
+    path('report/', views.report_list, name='report_list'),
 ]
 
 
