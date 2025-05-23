@@ -104,7 +104,7 @@ def saving_plans_create(request):
             return redirect('home')
     else:
         form = SavingPlansForm()
-    return render(request, 'saving_plans/form.html', {'form': form})
+    return render(request, 'user-account/saving_plans.html', {'form': form})
 
 @login_required
 def saving_plans_update(request, pk):
@@ -116,7 +116,7 @@ def saving_plans_update(request, pk):
             return redirect('saving_plans_list')
     else:
         form = SavingPlansForm(instance=plan)
-    return render(request, 'saving_plans/form.html', {'form': form})
+    return render(request, 'user-account/saving_plans.html', {'form': form})
 
 @login_required
 def saving_plans_delete(request, pk):
@@ -189,7 +189,7 @@ def withdrawal_list(request):
 @transaction.atomic 
 def withdrawal_create(request):
     if request.method == 'POST':
-        form = WithdrawalForm(request.POST)
+        form = WithdrawalForm(request.POST,current_user=request.user)
         if form.is_valid():
             valid_form = form.save(commit=False)
             pocket = Pocket.objects.get(agent=request.user)
@@ -201,7 +201,7 @@ def withdrawal_create(request):
             Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.WITHDRAWAL)
             return redirect('agent_transactions')
     else:
-        form = WithdrawalForm()
+        form = WithdrawalForm(current_user=request.user)
     return render(request, 'agent/withdrawal.html', {'form': form})
 
 @login_required
@@ -239,7 +239,7 @@ def transfer_create(request):
             return redirect('transfer_list')
     else:
         form = TransferForm()
-    return render(request, 'transfer/form.html', {'form': form})
+    return render(request, 'user-account/transfer.html', {'form': form})
 
 @login_required
 def transfer_update(request, pk):
