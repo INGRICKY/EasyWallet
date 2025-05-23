@@ -61,7 +61,7 @@ def transaction_list(request):
         except ValueError:
             pass
     
-    # Prepare context
+ 
     context = {
         'transactions': transactions,
         'transaction_types': TansactionType.choices,
