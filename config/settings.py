@@ -377,7 +377,8 @@ ACCOUNT_DEFAULT_HTTP_PROTOCOL='https'
 SOCIALACCOUNT_LOGIN_ON_GET = True 
 ACCOUNT_LOGOUT_ON_GET = True
 
-# LOGIN_REDIRECT_URL="/accounts/transactions"
+LOGIN_REDIRECT_URL="/"
+LOGIN_URL = '/accounts/login/'
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
 
