@@ -48,9 +48,12 @@ ALLOWED_HOSTS = [
     '127.0.0.1'
 ]
 
+
 CORS_ALLOW_ALL_ORIGINS = True
 CSRF_TRUSTED_ORIGINS=[
-     
+    
+    'https://app-f042a70f4aa1b5b9df33a774a23a.devfundme.online'
+    
 ]
 
 # if DEBUG == False:
