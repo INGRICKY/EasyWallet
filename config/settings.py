@@ -47,6 +47,7 @@ ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
     'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online'
+    'sucash.devfundme.online'
 ]
 
 
@@ -56,7 +57,9 @@ CSRF_TRUSTED_ORIGINS=[
     'https://www.app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'https://sucash.devfundme.online'
 ]
-# CSRF_COOKIE_DOMAIN=".app-f042a70f4aa1b5b9df33a774a23a.devfundme.online"
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = "Strict"
+CSRF_COOKIE_DOMAIN=".sucash.devfundme.online"
 # if DEBUG == False:
 #     SESSION_COOKIE_SECURE = True
 #     CSRF_COOKIE_SECURE = True
