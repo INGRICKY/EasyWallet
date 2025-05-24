@@ -241,7 +241,7 @@ def transfer_create(request):
                 # Additional validation
                 amount = form.cleaned_data.get('amount')
                 saving = SavingAccount.objects.get(user=request.user.pk)
-                solde = SavingPlans.objects.get(user=request.user.pk)
+                solde = SavingPlans.objects.filter(user=request.user.pk).last()
                 is_valid = form.is_valid()
                 if saving.amount < amount  and solde.balance < amount:
                     form.add_error('amount', "Votre compte est insuffisant")

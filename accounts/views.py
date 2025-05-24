@@ -31,38 +31,42 @@ def notifications_view(request):
             valid_form = form.save(commit=False)
             
             if valid_form.secret_code == request.user.user_code.secret_code:
-              
-                data = withdrawal_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
+                try:
+                    data = withdrawal_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
+                    data.status=Status.COMPLETE
+                    agent = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['agent']))
+                    user = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['user']))
+                    plan = SavingPlans.objects.get(pk=int(data.meta_data['withdrawal_dict']['plan']))
+                    pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
+                   
+                   
+                    Withdrawal.objects.create(plan=plan,agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
+                    data.save()
+                except :
+                    print("not this type")
+               
+                print("yes")
+                data = transfer_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
                 data.status=Status.COMPLETE
-                agent = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['agent']))
-                user = User.objects.get(pk=int(data.meta_data['withdrawal_dict']['user']))
-                plan = SavingPlans.objects.get(pk=int(data.meta_data['withdrawal_dict']['plan']))
-                pocket = Pocket.objects.get(pk=int(data.meta_data['withdrawal_dict']['pocket']))
-                
-                Withdrawal.objects.create(plan=plan,agent=agent,user=user,pocket=pocket,amount=int(data.meta_data['withdrawal_dict']['amount']))
+                print(data)
+                re_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['receive_user']))
+                send_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['send_user']))
+                plan = SavingPlans.objects.get(pk=int(data.meta_data['transfer_dict']['plan']))
+
+                Transfer.objects.create(plan=plan, send_user=send_user,receive_user=re_user,amount=int(data.meta_data['transfer_dict']['amount']))
                 data.save()
                 
-                try:
-                    data = transfer_transactions.get(order_id=request.POST.get('order_id'),pk=int(request.POST.get('id')))
-                    data.status=Status.COMPLETE
-                    re_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['receive_user']))
-                    send_user= User.objects.get(pk=int(data.meta_data['transfer_dict']['send_user']))
-                    plan = SavingPlans.objects.get(pk=int(data.meta_data['transfer_dict']['plan']))
-                   
-                    Transfer.objects.create(plan=plan, send_user=send_user,receive_user=re_user,amount=int(data.meta_data['transfer_dict']['amount']))
-                    data.save()
-                except:
-                    print("not this type")
                 
 
     else:
         form = UserCodeForm()
     return render(request,'user-account/notifications.html',{'withdrawal_transactions':withdrawal_transactions,'transfer_transactions':transfer_transactions,'form':form})
 
+@login_required
 def agent_space_view(request):
     return render(request,'agent/agent_space.html')
 
 
-
+@login_required
 def admin_space_view(request):
     return render(request,'admins/admin_space.html')

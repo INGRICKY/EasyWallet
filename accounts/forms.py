@@ -1,6 +1,6 @@
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from .models import *
-
+from savings.models import SavingAccount
 # Importing django.forms under a special namespace because of my old mistake
 from django import forms 
 from allauth.account.forms import SignupForm
@@ -42,7 +42,7 @@ class CustomSignupForm(SignupForm):
             secret_code=self.cleaned_data['secret_code']
         )
         Profile.objects.create(user=user,type=ProfileType.USER)
-
+        SavingAccount.objects.create(user=user)
         return user
     
 class UserUpdateForm(forms.ModelForm):
