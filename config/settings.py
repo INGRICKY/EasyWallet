@@ -45,7 +45,8 @@ SECRET_KEY = os.environ.get("SECRET_KEY","dev")
 
 ALLOWED_HOSTS = [
     'localhost',
-    '127.0.0.1'
+    '127.0.0.1',
+    'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online'
 ]
 
 
