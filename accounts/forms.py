@@ -69,7 +69,7 @@ class UserCodeForm(forms.ModelForm):
 
 class PasswordChangeForm(forms.Form):
     old_password = forms.CharField(
-        label="Ancien mot de passe",
+        label="Ancien mot de passe ..,",
         widget=forms.PasswordInput(attrs={'class': 'form-control'}),
         required=True
     )
