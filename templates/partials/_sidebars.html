@@ -72,11 +72,11 @@
                 </a>
             </li>
             <li class=""> 
-                <a href="{% url 'profile' %}">
+                {% comment %} <a href="{% url 'profile' %}"> {% endcomment %}
                     <i class="fa fa-user-circle"></i>
                     <span class="title">Detail du compte </span>
                     {% comment %} <span class="arrow "></span> {% endcomment %}
-                </a>
+                {% comment %} </a> {% endcomment %}
             </li>
             
             {% if user.profile.type == "AGENT" or user.profile.type == "SUPERADMIN" %}
