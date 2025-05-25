@@ -26,13 +26,14 @@ class TansactionType(models.TextChoices):
 PERIOD_CHOICES = [
     (30, '30 days'),
     (110, '110 days'),
+    (100, '100 days'),
     ]    
 SAVINGS_TYPE_CHOICES = [
         ('regular', 'Regular Savings'),
         ('irregular', 'Irregular Savings'),
     ]
 class PocketAdmin(models.Model):
-    user = models.ForeignKey(
+    user = models.OneToOneField(
         User, 
         on_delete=models.CASCADE, 
         related_name='user_admin_pockets'
@@ -114,7 +115,8 @@ class SavingPlans(models.Model):
     end_at = models.DateTimeField(blank=True,null=True)
     start_at = models.DateTimeField(blank=True,null=True)
     is_active = models.BooleanField(default=False)
-    balance = models.FloatField()
+    is_end = models.BooleanField(default=False)
+    balance = models.FloatField(default=0)
 
     
     class Meta:
@@ -226,6 +228,9 @@ class Deposit(models.Model):
             if self.plan.get_deposits_amount == self.plan.amount * self.plan.period:
                 account.amount = self.plan.balance
                 account.save()
+
+                self.plan.is_end = True
+                self.plan.save()
                 raise ValidationError("you pay all the required amount for this plan")    
         else:
             # This should never happen if clean() is called properly
@@ -286,7 +291,7 @@ class Withdrawal(models.Model):
                 self.pocket.save()
                 account.amount -= self.amount * 1.05
                 account.save()
-
+            
             elif self.plan.balance >= self.amount * 1.05 :
                 pocket_admin.amount += fee * 0.6
                 pocket_admin.save()
@@ -305,35 +310,134 @@ class Withdrawal(models.Model):
                     pocket_admin.amount += 250
                     pocket_admin.save()
 
-                if self.plan.amount * self.plan.period == 5500:
+                elif self.plan.amount * self.plan.period == 5500:
                     account.amount -= 250
                     account.save()
                     pocket_admin.amount += 250
                     pocket_admin.save()
 
-                if self.plan.amount * self.plan.period == 11000:
+                elif self.plan.amount * self.plan.period == 11000:
                     account.amount -= 500
                     account.save()
                     pocket_admin.amount += 500
                     pocket_admin.save()
 
-                if self.plan.amount * self.plan.period == 27500:
+                elif self.plan.amount * self.plan.period == 27500:
                     account.amount -= 500
                     account.save()
                     pocket_admin.amount += 500
                     pocket_admin.save()
 
-                if self.plan.amount * self.plan.period == 55000:
+                elif self.plan.amount * self.plan.period == 55000:
                     account.amount -= 1000
                     account.save()
                     pocket_admin.amount += 1000
                     pocket_admin.save()
 
-                if self.plan.amount * self.plan.period == 110000:
+                elif self.plan.amount * self.plan.period == 110000:
                     account.amount -= 2000
                     account.save()
                     pocket_admin.amount += 2000
                     pocket_admin.save()
+                else :
+                    raise ValidationError("Insufficient funds detected during save.")   
+
+            if self.plan.savings_type == SAVINGS_TYPE_CHOICES['irregular']:
+
+                # plan 100 jours
+                if self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 25250:
+                    account.amount -= 250
+                    account.save()
+                    pocket_admin.amount += 250
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 50500:
+                    account.amount -= 500
+                    account.save()
+                    pocket_admin.amount += 500
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 101000:
+                    account.amount -= 1000
+                    account.save()
+                    pocket_admin.amount += 1000
+                    pocket_admin.save()
+                
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 126250:
+                    account.amount -= 1250
+                    account.save()
+                    pocket_admin.amount += 1250
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 151500:
+                    account.amount -= 1500
+                    account.save()
+                    pocket_admin.amount += 1500
+                    pocket_admin.save()
+                
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 202000:
+                    account.amount -= 2000
+                    account.save()
+                    pocket_admin.amount += 2000
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 252500:
+                    account.amount -= 2500
+                    account.save()
+                    pocket_admin.amount += 2500
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 151500:
+                    account.amount -= 1500
+                    account.save()
+                    pocket_admin.amount += 1500
+                    pocket_admin.save()
+
+                # plan 30 jours
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 151500:
+                    account.amount -= 250
+                    account.save()
+                    pocket_admin.amount += 250
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 23250:
+                    account.amount -= 250
+                    account.save()
+                    pocket_admin.amount += 250
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 46500:
+                    account.amount -= 500
+                    account.save()
+                    pocket_admin.amount += 500
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 69750:
+                    account.amount -= 750
+                    account.save()
+                    pocket_admin.amount += 750
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 93000:
+                    account.amount -= 1000
+                    account.save()
+                    pocket_admin.amount += 1000
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 116250:
+                    account.amount -= 1250
+                    account.save()
+                    pocket_admin.amount += 1250
+                    pocket_admin.save()
+
+                elif self.plan.period/2 * (self.plan.amount + self.plan.period * self.plan.amount ) == 232500:
+                    account.amount -= 2500
+                    account.save()
+                    pocket_admin.amount += 2500
+                    pocket_admin.save()
+                else :
+                    raise ValidationError("Insufficient funds detected during save.")   
+                    
 
 
 

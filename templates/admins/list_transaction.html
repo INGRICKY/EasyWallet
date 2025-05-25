@@ -183,7 +183,7 @@
     <td>{{ transaction.id }}</td>
     <td>{{ transaction.user.get_full_name|default:transaction.user.username }}</td>
     <td>{{ transaction.get_type_display }}</td>
-    <td>{{ transaction.amount }} €</td>
+    <td>{{ transaction.amount }} SUC</td>
     <td>{{ transaction.created_at|date:"d/m/Y H:i" }}</td>
     <td>
         <span class="badge 
