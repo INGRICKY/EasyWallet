@@ -2,15 +2,83 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from .models import User, UserCode
-from .forms import  UserCodeForm
+from .forms import  UserCodeForm ,UserUpdateForm,PasswordChangeForm
 from savings.models import Transaction, SavingPlans, Status, Withdrawal,Transfer, Pocket
 from django.db import transaction
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError,ObjectDoesNotExist
+
+
 
 def profile(request):
-    return render(request,'user-account/profile.html')
+    user = request.user
+    try:
+        secret_code = user.user_code.secret_code
+    except ObjectDoesNotExist:
+        secret_code = None  
+    try:
+        profile = user.profile
+    except ObjectDoesNotExist:
+        profile = None  
+
+    context = {
+        'user': user,
+        'profile': profile,
+        'secret_code': secret_code,
+    }
+    return render(request, 'user-account/profile.html', context)
+
+
+
+
+
 
 @login_required
+def edit_profile(request):
+    
+    if request.method == 'POST':
+        form = UserUpdateForm(request.POST, instance=request.user)
+        print('formmm is',form)
+        if form.is_valid():
+            print('form valid')
+            form.save()
+            
+            profile = request.user.profile
+            
+            profile.save()
+            
+            messages.success(request, 'Votre profil a été mis à jour avec succès.')
+            return redirect('profile')
+    else:
+        
+        form = UserUpdateForm(instance=request.user)
+    
+    
+    return render(request, 'user-account/edit_profile.html', {'form': form})
+
+
+
+@login_required
+def change_password(request):
+    if request.method == 'POST':
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            new_password = form.cleaned_data['new_password1']
+            request.user.set_password(new_password)
+            request.user.save()
+            
+            # Mettre à jour la session pour éviter la déconnexion
+            from django.contrib.auth import update_session_auth_hash
+            update_session_auth_hash(request, request.user)
+            
+            messages.success(request, 'Votre mot de passe a été changé avec succès!')
+            return redirect('profile')  # Redirigez vers la page de profil
+    else:
+        form = PasswordChangeForm(request.user)
+    
+    return render(request, 'user-account/change_password.html', {'form': form})
+
+
+# @login_required
 def transactions_view(request):
     plan = SavingPlans.objects.filter(user=request.user.pk)
     plan_list = [el.pk for el in plan ]
@@ -19,7 +87,7 @@ def transactions_view(request):
     transfer_transactions = Transaction.objects.filter(meta_data__transfer_dict__send_user=request.user.pk,status=Status.COMPLETE)
     return render(request,'user-account/transactions.html',{'deposit_transactions':deposit_transactions,'withdrawal_transactions':withdrawal_transactions,'transfer_transactions':transfer_transactions})
 
-@login_required
+# @login_required
 @transaction.atomic 
 def notifications_view(request):
     
