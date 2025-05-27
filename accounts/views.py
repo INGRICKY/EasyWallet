@@ -5,17 +5,29 @@ from .models import User, UserCode
 from .forms import  UserCodeForm ,UserUpdateForm,PasswordChangeForm
 from savings.models import Transaction, SavingPlans, Status, Withdrawal,Transfer, Pocket
 from django.db import transaction
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError,ObjectDoesNotExist
+
+
 
 def profile(request):
-    user=request.user
-    secret_code=user.user_code.secret_code
+    user = request.user
+    try:
+        secret_code = user.user_code.secret_code
+    except ObjectDoesNotExist:
+        secret_code = None  
+    try:
+        profile = user.profile
+    except ObjectDoesNotExist:
+        profile = None  
+
     context = {
         'user': user,
-        'profile': user.profile,
+        'profile': profile,
         'secret_code': secret_code,
     }
-    return render(request,'user-account/profile.html',context)
+    return render(request, 'user-account/profile.html', context)
+
+
 
 
 
