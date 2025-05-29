@@ -1,5 +1,4 @@
 from django.urls import path, reverse, include
-from .views import *
 from django.urls import path
 from . import views
 
@@ -14,7 +13,7 @@ urlpatterns = [
     path('pocket/create/', views.pocket_create, name='pocket_create'),
     path('pocket/update/<int:pk>/', views.pocket_update, name='pocket_update'),
     path('pocket/delete/<int:pk>/', views.pocket_delete, name='pocket_delete'),
-    
+    # path('pocket/', views.create_pocket, name='create_pocket'),
 
     
     # SavingPlans URLs

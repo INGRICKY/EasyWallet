@@ -53,7 +53,16 @@ def pocket_admin_delete(request, pk):
 
 
 
-
+# @login_required
+# def create_pocket(request):
+#     if request.method == 'POST':
+#         form = PocketForm(request.POST)
+#         if form.is_valid():
+#             form.save()
+#             return redirect('pocket_create')
+#     else:
+#         form = PocketForm()
+#     return render(request, 'pocket/form.html', {'form': form})
 
 @login_required
 def pocket_create(request):
