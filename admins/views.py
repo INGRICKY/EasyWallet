@@ -2,9 +2,10 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from datetime import datetime
-
+from savings.models import TansactionType, Status
 import json
-
+from django.contrib.auth.decorators import login_required
+from accounts.models import ProfileType
 User = get_user_model()
 from savings.models import (
     Pocket,
@@ -16,26 +17,26 @@ from accounts.models import ProfileType, Profile
 
 
 # Create your views here.
-# @login_required
+@login_required
 def pocket_list(request):
     pockets = Pocket.objects.select_related("agent", "admin_user")
     return render(request, "admins/list_pocket.html", {"pockets": pockets})
 
 
-# @login_required
+@login_required
 def agent_list(request):
     agents = User.objects.filter(profile__type=ProfileType.AGENT)
     return render(request, "admins/list_agent.html", {"agents": agents})
 
 
-# @login_required
+@login_required
 def user_list(request):
     users = User.objects.filter(profile__type=ProfileType.USER)
     return render(request, "admins/list_user.html", {"users": users})
 
 
 # Pocket Views
-# @login_required
+@login_required
 def transaction_list(request):
     transactions = Transaction.objects.select_related("user").order_by("-created_at")
 
@@ -74,12 +75,12 @@ def transaction_list(request):
 
     return render(request, "admins/list_transaction.html", context)
 
-
+@login_required
 def report_list(request):
     reports = Transaction.objects.select_related("user").order_by("-created_at")
     return render(request, "admins/report_list.html", {"reports": reports})
 
-
+@login_required
 def create_pocket(request):
     if request.method == "POST":
         agent_id = request.POST.get("agent")
@@ -104,3 +105,22 @@ def create_pocket(request):
     ).select_related("user")
 
     return render(request, "admins/create_pocket.html", {"agents": agents})
+
+
+@login_required
+def notifications_view(request):
+    agent_requests = Transaction.objects.filter(status=Status.PENDING)
+    if request.method == 'POST':
+        if request.user.profile.type == "SUPERADMIN":
+            try:
+                transaction = Transaction.objects.get(pk=request.POST.get('transaction_id'))
+                user = User.objects.get(pk=transaction.meta_data['agent_info_dict']['user'])
+                user.profile.type =ProfileType.AGENT
+                user.profile.save()
+                transaction.status = Status.COMPLETE
+                transaction.save()
+            except:
+                print("no")
+
+            print(request.POST.get('transaction_id'))
+    return render(request,'admins/notifications.html',{'agent_requests':agent_requests})

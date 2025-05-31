@@ -85,7 +85,7 @@
                 </a>
             </li>
             <li class=""> 
-                <a href="javascript:;">
+                <a href="{% url "admin_notifications" %}">
                     <i class="fa fa-exclamation"></i>
                     <span class="title">Notifications </span>
                     {% comment %} <span class="arrow "></span> {% endcomment %}
@@ -109,7 +109,10 @@
 
         <div class="block1">
             <div class="data">
+                <a href="{% url "account_logout" %}">
+                   
                 <span class='title'>Déconnexion</span>
+                </a>
               
             </div>
            

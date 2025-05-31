@@ -1,6 +1,9 @@
 from django import template
 from django.db.models import Sum
-
+from django.contrib.auth import get_user_model
+from agent.models import AgentInfo
+# Create your models here.
+User = get_user_model()
 register = template.Library()
 
 
@@ -40,4 +43,23 @@ def operations(queryset):
         # Handle potential errors
         pass
         
+    return context
+
+@register.filter
+def get_agent_info(queryset):
+    context = {}
+    try:
+       
+        user = User.objects.get(pk=queryset.meta_data['agent_info_dict']['user'])
+        agent_info = AgentInfo.objects.get(user=user.pk)
+        print(f"yes {agent_info.proof}")
+        context.update({
+            'user': user,
+            'proof_url': agent_info.proof,
+        })
+        
+    except (TypeError, ValueError, AttributeError) as e:
+        # Handle potential errors
+        pass
+
     return context

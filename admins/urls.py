@@ -10,7 +10,7 @@ urlpatterns = [
     
     path('report/', views.report_list, name='report_list'),
     path('create_pocket/', views.create_pocket, name='create_pocket'),
-    
+    path('notifications/', views.notifications_view, name='admin_notifications'),
 ]
 
 
