@@ -307,43 +307,38 @@
             <ul class="info-menu right-links list-inline list-unstyled">
                 <li class="profile list-inline-item">
                     <a href="#" data-toggle="dropdown" class="toggle">
-                        <img src="data/profile/profile.png" alt="user-image" class="rounded-circle img-inline">
-                        <span>Jason Bourne <i class="fa fa-angle-down"></i></span>
+                        <span class="fa fa-user"></span>
+                        <span>{{user.first_name}} {{user.last_name}} <i class="fa fa-angle-down"></i></span>
                     </a>
                     <ul class="dropdown-menu profile animated fadeIn">
-                        <li class="dropdown-item">
+                        {% comment %} <li class="dropdown-item">
                             <a href="#settings">
                                 <i class="fa fa-wrench"></i>
                                 Settings
                             </a>
-                        </li>
+                        </li> {% endcomment %}
                         <li class="dropdown-item">
                             <a href="{% url "profile" %}">
                                 <i class="fa fa-user"></i>
                                 Profile
                             </a>
                         </li>
-                        <li class="dropdown-item">
-                            <a href="#help">
-                                <i class="fa fa-info"></i>
-                                Help
-                            </a>
-                        </li>
+                       
                         <li class="last dropdown-item">
-                            <a href="ui-login.html">
+                            <a href="{% url "account_logout" %}">
                                 <i class="fa fa-lock"></i>
                                 Logout
                             </a>
                         </li>
                     </ul>
                 </li>
-                <li class="chat-toggle-wrapper list-inline-item">
+                {% comment %} <li class="chat-toggle-wrapper list-inline-item">
                     <a href="#" data-toggle="chatbar" class="toggle_chat">
                         <i class="fa fa-comments"></i>
                         <span class="badge badge-pill badge-warning">9</span>
                         <i class="fa fa-times"></i>
                     </a>
-                </li>
+                </li> {% endcomment %}
             </ul>			
         </div>		
     </div>

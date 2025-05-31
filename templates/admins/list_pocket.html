@@ -50,43 +50,60 @@
     font-weight: bold;
     color: #333;
 }
+
+.create-btn {
+    background-color: rgba(123, 74, 141, 1.0);
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    margin-bottom: 15px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.create-btn:hover {
+    background-color: rgba(103, 54, 121, 1.0);
+}
 </style>
 {% endblock %}
-
 
 {% block content %}
 <section id="main-content" class=" ">
     <section class="wrapper main-wrapper" style=''>
-<table class="styled-table">
-    <caption>Pocket Information</caption>
-    <thead>
-        <tr>
-            <tr>
-                <th>ID</th>
-                <th>Nom de l’Agent</th>
-                <th>Admin</th>
-                <th>Montant</th>
-                <th>Date de création</th>
-        </tr>
-        </tr>
-    </thead>
-    <tbody>
-        {% for pocket in pockets %}
+        <a href="{% url 'create_pocket' %}" class="create-btn">Créer un nouveau Pocket</a>
+        
+        <table class="styled-table">
+            <caption>Pocket Information</caption>
+            <thead>
                 <tr>
-                    <td>{{ pocket.id }}</td>
-                    <td>{{ pocket.agent.get_full_name }} ({{ pocket.agent.email }})</td>
-                    <td>{{ pocket.admin_user.get_full_name }}</td>
-                    <td>{{ pocket.amount }}</td>
-                    <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom de l'Agent</th>
+                        <th>Admin</th>
+                        <th>Montant</th>
+                        <th>Date de création</th>
+                    </tr>
                 </tr>
+            </thead>
+            <tbody>
+                {% for pocket in pockets %}
+                    <tr>
+                        <td>{{ pocket.id }}</td>
+                        <td>{{ pocket.agent.get_full_name }} ({{ pocket.agent.email }})</td>
+                        <td>{{ pocket.admin_user.get_full_name }}</td>
+                        <td>{{ pocket.amount }}</td>
+                        <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
+                    </tr>
                 {% empty %}
-                <tr>
-                    <td colspan="5">Aucune pochette trouvée.</td>
-                </tr>
+                    <tr>
+                        <td colspan="5">Aucune pochette trouvée.</td>
+                    </tr>
                 {% endfor %}
-    </tbody>
-</table>
-</section>
-    
+            </tbody>
+        </table>
+    </section>
 </section>
 {% endblock %}

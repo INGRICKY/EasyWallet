@@ -2,42 +2,112 @@
 {% load static %}
 {% block extra_css %}
 <style>
-    body {
-        margin-top: 20px;
+     body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            background-color: #f5f7fa;
+        }
         
-    }
-    
-    .card {
-        box-shadow: 0 20px 27px 0 rgb(0 0 0 / 5%);
-    }
-    
-    .avatar.sm {
-        width: 2.25rem;
-        height: 2.25rem;
-        font-size: .818125rem;
-    }
-    
-    .table-nowrap .table td,
-    .table-nowrap .table th {
-        white-space: nowrap;
-    }
-    
-    .table>:not(caption)>*>* {
-        padding: 0.75rem 1.25rem;
-        border-bottom-width: 1px;
-    }
-    
-    table th {
-        font-weight: 600;
-        background-color: #eeecfd !important;
-    }
-    
-    .fa-arrow-up {
-        color: #00CED1;
-    }
-    
-    .fa-arrow-down {
-        color: #FF00FF;
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .filter-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        select, input[type="date"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        button {
+            background-color:rgb(164, 52, 164);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: rgb(151, 94, 151);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f2f6f9;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f5f7fa;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        .status-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+        display: inline-block;
     }
 </style>
 {% endblock %}
@@ -47,74 +117,152 @@
 <section id="main-content" class=" ">
     <section class="wrapper main-wrapper" style=''>
         <div class="container">
-            <div class="row">
-                <div class="col-12 mb-3 mb-lg-5">
-                    <div class="position-relative card table-nowrap table-card">
-                        <div class="card-header align-items-center">
-                            <h5 class="mb-0">Latest Transactions</h5>
-                            {% comment %} <p class="mb-0 small text-muted">1 Pending</p> {% endcomment %}
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table mb-0">
-                                <thead class="small text-uppercase bg-body text-muted">
-                                    <tr>
-                                        
-                                    <th>Order ID</th>
-                                    <th>Date</th>
-                                    <th>Utilisateur</th>
-                                    <th>Statut</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for tx in transactions %}
-                                        <tr class="align-middle">
-                                            <td>#{{ tx.order_id }}</td>
-                                            <td>{{ tx.created_at|date:"d M, Y" }}</td>
-                                            <td>{{ tx.user.get_full_name }}</td>
-                                            {% comment %} <td>
-                                                <div class="d-flex align-items-center">
-                                                    {% if tx.type == "WITHDRAWAL" %}
-                                                        <span><i class="fa fa-arrow-down" aria-hidden="true"></i></span>
-                                                    {% elif tx.type == "DEPOSIT" %}
-                                                        <span><i class="fa fa-arrow-up" aria-hidden="true"></i></span>
-                                                    {% else %}
-                                                        <span><i class="fa fa-exchange" aria-hidden="true"></i></span>
-                                                    {% endif %}
-                                                    <span>${{ tx.meta_data.amount|default:"--" }}</span>
-                                                </div>
-                                            </td> {% endcomment %}
-                                            <td>
-                                                {% if tx.status == "COMPLETE" %}
-                                                    <span class="badge bg-tint-success text-success">Complete</span>
-                                                {% elif tx.status == "PENDING" %}
-                                                    <span class="badge bg-tint-warning text-warning">Pending</span>
-                                                {% elif tx.status == "WAITING_VALIDATION" %}
-                                                    <span class="badge bg-tint-warning text-warning">Waiting validation</span>
-                                                {% elif tx.status == "CANCEL" %}
-                                                    <span class="badge bg-tint-danger text-danger">Cancelled</span>
-                                                {% else %}
-                                                    <span class="badge bg-secondary text-dark">{{ tx.get_status_display }}</span>
-                                                {% endif %}
-                                            </td>
+        <h1>Reporting</h1>
+        
+        <form method="GET" action="{% url 'transaction_list' %}" id="filter-form">
+    <div class="filter-section">
+        <!-- Filtre par type de transaction -->
+        <div class="filter-group">
+            <label for="transaction-type">Type de transaction</label>
+            <select id="transaction-type" name="transaction_type">
+                <option value="">Tous les types</option>
+                {% for value, label in transaction_types %}
+                <option value="{{ value }}" 
+                    {% if request.GET.transaction_type == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
 
-                                        </tr>
-                                        {% empty %}
-                                        <tr>
-                                            <td colspan="5">Aucune transaction trouvée.</td>
-                                        </tr>
-                                        {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="card-footer text-end">
-                            <a href="#!" class="btn btn-gray">View All Transactions</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <!-- Filtre par type de profil -->
+        <div class="filter-group">
+            <label for="profile-type">Type de profil</label>
+            <select id="profile-type" name="profile_type">
+                <option value="">Tous</option>
+                <option value="USER" {% if request.GET.profile_type == 'USER' %}selected{% endif %}>Utilisateur</option>
+                <option value="AGENT" {% if request.GET.profile_type == 'AGENT' %}selected{% endif %}>Agent</option>
+            </select>
         </div>
         
+        <!-- Filtre par date de début -->
+        <div class="filter-group">
+            <label for="start-date">Date de début</label>
+            <input type="date" id="start-date" name="start_date" value="{{ request.GET.start_date }}">
+        </div>
+        
+        <!-- Filtre par date de fin -->
+        <div class="filter-group">
+            <label for="end-date">Date de fin</label>
+            <input type="date" id="end-date" name="end_date" value="{{ request.GET.end_date }}">
+        </div>
+        
+        <!-- Boutons -->
+        <div class="filter-group">
+            <button type="submit" id="filter-button" class="btn btn-primary">Filtrer</button>
+            <a href="{% url 'transaction_list' %}" class="btn btn-secondary">Réinitialiser</a>
+        </div>
+    </div>
+</form>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Montant</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+<tr>
+    <td>{{ transaction.id }}</td>
+    <td>{{ transaction.user.get_full_name|default:transaction.user.username }}</td>
+    <td>{{ transaction.get_type_display }}</td>
+    <td>{{ transaction.amount }} SUC</td>
+    <td>{{ transaction.created_at|date:"d/m/Y H:i" }}</td>
+    <td>
+        <span class="badge 
+            {% if transaction.status == 'completed' %}bg-success
+            {% elif transaction.status == 'pending' %}bg-warning
+            {% elif transaction.status == 'failed' %}bg-danger
+            {% else %}bg-info{% endif %}">
+            {{ transaction.get_status_display }}
+        </span>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="6" class="no-results">Aucune transaction trouvée</td>
+</tr>
+{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterForm = document.getElementById('filter-form');
+    if (!filterForm) return;
+
+    const filterButton = document.getElementById('filter-button');
+    const tableContainer = document.querySelector('.table-container'); // Ajoutez cette div autour de votre tableau
     
+    filterButton?.addEventListener('click', async function(e) {
+        e.preventDefault();
+        
+        try {
+            filterButton.disabled = true;
+            filterButton.textContent = 'Chargement...';
+            
+            const formData = new FormData(filterForm);
+            const params = new URLSearchParams(formData);
+            
+            const response = await fetch(`{% url 'transaction_list' %}?${params}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            
+            if (!response.ok) throw new Error('Erreur réseau');
+            
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // Mise à jour sélective plus sécurisée
+            const newTable = doc.querySelector('table');
+            if (newTable) {
+                tableContainer.innerHTML = '';
+                tableContainer.appendChild(newTable);
+            }
+            
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Une erreur est survenue lors du filtrage');
+        } finally {
+            filterButton.disabled = false;
+            filterButton.textContent = 'Filtrer';
+        }
+    });
+    
+    // Initialisation des dates
+    const initDates = () => {
+        const today = new Date().toISOString().split('T')[0];
+        const startDate = document.getElementById('start-date');
+        const endDate = document.getElementById('end-date');
+        
+        if (startDate && !startDate.value) startDate.value = today;
+        if (endDate && !endDate.value) endDate.value = today;
+    };
+    
+    initDates();
+});
+</script>
 </section>
 {% endblock %}

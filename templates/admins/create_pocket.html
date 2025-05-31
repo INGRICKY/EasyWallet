@@ -1,5 +1,6 @@
 {% extends 'admins/base.html' %}
 {% load static %}
+<<<<<<< HEAD
 {% load crispy_forms_tags %}
 {% block content %}
 
@@ -76,3 +77,120 @@
 
 
 {% endblock %}
+=======
+
+{% block extra_css %}
+<style>
+    .pocket-form {
+        max-width: 600px;
+        margin: 30px auto;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .pocket-form h2 {
+        color: rgba(123, 74, 141, 1.0);
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #555;
+    }
+    
+    .form-group select,
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 16px;
+    }
+    
+    .form-actions {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .btn-submit {
+        background-color: rgba(123, 74, 141, 1.0);
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+    
+    .btn-submit:hover {
+        background-color: rgba(103, 54, 121, 1.0);
+    }
+    
+    .errorlist {
+        color: #ff0000;
+        margin-top: 5px;
+        padding-left: 0;
+        list-style: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper">
+        <div class="pocket-form">
+            <h2>Créer un nouveau Pocket</h2>
+            
+            <form method="post" action="{% url 'create_pocket' %}">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="agent">Agent sans pocket:</label>
+                    <select id="agent" name="agent" required>
+                        <option value="">Sélectionner un agent</option>
+                        {% for agent in agents %}
+                            <option value="{{ agent.user.id }}">
+                                {{ agent.user.get_full_name }} ({{ agent.user.email }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.agent.errors %}
+                        <ul class="errorlist">
+                            {% for error in form.agent.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="amount">Montant:</label>
+                    <input type="number" id="amount" name="amount" step="0.01" min="0" required>
+                    {% if form.amount.errors %}
+                        <ul class="errorlist">
+                            {% for error in form.amount.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">Créer Pocket</button>
+                    <a href="{% url 'pocket_list' %}" style="margin-left: 10px; color: rgba(123, 74, 141, 1.0);">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</section>
+{% endblock %}
+>>>>>>> feature-home

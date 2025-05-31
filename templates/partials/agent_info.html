@@ -1,0 +1,35 @@
+
+{% load object_operations %}
+<div class="modal fade" id="ultraModal2-{{t.pk}}" tabindex="-1" role="dialog" aria-labelledby="ultraModal-Label" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                {% csrf_token %}
+            {% with result=t|get_agent_info %}
+           
+           <div class="team-member ">
+
+            <div class="team-img">
+                <img class="img-fluid" src="{{result.proof_url.url}}" alt="">
+            </div>
+
+            <div class="team-info p-3">
+                <h3>Nom: {{ result.user.first_name}} {{ result.user.last_name}}</h3>
+                <h3>CIN/NIF: {{ result.user.nif_or_cin}}</h3>
+                <h3>Telephone: {{ result.user.telephone}}</h3>
+                
+            </div>
+           
+           
+            </div>
+            <input type="hidden"  name="transaction_id" value="{{t.pk}}">
+            {% endwith %}
+          
+            <div class="modal-footer">
+                <button data-dismiss="modal" class="btn btn-default" type="button">Fermer</button>
+                <button class="btn btn-success" type="submit">Valider l'agent</button>
+            </div>
+        </form>
+        </div>
+    </div>
+</div>

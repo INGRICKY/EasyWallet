@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 
-
+@login_required
 def home(request):
     my_regular_plans = SavingPlans.objects.filter(user=request.user.pk,savings_type='regular')
     my_irregular_plans = SavingPlans.objects.filter(user=request.user.pk,savings_type='irregular')

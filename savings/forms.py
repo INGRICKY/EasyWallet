@@ -95,8 +95,9 @@ class DepositForm(forms.ModelForm):
 class WithdrawalForm(forms.ModelForm):
     class Meta:
         model = Withdrawal
-        fields = ['user','amount']
+        fields = ['plan','user','amount']
         widgets = {
+            'plan': forms.Select(attrs={'class': 'form-control'}),
             'user': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }
@@ -114,11 +115,23 @@ class WithdrawalForm(forms.ModelForm):
 class TransferForm(forms.ModelForm):
     class Meta:
         model = Transfer
-        fields = [ 'receive_user', 'amount']
+        fields = ['plan', 'receive_user', 'amount']
         widgets = {
+            'plan': forms.Select(attrs={'class': 'form-control'}),
             'receive_user': forms.Select(attrs={'class': 'form-control'}),
             'amount': forms.NumberInput(attrs={'class': 'form-control'}),
         }
+    def __init__(self,*args, **kwargs ):
+        self.current_user = kwargs.pop('current_user', None)
+        super().__init__(*args, **kwargs)
+        
+        # Filter users if needed (example: show only active users)
+        # if 'receive_user' in self.fields:
+        #     self.fields['receive_user'].queryset = User.objects.filter(is_active=True, is_superuser=False).exclude(pk=self.current_user.pk)
+
+        if 'plan' in self.fields:
+            self.fields['plan'].queryset = SavingPlans.objects.filter(user=self.current_user.pk)
+            # Or if you want to show only the current user
 
 
 class UserFeeForm(forms.ModelForm):

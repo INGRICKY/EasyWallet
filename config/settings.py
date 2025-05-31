@@ -45,14 +45,21 @@ SECRET_KEY = os.environ.get("SECRET_KEY","dev")
 
 ALLOWED_HOSTS = [
     'localhost',
-    '127.0.0.1'
+    '127.0.0.1',
+    'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online'
+    'sucash.devfundme.online'
 ]
+
 
 CORS_ALLOW_ALL_ORIGINS = True
 CSRF_TRUSTED_ORIGINS=[
-     
+    'https://app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
+    'https://www.app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
+    'https://sucash.devfundme.online'
 ]
-
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = "Strict"
+CSRF_COOKIE_DOMAIN=".sucash.devfundme.online"
 # if DEBUG == False:
 #     SESSION_COOKIE_SECURE = True
 #     CSRF_COOKIE_SECURE = True
@@ -286,7 +293,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
-
+ 
 if PRODUCTION:
     DATABASES = {
         'default': {
