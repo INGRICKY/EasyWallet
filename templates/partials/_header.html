@@ -308,7 +308,7 @@
                 <li class="profile list-inline-item">
                     <a href="#" data-toggle="dropdown" class="toggle">
                         <img src="data/profile/profile.png" alt="user-image" class="rounded-circle img-inline">
-                        <span>Jason Bourne <i class="fa fa-angle-down"></i></span>
+                        <span>{{user.first_name}} {{user.last_name}} <i class="fa fa-angle-down"></i></span>
                     </a>
                     <ul class="dropdown-menu profile animated fadeIn">
                         <li class="dropdown-item">
@@ -330,7 +330,7 @@
                             </a>
                         </li>
                         <li class="last dropdown-item">
-                            <a href="ui-login.html">
+                            <a href="{% url "account_logout" %}">
                                 <i class="fa fa-lock"></i>
                                 Logout
                             </a>
