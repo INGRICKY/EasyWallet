@@ -23,3 +23,8 @@ def home(request):
             total_irregular+= d.amount
 
     return render(request,'user-account/index.html',{'my_irregular_plans':my_irregular_plans,'my_regular_plans':my_regular_plans,'total_regular':total_regular,'total_irregular':total_irregular})
+
+# this for welcome page
+def welcome_page(request):
+
+    return render(request,'home/home.html')

@@ -1,9 +1,9 @@
-{% extends "partials/base.html" %}
+{% extends "home/base.html" %}
 {% load static %}
 
-{% block title %}SuCash - Accueil{% endblock %}
+<!-- {% block title %}SuCash - Accueil{% endblock %}
 {% block description %}Bienvenue sur SuCash, votre plateforme de gestion de transactions et d'agents de change. Connectez-vous pour commencer!{% endblock %}
-{% block keywords %}SuCash, transactions, agents de change, gestion financière, connexion{% endblock %}
+{% block keywords %}SuCash, transactions, agents de change, gestion financière, connexion{% endblock %} -->
 {% block content %}
 <style>
     body {
@@ -75,17 +75,19 @@
         opacity: 0.9;
     }
 </style>
-
+<!-- {% static 'img/66.png' %} -->
 <div class="card-wrapper">
     <div class="card-background"></div>
     <div class="card-foreground">
-        <img src="{% static 'img/66.png' %}" alt="SuCash Logo" />
-        <h3>SuCash</h3>
+        <img src="home/66.png" alt="SuCash Logo" />
+        <h3>SUCASH</h3>
         <p>Se connecter en tant que :</p>
         <div class="login-buttons">
-            <a href="#" class="btn btn-primary">Utilisateur</a>
+            <a href="{% url 'home' %}" class="btn btn-primary">Utilisateur</a>
             <a href="#" class="btn btn-success">Agent</a>
             <a href="#" class="btn btn-danger">Admin</a>
         </div>
     </div>
 </div>
+
+{% endblock %}
