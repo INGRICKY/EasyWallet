@@ -9,7 +9,7 @@
         <div class="profile-info row">
 
             <div class="profile-image col-lg-4 col-md-4 col-4">
-                <a href="ui-profile.html">
+                <a href="{% url "profile" %}">
                     <img src="data/profile/profile.png" class="img-fluid rounded-circle">
                 </a>
             </div>
@@ -17,7 +17,7 @@
             <div class="profile-details col-lg-8 col-md-8 col-8">
 
                 <h3>
-                    <a href="ui-profile.html">{{user.first_name}}{{user.last_name}}</a>
+                    <a href="{% url "profile" %}">{{user.first_name}} {{user.last_name}}</a>
 
                     <!-- Available statuses: online, idle, busy, away and offline -->
                     <span class="profile-status online"></span>
