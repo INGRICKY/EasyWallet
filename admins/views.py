@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 from django.shortcuts import render,redirect
-=======
-from django.shortcuts import render, redirect
->>>>>>> feature-home
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from datetime import datetime
@@ -110,18 +106,6 @@ def create_pocket(request):
     ).select_related("user")
 
     return render(request, "admins/create_pocket.html", {"agents": agents})
-
-# @login_required
-def create_pocket(request):
-    if request.method == 'POST':
-        form = PocketForm(request.POST)
-        if form.is_valid():
-            
-            form.save()
-            return redirect('pocket_list')
-    else:
-        form = PocketForm()
-    return render(request, 'admins/create_pocket.html', {'form': form})
 
 
 @login_required
