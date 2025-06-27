@@ -107,6 +107,31 @@ def create_pocket(request):
 
     return render(request, "admins/create_pocket.html", {"agents": agents})
 
+@login_required
+def fund_pocket(request):
+    if request.method == "POST":
+        agent_id = request.POST.get("agent_pocket")
+        amount = request.POST.get("amount")
+       
+        if agent_id and amount:
+
+            try:
+                agent_profile = Profile.objects.get(
+                    user=agent_id, type=ProfileType.AGENT
+                )
+                p = Pocket.objects.get(
+                    admin_user=request.user, agent=agent_profile.user
+                )
+                p.amount = amount
+                p.save()
+                return redirect("pocket_list")
+            except Profile.DoesNotExist:
+                pockets=Pocket.objects.exclude(admin_user=request.user)
+                return render(request, "admins/fund_pocket.html", {"pockets": pockets})
+
+    pockets=Pocket.objects.exclude(admin_user=request.user)
+
+    return render(request, "admins/fund_pocket.html", {"pockets": pockets})
 
 @login_required
 def notifications_view(request):

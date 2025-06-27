@@ -9,7 +9,7 @@ urlpatterns = [
     path('transaction/', views.transaction_list, name='transaction_list'), 
 
     path('create_pocket/', views.create_pocket, name='create_pocket'),
-
+    path('fund_pocket/', views.fund_pocket, name='fund_pocket'),
     
     path('report/', views.report_list, name='report_list'),
     path('notifications/', views.notifications_view, name='admin_notifications'),
