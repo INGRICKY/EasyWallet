@@ -126,10 +126,10 @@ def fund_pocket(request):
                 p.save()
                 return redirect("pocket_list")
             except Profile.DoesNotExist:
-                pockets=Pocket.objects.exclude(admin_user=request.user)
+                pockets=Pocket.objects.all()
                 return render(request, "admins/fund_pocket.html", {"pockets": pockets})
 
-    pockets=Pocket.objects.exclude(admin_user=request.user)
+    pockets=Pocket.objects.all()
 
     return render(request, "admins/fund_pocket.html", {"pockets": pockets})
 

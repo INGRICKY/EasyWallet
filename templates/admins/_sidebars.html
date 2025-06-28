@@ -77,13 +77,13 @@
                     {% comment %} <span class="arrow "></span> {% endcomment %}
                 </a>
             </li>
-            <li class=""> 
+            {% comment %} <li class=""> 
                 <a href="{% url "report_list" %}">
                     <i class="fa fa-list"></i>
                     <span class="title">Reports</span>
-                    {% comment %} <span class="arrow "></span> {% endcomment %}
+              <span class="arrow "></span> 
                 </a>
-            </li>
+            </li> {% endcomment %}
             <li class=""> 
                 <a href="{% url "admin_notifications" %}">
                     <i class="fa fa-exclamation"></i>
