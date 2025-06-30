@@ -112,12 +112,13 @@ def fund_pocket(request):
     if request.method == "POST":
         agent_id = request.POST.get("agent_pocket")
         amount = request.POST.get("amount")
-       
-        if agent_id and amount:
 
+        if agent_id and amount:
+        
             try:
+
                 agent_profile = Profile.objects.get(
-                    user=agent_id, type=ProfileType.AGENT
+                    user=agent_id
                 )
                 p = Pocket.objects.get(
                     admin_user=request.user, agent=agent_profile.user
