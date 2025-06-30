@@ -122,7 +122,7 @@ def fund_pocket(request):
                 p = Pocket.objects.get(
                     admin_user=request.user, agent=agent_profile.user
                 )
-                p.amount = amount
+                p.amount += float(amount)
                 p.save()
                 return redirect("pocket_list")
             except Profile.DoesNotExist:
