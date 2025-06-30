@@ -82,7 +82,7 @@
                     <select id="agent" name="agent_pocket" required>
                         <option value="">Sélectionner un agent</option>
                         {% for p in pockets %}
-                            <option value="{{ p.pk }}">
+                            <option value="{{ p.agent.user.pk}}">
                                 {{p.agent.user}}
                                 {{ p.agent.get_full_name }} ({{ p.agent.email }})
                             </option>
