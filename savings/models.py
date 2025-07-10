@@ -123,7 +123,7 @@ class SavingPlans(models.Model):
         ordering = ['-created_at']
     
     def __str__(self):
-        return f"Plan {self.amount}/{self.period} {self.get_savings_type_display()} - {self.user}"
+        return f"Plan {self.pk}, {self.amount}/{self.period} {self.get_savings_type_display()} - {self.user}"
     
     def adjust_balance(self,amount,type):
         self.balance += amount
