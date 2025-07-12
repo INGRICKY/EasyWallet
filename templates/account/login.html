@@ -7,6 +7,17 @@
 {% block head_title %}{% trans "Sign In" %}{% endblock %}
 
 {% block content %}
+<!-- Add this error message section at the top -->
+{% if request.session.login_error %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+  {{ request.session.login_error }}
+  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+    <span aria-hidden="true">&times;</span>
+  </button>
+  {% comment %} Clear the error after showing it {% endcomment %}
+  {% with request.session.login_error as error %}{% endwith %}
+</div>
+{% endif %}
 
 <h3>{% trans "Sign In" %}</h3>
 

@@ -6,7 +6,6 @@
 
 {% block content %}
 
-         <!-- SIDEBAR - END -->
         <!-- START CONTENT -->
         <section id="main-content" class=" ">
             <section class="wrapper main-wrapper" style=''>
@@ -130,8 +129,12 @@
                                 {% comment %} <div class=" right15 left15">
                                     <button type="button" class="btn btn-primary btn-corner">Faire un retrait</button>
                                 </div> {% endcomment %}
-                                <div class="col-4">
+
+                                <div class=" right15">
+                                    {% if user.profile.type == "AGENT" or  user.profile.type == "SUPERADMIN" %}
+
                                     <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Devenir un agent</a>
+                                    {% endif %}
                                 </div>
                                 <div class="col-4">
                                     <a href="{% url "transfer_create" %}"class="btn btn-primary btn-corner">Faire un transfert</a>
