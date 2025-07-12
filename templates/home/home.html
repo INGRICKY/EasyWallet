@@ -79,13 +79,13 @@
 <div class="card-wrapper">
     <div class="card-background"></div>
     <div class="card-foreground">
-        <img src="home/66.png" alt="SuCash Logo" />
-        <h3>SUCASH</h3>
+        <img src="{% static "assets/images/logo-suc.jpg" %}" alt="SuCash Logo" style="width:50%" />
+        {% comment %} <h3>SUCASH</h3> {% endcomment %}
         <p>Se connecter en tant que :</p>
         <div class="login-buttons">
-            <a href="{% url 'home' %}" class="btn btn-primary">Utilisateur</a>
-            <a href="#" class="btn btn-success">Agent</a>
-            <a href="#" class="btn btn-danger">Admin</a>
+            <a href="{% url 'home' %}" class="btn btn-primary"><i class='fa fa-user'></i> Utilisateur</a>
+            <a href="{% url 'agent_space' %}" class="btn btn-success"><i class='fa fa-user'></i> Agent</a>
+            <a href="{% url 'admin_space' %}" class="btn btn-warning"><i class='fa fa-user'></i> Admin</a>
         </div>
     </div>
 </div>

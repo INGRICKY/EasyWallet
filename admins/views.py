@@ -1,8 +1,6 @@
-<<<<<<< HEAD
-from django.shortcuts import render,redirect
-=======
+
 from django.shortcuts import render, redirect
->>>>>>> feature-home
+
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from datetime import datetime

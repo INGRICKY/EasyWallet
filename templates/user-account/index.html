@@ -6,7 +6,7 @@
 
 {% block content %}
 
-         <!-- SIDEBAR - END --> -->
+         <!-- SIDEBAR - END -->
         <!-- START CONTENT -->
         <section id="main-content" class=" ">
             <section class="wrapper main-wrapper" style=''>
@@ -38,7 +38,7 @@
                                     {% for r in my_regular_plans %}
                                     <div class="col-lg-3 col-md-6 col-12">
                                         <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-dollar icon-md icon-rounded icon-purple'></i>
+                                            <i class='float-left fa fa-dollar icon-md icon-rounded icon-success'></i>
                                             <div class="stats">
                                                 {% with result=r.deposits.all|operations %}
                                                 <h4><strong> {{result.amount}} SUC</strong></h4>
@@ -53,13 +53,16 @@
                                                 {% endwith %}
                                             </div>
                                         </div>
-                                        
+                                        <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal">
+                                        <i class="bi bi-wallet2"></i>
+                                        Voir Carnet
+                                        </button>
                                     </div>
                                    
                                     {% endfor %}
                                     
                           
-                            </div> End .row	
+                            </div>
 
                         </div>
                     </section>
@@ -82,7 +85,7 @@
                                 {% for r in my_irregular_plans %}
                                 <div class="col-lg-3 col-md-6 col-12">
                                     <div class="r4_counter db_box">
-                                        <i class='float-left fa fa-dollar icon-md icon-rounded icon-purple'></i>
+                                        <i class='float-left fa fa-dollar icon-md icon-rounded icon-success'></i>
                                         <div class="stats">
                                             {% with result=r.deposits.all|operations %}
                                             <h4><strong> {{result.amount}} SUC</strong></h4>
@@ -97,6 +100,10 @@
                                             {% endwith %}
                                         </div>
                                     </div>
+                                     <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal">
+                                        <i class="bi bi-wallet2"></i>
+                                        Voir Carnet
+                                        </button>
                                 </div>
                                 {% endfor %}
                           
@@ -119,15 +126,17 @@
                         <div class="content-body" style="padding: 10px">    
                             <div class="row justify-content-end">
                                 {% comment %} <div class=" right15 left15">
+                                    <button type="button" class="btn btn-primary btn-corner">Devenir un agent</button>
+                                {% comment %} <div class=" right15 left15">
                                     <button type="button" class="btn btn-primary btn-corner">Faire un retrait</button>
                                 </div> {% endcomment %}
-                                <div class=" right15">
+                                <div class="col-4">
                                     <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Devenir un agent</a>
                                 </div>
-                                <div class=" right15">
+                                <div class="col-4">
                                     <a href="{% url "transfer_create" %}"class="btn btn-primary btn-corner">Faire un transfert</a>
                                 </div>
-                                <div class=" right15">
+                                <div class="col-4">
                                     <a href="{% url "saving_plans_create" %}" class="btn btn-primary btn-corner">Creer un plan</a>
                                 </div>
                             </div>
@@ -137,6 +146,320 @@
             </section>
         </section>
         <!-- END CONTENT -->
+        <!-- CONTENT PLUS -->
+        {% comment %} <section> {% endcomment %}
+{% comment %}          
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        .content-body .tableSolde {
+            width: 100%;
+        } 
+        .content-body .tableSolde h1 {
+            font-size: 1px;
+            margin-bottom: 5px;
+        }
+        .content-body .tableSolde h2 {
+            font-size: 1.2em;
+            color: #555;
+            margin-top: 0;
+        }
+        table {
+            width: 20px;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .bold-row {
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+        .balance {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e9f7ef;
+            border-radius: 5px;
+            display: inline-block;
+        }
+    </style>
+            {% for t in transactions %}
+            <div class="content-body"> {% endcomment %}
+                {% comment %} {% with result=i.deposits.all|operations %} {% endcomment %}
+                 
+                {% comment %} <div class="tableSolde">
+                    
+                <h1>Carnet Virtuel - Plan Épargne Irrégulier (30 jours)</h1>
+                <h2>Dépôt pour le Plan Épargne Irrégulier (30 jours)</h2>
+            </div>
+
+            <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Transaction Id</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Montant</th>
+                        <th>{{t.created_at}}</th>
+                    
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    <tr>
+                        
+                        {% if t.meta_data.deposit_dict %}
+                        <td>{{t.meta_data.deposit_dict.amount}} SUC</td>
+                        {% else %}
+                        <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
+                        {% endif %}
+                        
+                        
+                    </tr>
+                    
+                
+                </tbody>
+            </table> {% endcomment %}
+            {% comment %} {% endwith %} {% endcomment %}
+
+            {% comment %} <div class="balance">
+                Solde actuel: 90,00 SuC
+            </div> {% endcomment %}
+          
+        {% comment %} </div>
+         {% endfor %}
+
+        </section>
+        </section> {% endcomment %}
+
+
+        <!--modal carnet-->
+        <style>
+        /* Style pour le bouton principal */
+        .btn-carnet {
+            background: linear-gradient(135deg,rgb(17, 203, 187) 0%,rgb(8, 175, 175) 100%);
+            color: white;
+            border: none;
+            padding: 5px 5px;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-carnet:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Style pour la modal */
+        .modal-plan {
+            border-radius: 15px;
+        }
+        .modal-header-plan {
+            background: linear-gradient(135deg,rgb(17, 200, 203) 0%,rgb(37, 227, 252) 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        .plan-tabs .nav-link {
+            color: #495057;
+            font-weight: 500;
+            border: none;
+            padding: 12px 20px;
+        }
+        .plan-tabs .nav-link.active {
+            color: #2575fc;
+            border-bottom: 3px solid #2575fc;
+            background: transparent;
+        }
+        .transaction-item {
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+        .transaction-item:hover {
+            background-color: #f8f9fa;
+        }
+        .completed {
+            border-left-color: #28a745;
+        }
+        .pending {
+            border-left-color: #ffc107;
+        }
+        .failed {
+            border-left-color: #dc3545;
+        }
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .badge-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .badge-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .badge-failed {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .plan-summary-card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            border: none;
+        }
+        .plan-summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        .regular-plan {
+            border-top: 4px solid #4e54c8;
+        }
+        .irregular-plan {
+            border-top: 4px solid #11998e;
+        }
+    </style>
+        <!-- Modal du Carnet -->
+    <div class="modal fade" id="carnetModal" tabindex="-1" aria-labelledby="carnetModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content modal-plan">
+                <div class="modal-header modal-header-plan">
+                    <h5 class="modal-title" id="carnetModalLabel">
+                        <i class="bi bi-wallet2 me-2"></i>Mon Carnet d'Épargne
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Onglets -->
+                   
+                    
+                    <!-- Contenu des onglets -->
+                    {% comment %} <div class="tab-content" id="planTabsContent">
+                        <!-- Onglet Tous les plans -->
+                        <div class="tab-pane fade show active" id="all-plans" role="tabpanel">
+                            <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+                                {% for plan in plans %}
+                                <div class="col">
+                                    <div class="card plan-summary-card {% if plan.type == 'regular' %}regular-plan{% else %}irregular-plan{% endif %}">
+                                        <div class="card-body"> {% endcomment %}
+                                            {% comment %} <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h5 class="card-title">{{ plan.name }}</h5>
+                                                    <span class="badge {% if plan.type == 'regular' %}bg-primary{% else %}bg-success{% endif %}">
+                                                        
+                                                        {% if plan.type == 'regular' %}Régulier{% else %}Irregulier{% endif %}
+                                                    </span>
+                                                </div>
+                                                <h4 class="text-primary">{{ plan.balance }} SUC</h4>
+                                            </div> {% endcomment %}
+                                            <hr>
+                                            {% comment %} <div class="d-flex justify-content-between">
+                                                    <small class="text-muted">
+                                                    <i class="bi bi-clock-history"></i> Créé le {{ plan.created_at|date:"d/m/Y" }}
+                                                </small>
+                                                <button class="btn btn-sm btn-outline-primary" 
+                                                    data-bs-toggle="collapse" 
+                                                    data-bs-target="#transactions-{{ plan.id }}">
+                                                    Voir transactions
+                                                </button> 
+                                            </div> {% endcomment %}
+                                            
+                                            <!-- Transactions (masquées par défaut) -->
+                                            {% comment %} <div class="collapse mt-3" id="transactions-{{ plan.id }}">
+                                                <div class="list-group">
+                                                    {% for t in plan.transactions|slice:":3" %}
+                                                    <div class="list-group-item transaction-item {% if t.status == 'completed' %}completed{% elif t.status == 'pending' %}pending{% else %}failed{% endif %}">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <div>
+                                                                <small>#{{ t.order_id }}</small>
+                                                                <div>{{ t.created_at|date:"d/m/Y H:i" }}</div>
+                                                            </div>
+                                                            <div class="text-end">
+                                                                <span class="badge-status {% if t.status == 'completed' %}badge-completed{% elif t.status == 'pending' %}badge-pending{% else %}badge-failed{% endif %}">
+                                                                    {{ t.status|title }}
+                                                                </span>
+                                                                <div class="mt-1 fw-bold">{{ t.meta_data.deposit_dict.amount }} SUC</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    {% endfor %}
+                                                </div> {% endcomment %}
+                                                {% comment %} {% if plan.transactions|length > 3 %}
+                                                <div class="text-center mt-2">
+                                                    <button class="btn btn-sm btn-link">Voir plus (+{{ plan.transactions|length|add:"-3" }})</button>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% comment %} </div>
+                                {% empty %} {% endcomment %}
+                                <div class="col-12">
+                                    <div class="alert alert-info text-center">
+                                        <i class="bi bi-info-circle me-2"></i>
+                                        Afin de garantir en toute sécurité la gestion de votre agent,
+                                        Veillez patienter s'il vous plait, votre carnet sera disponible sous peu.
+                                    </div>
+                                </div>
+                                {% comment %} {% endfor %} 
+                            </div>
+                        </div>
+                        
+                        <!-- Onglet Plans Réguliers -->
+                        <div class="tab-pane fade" id="regular-plans" role="tabpanel">
+                            <!-- Contenu similaire mais filtré pour les réguliers -->
+                        </div>
+                        
+                        <!-- Onglet Plans Irréguliers -->
+                        <div class="tab-pane fade" id="irregular-plans" role="tabpanel">
+                            <!-- Contenu similaire mais filtré pour les irréguliers -->
+                        </div>
+                    </div> {% endcomment %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i> Fermer
+                    </button>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <script>
+        // Ici vous pouvez ajouter du JavaScript personnalisé
+        // Par exemple pour gérer les filtres ou la recherche
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser les tooltips Bootstrap si nécessaire
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+        });
+    </script>
+
+        <!-- END COMTENT-->
         <div class="page-chatapi hideit">
 
             <div class="search-bar">
