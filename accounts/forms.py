@@ -3,6 +3,7 @@ from .models import *
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from savings.models import SavingAccount
+from django.core.validators import RegexValidator
 # Importing django.forms under a special namespace because of my old mistake
 from django import forms 
 from allauth.account.forms import SignupForm
@@ -32,8 +33,16 @@ class CustomSignupForm(SignupForm):
     nif_or_cin = forms.CharField(required=True)
     secret_code = forms.CharField(
         required=True,
-        widget=forms.PasswordInput(),
-        label="Secret Code"
+        # widget=forms.TextInput(),
+        # label="Secret Code",
+        # validators=[
+        #     RegexValidator(
+        #         regex='^[0-9]{4}$',
+        #         message='Secret code must be exactly 4 digits.',
+        #         code='invalid_secret_code'
+        #     )
+        # ],
+        # help_text="Enter exactly 4 digits for your secret code."
     )
     
     def save(self, request):
