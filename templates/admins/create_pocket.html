@@ -1,6 +1,5 @@
 {% extends 'admins/base.html' %}
 {% load static %}
-<<<<<<< HEAD
 {% load crispy_forms_tags %}
 {% block content %}
 
@@ -76,10 +75,9 @@
 
 
 
-{% endblock %}
-=======
+{% comment %} {% endblock %} {% endcomment %}
 
-{% block extra_css %}
+{% comment %} {% block extra_css %} {% endcomment %}
 <style>
     .pocket-form {
         max-width: 600px;
@@ -142,9 +140,9 @@
         list-style: none;
     }
 </style>
-{% endblock %}
+{% comment %} {% endblock %} {% endcomment %}
 
-{% block content %}
+{% comment %} {% block content %} {% endcomment %}
 <section id="main-content">
     <section class="wrapper main-wrapper">
         <div class="pocket-form">
@@ -193,4 +191,3 @@
     </section>
 </section>
 {% endblock %}
->>>>>>> feature-home
