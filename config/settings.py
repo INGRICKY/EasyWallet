@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     'django.contrib.sitemaps',
     'django.contrib.humanize',
     'django_admin_generator',
+    'config.templatetags',
     'crispy_forms',
     'crispy_bootstrap5',
     'comment',

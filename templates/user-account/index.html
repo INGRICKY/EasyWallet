@@ -1,8 +1,8 @@
-<!-- {% extends 'base.html' %} -->
-<!-- {% load static %} -->
-<!-- {% load object_operations %} -->
-<!-- {% load humanize %} -->
-
+{% extends 'base.html' %}
+{% load static %}
+{% load object_operations %}
+{% load humanize %}
+{% load range_tags %}
 
 {% block content %}
 
@@ -338,6 +338,44 @@
             border-top: 4px solid #11998e;
         }
     </style>
+
+    <!-- for the table-->
+     <style>
+.calendar-container {
+    margin: 20px 0;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+}
+
+.day-cell {
+    border: 1px solid #ddd;
+    padding: 8px;
+    min-height: 80px;
+    background-color: #fff;
+}
+
+.day-number {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.deposit-amount {
+    font-size: 0.8em;
+    color: #4CAF50;
+    background-color: #f0fff0;
+    padding: 2px 4px;
+    border-radius: 3px;
+    margin-top: 4px;
+}
+
+.end-week {
+    border-right: 2px solid #aaa;
+}
+     </style>
         <!-- Modal du Carnet -->
     <div class="modal fade" id="carnetModal" tabindex="-1" aria-labelledby="carnetModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
@@ -413,6 +451,45 @@
                                     </div>
                                 {% comment %} </div>
                                 {% empty %} {% endcomment %}
+                                  <!-- Jours du mois -->
+                {% comment %} {% for r in my_irregular_plans %} {% endcomment %}
+              {% comment %} Création de la liste des jours (dans la vue ou via le contexte) {% endcomment %}
+ <!-- N'oubliez pas de charger vos filtres personnalisés -->
+
+ {% for r in my_regular_plans %}
+    {% for d in r.deposits.all %}
+    {{ d.amount }}
+    {% endfor %}
+{% endfor %}
+
+{% for r in my_regular_plans %}
+    {# Créer un dictionnaire des dépôts par jour #}
+    {% with plan_context=r|get_pay_plan %}
+    
+    <p>Un plan de : {{ r.period }} Jours - Montant total: {{ r.amount }} par jour</p>
+        
+    <div class="calendar-container">
+        <div class="calendar-grid">
+            {% for key,value in plan_context.items %}
+                <div class="day-cell {% if forloop.counter|divisibleby:7 %}end-week{% endif %}">
+                    <div class="day-number">{{key}}</div>
+                                {% comment %} {{r|get_pay_plan}} gourdes {% endcomment %}
+                    {# Afficher le montant si dépôt existant #}
+                  
+                            <div class="deposit-amount">
+                                Payé: {{ value }}
+                            </div>
+                       
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endwith %}
+{% endfor %}
+            {% comment %} {% for(day = 1; day <= 30; day++) { %>
+                <div class="calendar-day"><%= day %></div>
+            <% } %> {% endcomment %}
+
                                 <div class="col-12">
                                     <div class="alert alert-info text-center">
                                         <i class="bi bi-info-circle me-2"></i>
