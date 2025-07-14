@@ -35,7 +35,7 @@ class UserTypeMiddleware:
                         )
                         return redirect(reverse('account_login') + f'?next={current_path}')
                 except AttributeError:
-                    return redirect('unauthorized')
+                    return redirect(reverse('account_login'))
         else:
             request.session['login_error'] = None
         return response
