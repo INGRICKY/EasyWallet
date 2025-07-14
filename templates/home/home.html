@@ -83,9 +83,9 @@
         {% comment %} <h3>SUCASH</h3> {% endcomment %}
         <p>Se connecter en tant que :</p>
         <div class="login-buttons">
-            <a href="{% url 'home' %}" class="btn btn-primary"><i class='fa fa-user'></i> Utilisateur</a>
-            <a href="{% url 'agent_space' %}" class="btn btn-success"><i class='fa fa-user'></i> Agent</a>
-            <a href="{% url 'admin_space' %}" class="btn btn-warning"><i class='fa fa-user'></i> Admin</a>
+            <a href="{% url 'account_login' %}?next=/home" class="btn btn-primary">Utilisateur</a>
+            <a href="{% url 'account_login' %}?next=/agent" class="btn btn-success">Agent</a>
+            <a href="{% url 'account_login' %}?next=/accounts/admin-space" class="btn btn-danger">Admin</a>
         </div>
     </div>
 </div>

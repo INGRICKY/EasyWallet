@@ -43,6 +43,18 @@ class SavingPlansForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         # Customize the amount field to show dollar signs
         self.fields['amount'].choices = [(i, f"${i}") for i in range(5, 1001, 5)]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        period = cleaned_data.get('period')
+        savings_type = cleaned_data.get('savings_type')
+        amount = cleaned_data.get('amount')
+        
+        if savings_type == 'regular' and period !=110 :
+            self.add_error('period', f"regular type require 110 days only") 
+
+        if savings_type == 'regular' and amount < 25 :
+            self.add_error('amount', f"Amount must be greater or equal to 25 ") 
        
 
 class DepositForm(forms.ModelForm):

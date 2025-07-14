@@ -87,7 +87,7 @@ def transactions_view(request):
     transfer_transactions = Transaction.objects.filter(meta_data__transfer_dict__send_user=request.user.pk,status=Status.COMPLETE)
     return render(request,'user-account/transactions.html',{'deposit_transactions':deposit_transactions,'withdrawal_transactions':withdrawal_transactions,'transfer_transactions':transfer_transactions})
 
-# @login_required
+@login_required
 @transaction.atomic 
 def notifications_view(request):
     

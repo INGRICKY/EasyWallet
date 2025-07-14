@@ -6,7 +6,6 @@
 
 {% block content %}
 
-         <!-- SIDEBAR - END -->
         <!-- START CONTENT -->
         <section id="main-content" class=" ">
             <section class="wrapper main-wrapper" style=''>
@@ -115,23 +114,15 @@
                 {% endif %}
                 <div class="col-xl-12">
                     <section class="box ">
-                        {% comment %} <header class="panel_header">
-                            <h2 class="title float-left">Effecuter une transaction</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                                <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
-                                <i class="box_close fa fa-times"></i>
-                            </div>
-                        </header> {% endcomment %}
+                       
                         <div class="content-body" style="padding: 10px">    
                             <div class="row justify-content-end">
-                                {% comment %} <div class=" right15 left15">
-                                    <button type="button" class="btn btn-primary btn-corner">Devenir un agent</button>
-                                {% comment %} <div class=" right15 left15">
-                                    <button type="button" class="btn btn-primary btn-corner">Faire un retrait</button>
-                                </div> {% endcomment %}
-                                <div class="col-4">
+                               
+                                 <div class="col-4">
+                                    {% if user.profile.type == "AGENT" or  user.profile.type == "SUPERADMIN" %}
+
                                     <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Devenir un agent</a>
+                                    {% endif %}
                                 </div>
                                 <div class="col-4">
                                     <a href="{% url "transfer_create" %}"class="btn btn-primary btn-corner">Faire un transfert</a>
@@ -145,108 +136,6 @@
                 </div>
             </section>
         </section>
-        <!-- END CONTENT -->
-        <!-- CONTENT PLUS -->
-        {% comment %} <section> {% endcomment %}
-{% comment %}          
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            color: #333;
-        }
-        .content-body .tableSolde {
-            width: 100%;
-        } 
-        .content-body .tableSolde h1 {
-            font-size: 1px;
-            margin-bottom: 5px;
-        }
-        .content-body .tableSolde h2 {
-            font-size: 1.2em;
-            color: #555;
-            margin-top: 0;
-        }
-        table {
-            width: 20px;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-            border-radius: 10px;
-            
-        }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: center;
-        }
-        th {
-            background-color: #f2f2f2;
-            font-weight: bold;
-        }
-        .bold-row {
-            font-weight: bold;
-            background-color: #f9f9f9;
-        }
-        .balance {
-            font-size: 1.1em;
-            font-weight: bold;
-            margin-top: 20px;
-            padding: 10px;
-            background-color: #e9f7ef;
-            border-radius: 5px;
-            display: inline-block;
-        }
-    </style>
-            {% for t in transactions %}
-            <div class="content-body"> {% endcomment %}
-                {% comment %} {% with result=i.deposits.all|operations %} {% endcomment %}
-                 
-                {% comment %} <div class="tableSolde">
-                    
-                <h1>Carnet Virtuel - Plan Épargne Irrégulier (30 jours)</h1>
-                <h2>Dépôt pour le Plan Épargne Irrégulier (30 jours)</h2>
-            </div>
-
-            <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Transaction Id</th>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th>Montant</th>
-                        <th>{{t.created_at}}</th>
-                    
-                    </tr>
-                </thead>
-                <tbody>
-                    
-                    <tr>
-                        
-                        {% if t.meta_data.deposit_dict %}
-                        <td>{{t.meta_data.deposit_dict.amount}} SUC</td>
-                        {% else %}
-                        <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
-                        {% endif %}
-                        
-                        
-                    </tr>
-                    
-                
-                </tbody>
-            </table> {% endcomment %}
-            {% comment %} {% endwith %} {% endcomment %}
-
-            {% comment %} <div class="balance">
-                Solde actuel: 90,00 SuC
-            </div> {% endcomment %}
-          
-        {% comment %} </div>
-         {% endfor %}
-
-        </section>
-        </section> {% endcomment %}
-
-
         <!--modal carnet-->
         <style>
         /* Style pour le bouton principal */
@@ -389,7 +278,7 @@
                 <div class="modal-body">
                     <!-- Onglets -->
                    
-                    
+
                     <!-- Contenu des onglets -->
                     {% comment %} <div class="tab-content" id="planTabsContent">
                         <!-- Onglet Tous les plans -->
@@ -499,18 +388,10 @@
                                 </div>
                                 {% comment %} {% endfor %} 
                             </div>
+
                         </div>
-                        
-                        <!-- Onglet Plans Réguliers -->
-                        <div class="tab-pane fade" id="regular-plans" role="tabpanel">
-                            <!-- Contenu similaire mais filtré pour les réguliers -->
-                        </div>
-                        
-                        <!-- Onglet Plans Irréguliers -->
-                        <div class="tab-pane fade" id="irregular-plans" role="tabpanel">
-                            <!-- Contenu similaire mais filtré pour les irréguliers -->
-                        </div>
-                    </div> {% endcomment %}
+                    </div>
+                               
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">

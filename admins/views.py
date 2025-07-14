@@ -1,6 +1,4 @@
-
-from django.shortcuts import render, redirect
-
+from django.shortcuts import render,redirect
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from datetime import datetime
@@ -109,18 +107,32 @@ def create_pocket(request):
 
     return render(request, "admins/create_pocket.html", {"agents": agents})
 
-# @login_required
-def create_pocket(request):
-    if request.method == 'POST':
-        form = PocketForm(request.POST)
-        if form.is_valid():
-            
-            form.save()
-            return redirect('pocket_list')
-    else:
-        form = PocketForm()
-    return render(request, 'admins/create_pocket.html', {'form': form})
+@login_required
+def fund_pocket(request):
+    if request.method == "POST":
+        agent_id = request.POST.get("agent_pocket")
+        amount = request.POST.get("amount")
 
+        if agent_id and amount:
+        
+            try:
+
+                agent_profile = Profile.objects.get(
+                    user=agent_id
+                )
+                p = Pocket.objects.get(
+                    admin_user=request.user, agent=agent_profile.user
+                )
+                p.amount += float(amount)
+                p.save()
+                return redirect("pocket_list")
+            except Profile.DoesNotExist:
+                pockets=Pocket.objects.all()
+                return render(request, "admins/fund_pocket.html", {"pockets": pockets})
+
+    pockets=Pocket.objects.all()
+
+    return render(request, "admins/fund_pocket.html", {"pockets": pockets})
 
 @login_required
 def notifications_view(request):
