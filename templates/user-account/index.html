@@ -52,17 +52,15 @@
                                                 {% endwith %}
                                             </div>
                                         </div>
-                                        <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal">
+                                        <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal{{r.pk}}">
                                         <i class="bi bi-wallet2"></i>
                                         Voir Carnet
                                         </button>
+                                        {% include "partials/Pocketplans.html" with r=r %}
                                     </div>
                                    
                                     {% endfor %}
-                                    
-                          
                             </div>
-
                         </div>
                     </section>
                     
@@ -99,11 +97,13 @@
                                             {% endwith %}
                                         </div>
                                     </div>
-                                     <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal">
+                                     <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal{{r.pk}}">
                                         <i class="bi bi-wallet2"></i>
                                         Voir Carnet
                                         </button>
+                                    {% include "partials/Pocketplans.html" with r=r %}
                                 </div>
+                                 
                                 {% endfor %}
                           
                             </div> <!-- End .row-->	
@@ -228,180 +228,7 @@
         }
     </style>
 
-    <!-- for the table-->
-     <style>
-.calendar-container {
-    margin: 20px 0;
-}
-
-.calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 8px;
-}
-
-.day-cell {
-    border: 1px solid #ddd;
-    padding: 8px;
-    min-height: 80px;
-    background-color: #fff;
-}
-
-.day-number {
-    font-weight: bold;
-    margin-bottom: 4px;
-}
-
-.deposit-amount {
-    font-size: 0.8em;
-    color: #4CAF50;
-    background-color: #f0fff0;
-    padding: 2px 4px;
-    border-radius: 3px;
-    margin-top: 4px;
-}
-
-.end-week {
-    border-right: 2px solid #aaa;
-}
-     </style>
-        <!-- Modal du Carnet -->
-    <div class="modal fade" id="carnetModal" tabindex="-1" aria-labelledby="carnetModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content modal-plan">
-                <div class="modal-header modal-header-plan">
-                    <h5 class="modal-title" id="carnetModalLabel">
-                        <i class="bi bi-wallet2 me-2"></i>Mon Carnet d'Épargne
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <!-- Onglets -->
-                   
-
-                    <!-- Contenu des onglets -->
-                    {% comment %} <div class="tab-content" id="planTabsContent">
-                        <!-- Onglet Tous les plans -->
-                        <div class="tab-pane fade show active" id="all-plans" role="tabpanel">
-                            <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
-                                {% for plan in plans %}
-                                <div class="col">
-                                    <div class="card plan-summary-card {% if plan.type == 'regular' %}regular-plan{% else %}irregular-plan{% endif %}">
-                                        <div class="card-body"> {% endcomment %}
-                                            {% comment %} <div class="d-flex justify-content-between align-items-start">
-                                                <div>
-                                                    <h5 class="card-title">{{ plan.name }}</h5>
-                                                    <span class="badge {% if plan.type == 'regular' %}bg-primary{% else %}bg-success{% endif %}">
-                                                        
-                                                        {% if plan.type == 'regular' %}Régulier{% else %}Irregulier{% endif %}
-                                                    </span>
-                                                </div>
-                                                <h4 class="text-primary">{{ plan.balance }} SUC</h4>
-                                            </div> {% endcomment %}
-                                            <hr>
-                                            {% comment %} <div class="d-flex justify-content-between">
-                                                    <small class="text-muted">
-                                                    <i class="bi bi-clock-history"></i> Créé le {{ plan.created_at|date:"d/m/Y" }}
-                                                </small>
-                                                <button class="btn btn-sm btn-outline-primary" 
-                                                    data-bs-toggle="collapse" 
-                                                    data-bs-target="#transactions-{{ plan.id }}">
-                                                    Voir transactions
-                                                </button> 
-                                            </div> {% endcomment %}
-                                            
-                                            <!-- Transactions (masquées par défaut) -->
-                                            {% comment %} <div class="collapse mt-3" id="transactions-{{ plan.id }}">
-                                                <div class="list-group">
-                                                    {% for t in plan.transactions|slice:":3" %}
-                                                    <div class="list-group-item transaction-item {% if t.status == 'completed' %}completed{% elif t.status == 'pending' %}pending{% else %}failed{% endif %}">
-                                                        <div class="d-flex justify-content-between align-items-center">
-                                                            <div>
-                                                                <small>#{{ t.order_id }}</small>
-                                                                <div>{{ t.created_at|date:"d/m/Y H:i" }}</div>
-                                                            </div>
-                                                            <div class="text-end">
-                                                                <span class="badge-status {% if t.status == 'completed' %}badge-completed{% elif t.status == 'pending' %}badge-pending{% else %}badge-failed{% endif %}">
-                                                                    {{ t.status|title }}
-                                                                </span>
-                                                                <div class="mt-1 fw-bold">{{ t.meta_data.deposit_dict.amount }} SUC</div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    {% endfor %}
-                                                </div> {% endcomment %}
-                                                {% comment %} {% if plan.transactions|length > 3 %}
-                                                <div class="text-center mt-2">
-                                                    <button class="btn btn-sm btn-link">Voir plus (+{{ plan.transactions|length|add:"-3" }})</button>
-                                                </div>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    </div>
-                                {% comment %} </div>
-                                {% empty %} {% endcomment %}
-                                  <!-- Jours du mois -->
-                {% comment %} {% for r in my_irregular_plans %} {% endcomment %}
-              {% comment %} Création de la liste des jours (dans la vue ou via le contexte) {% endcomment %}
- <!-- N'oubliez pas de charger vos filtres personnalisés -->
-
- {% for r in my_regular_plans %}
-    {% for d in r.deposits.all %}
-    {{ d.amount }}
-    {% endfor %}
-{% endfor %}
-
-{% for r in my_regular_plans %}
-    {# Créer un dictionnaire des dépôts par jour #}
-    {% with plan_context=r|get_pay_plan %}
-    
-    <p>Un plan de : {{ r.period }} Jours - Montant total: {{ r.amount }} par jour</p>
-        
-    <div class="calendar-container">
-        <div class="calendar-grid">
-            {% for key,value in plan_context.items %}
-                <div class="day-cell {% if forloop.counter|divisibleby:7 %}end-week{% endif %}">
-                    <div class="day-number">{{key}}</div>
-                                {% comment %} {{r|get_pay_plan}} gourdes {% endcomment %}
-                    {# Afficher le montant si dépôt existant #}
-                  
-                            <div class="deposit-amount">
-                                Payé: {{ value }}
-                            </div>
-                       
-                </div>
-            {% endfor %}
-        </div>
-    </div>
-    {% endwith %}
-{% endfor %}
-            {% comment %} {% for(day = 1; day <= 30; day++) { %>
-                <div class="calendar-day"><%= day %></div>
-            <% } %> {% endcomment %}
-
-                                <div class="col-12">
-                                    <div class="alert alert-info text-center">
-                                        <i class="bi bi-info-circle me-2"></i>
-                                        Afin de garantir en toute sécurité la gestion de votre agent,
-                                        Veillez patienter s'il vous plait, votre carnet sera disponible sous peu.
-                                    </div>
-                                </div>
-                                {% comment %} {% endfor %} 
-                            </div>
-
-                        </div>
-                    </div>
-                               
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle me-1"></i> Fermer
-                    </button>
-                    
-                </div>
-            </div>
-        </div>
-    </div>
+ 
 
    
     <script>
@@ -416,209 +243,5 @@
             });
         });
     </script>
-
-        <!-- END COMTENT-->
-        <div class="page-chatapi hideit">
-
-            <div class="search-bar">
-                <input type="text" placeholder="Search" class="form-control">
-            </div>
-
-            <div class="chat-wrapper">
-                <h4 class="group-head">Groups</h4>
-                <ul class="group-list list-unstyled">
-                    <li class="group-row">
-                        <div class="group-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Work</a></h4>
-                        </div>
-                    </li>
-                    <li class="group-row">
-                        <div class="group-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Friends</a></h4>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">Favourites</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_1' data-user-id='1'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clarine Vassar</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_2' data-user-id='2'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Brooks Latshaw</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_3' data-user-id='3'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clementina Brodeur</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">More Contacts</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_4' data-user-id='4'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Carri Busey</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_5' data-user-id='5'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Melissa Dock</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_6' data-user-id='6'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Verdell Rea</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_7' data-user-id='7'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Linette Lheureux</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_8' data-user-id='8'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Araceli Boatright</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_9' data-user-id='9'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clay Peskin</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_10' data-user-id='10'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Loni Tindall</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_11' data-user-id='11'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Tanisha Kimbro</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_12' data-user-id='12'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Jovita Tisdale</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
-            </div>
-
-        </div>
-
-
-        <div class="chatapi-windows ">
-
-
-        </div>   
-     </div>
- 
-
-
-
-
-
-
 
 {% endblock %}
