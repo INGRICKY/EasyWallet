@@ -435,7 +435,7 @@ STATICFILES_DIRS = [
 
 ADMIN_USER=os.getenv("ADMIN_USER","admin@sucash.com")
 ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD","admin12345432")
-
+ 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
