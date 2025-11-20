@@ -8,6 +8,7 @@ from savings.models import TansactionType, Status
 from .models import AgentInfo
 from .forms import AgentInfoForm
 
+@login_required
 def profile(request):
     return render(request,'agent/profile.html')
 
