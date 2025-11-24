@@ -12,6 +12,7 @@ class UserTypeMiddleware:
         if request.user.is_authenticated:
             protected_paths = {
                 '/home': ["USER", "AGENT","SUPERADMIN"],
+                '/agent/agent-info/': ["USER", "AGENT","SUPERADMIN"],
                 '/agent':  [ "AGENT","SUPERADMIN"],
                 '/accounts/admin-space': 'SUPERADMIN' 
             }

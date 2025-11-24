@@ -3,7 +3,7 @@
 
 {% load crispy_forms_tags %}
 
-{% comment %} {% block extra_css %} {% endcomment %}
+{% block extra_css %} 
 <style>
     .pocket-form {
         max-width: 600px;
@@ -66,9 +66,9 @@
         list-style: none;
     }
 </style>
-{% comment %} {% endblock %} {% endcomment %}
+ {% endblock %} 
 
-{% comment %} {% block content %} {% endcomment %}
+{% block content %}
 <section id="main-content">
     <section class="wrapper main-wrapper">
         <div class="pocket-form">

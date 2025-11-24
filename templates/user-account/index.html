@@ -117,11 +117,19 @@
                        
                         <div class="content-body" style="padding: 10px">    
                             <div class="row justify-content-end">
-                               
                                  <div class="col-4">
                                     {% if user.profile.type == "USER" %}
-
-                                    <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Devenir un agent</a>
+                                    {% if user.agent_info.get_status_display == "Waiting validation" %}
+                                      <a class="btn btn-warning btn-corner">En attente de Validation</a>
+                                      {% elif user.agent_info.get_status_display == "Complete" %}
+                                      <a class="btn btn-success btn-corner">Vous etes un Agent</a>
+                                       {% elif user.agent_info.get_status_display == "Cancel" %}
+                                        <a class="btn btn-danger btn-corner">Annulé</a>
+                                         <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Appliqué a nouveau</a>
+                                        {% else %}
+                                          <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Devenir un agent</a>
+                                    {% endif %}
+                                  
                                     {% endif %}
                                 </div>
                                 <div class="col-4">
