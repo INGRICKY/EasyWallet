@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 from datetime import datetime
 from savings.models import TansactionType, Status
+from agent.models import Status as AgentStatus
 import json
 from django.contrib.auth.decorators import login_required
 from accounts.models import ProfileType
@@ -143,6 +144,8 @@ def notifications_view(request):
                 transaction = Transaction.objects.get(pk=request.POST.get('transaction_id'))
                 user = User.objects.get(pk=transaction.meta_data['agent_info_dict']['user'])
                 user.profile.type =ProfileType.AGENT
+                user.agent_info.status = AgentStatus.COMPLETE
+                user.agent_info.save()
                 user.profile.save()
                 transaction.status = Status.COMPLETE
                 transaction.save()

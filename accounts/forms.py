@@ -31,30 +31,28 @@ class CustomSignupForm(SignupForm):
     last_name = forms.CharField(required=True)
     telephone = forms.CharField(required=True)
     nif_or_cin = forms.CharField(required=True)
-    secret_code = forms.CharField(
-        required=True,
-        # widget=forms.TextInput(),
-        # label="Secret Code",
-        # validators=[
-        #     RegexValidator(
-        #         regex='^[0-9]{4}$',
-        #         message='Secret code must be exactly 4 digits.',
-        #         code='invalid_secret_code'
-        #     )
-        # ],
-        # help_text="Enter exactly 4 digits for your secret code."
-    )
+    secret_code = forms.CharField(required=True)
     
-    def save(self, request):
-        user = super(CustomSignupForm, self).save(request)
-        # Create and save the UserCode
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Remove username field
+        self.fields.pop('username', None)
+    
+    def custom_signup(self, request, user):
+        # This method is called by allauth after base user creation
+        user.first_name = self.cleaned_data['first_name']
+        user.last_name = self.cleaned_data['last_name']
+        user.telephone = self.cleaned_data['telephone']
+        user.nif_or_cin = self.cleaned_data['nif_or_cin']
+        user.save()
+        
+        # Create related objects
         UserCode.objects.create(
             user=user,
             secret_code=self.cleaned_data['secret_code']
         )
-        Profile.objects.create(user=user,type=ProfileType.USER)
+        Profile.objects.create(user=user, type=ProfileType.USER)
         SavingAccount.objects.create(user=user)
-        return user
     
 class UserUpdateForm(forms.ModelForm):
     class Meta:

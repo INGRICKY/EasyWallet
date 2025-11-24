@@ -4,6 +4,12 @@ from itertools import chain
 import datetime
 # Create your models here.
 User = get_user_model()
+
+class Status(models.TextChoices):
+    WAITING_VALIDATION = 'WAITING_VALIDATION', ("Waiting validation")
+    CANCEL = 'CANCEL', ("Cancel")
+    COMPLETE = 'COMPLETE', ("Complete")
+
 class AgentInfo(models.Model):
     user = models.OneToOneField(
         User, 
@@ -11,7 +17,7 @@ class AgentInfo(models.Model):
         related_name='agent_info'
     )
     proof = models.FileField(upload_to='assets/', help_text="Fichier média (image)",max_length=10000)
-
+    status = models.CharField(('Status'),max_length=25,choices=Status.choices,default=Status.WAITING_VALIDATION,blank=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def to_dict(self):

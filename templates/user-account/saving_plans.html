@@ -3,73 +3,283 @@
 {% load crispy_forms_tags %}
 {% block content %}
 
-        <!-- START CONTENT -->
-        <section id="main-content" class=" ">
-            <section class="wrapper main-wrapper" style=''>
+<!-- START CONTENT -->
+<section id="main-content" class=" ">
+    <section class="wrapper main-wrapper" style=''>
 
-                <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
-                    <div class="page-title">
-
-                        <div class="float-left">
-                            <h1 class="title"> Plan Epargne</h1>  
-                        </div>
-
-                    </div>
+        <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
+            <div class="page-title">
+                <div class="float-left">
+                    <h1 class="title"> Plan Epargne</h1>  
                 </div>
-                
-                <div class="clearfix"></div>
+            </div>
+        </div>
+        
+        <div class="clearfix"></div>
 
-                <div class="col-xl-12 col-lg-12 col-12 col-md-12">
-                    <section class="box ">
-                        <header class="panel_header">
-                            <h2 class="title float-left">Creer un Plan</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                                <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
-                                <i class="box_close fa fa-times"></i>
-                            </div>
-                        </header>
+        <div class="col-xl-12 col-lg-12 col-12 col-md-12">
+            <section class="box ">
+                <header class="panel_header">
+                    <h2 class="title float-left">Creer un Plan</h2>
+                    <div class="actions panel_actions float-right">
+                        <i class="box_toggle fa fa-chevron-down"></i>
+                        <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
+                        <i class="box_close fa fa-times"></i>
+                    </div>
+                </header>
 
-                        <div class="content-body">
-                            <div class="row">
-                                <div class="col-lg-8 col-md-9 col-10">
-                                    <form method="POST">
-                                        {% csrf_token %}
-                                        <div class="form-group">
-                                       
-                                            {{form.savings_type|as_crispy_field}}
-                                        </div>
-
+                <div class="content-body">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-9 col-10">
+                            <div id="saving-plan-app">
+                                <form @submit.prevent="submitForm">
+                                    {% csrf_token %}
+                                    
+                                    <!-- Savings Type Field -->
                                     <div class="form-group">
-                                       
-                                        {{form.amount|as_crispy_field}}
+                                        <label for="savings_type" class="requiredField">
+                                            Savings type<span class="asteriskField">*</span>
+                                        </label>
+                                        <select 
+                                            name="savings_type" 
+                                            id="savings_type" 
+                                            class="form-control" 
+                                            v-model="formData.savings_type"
+                                            required
+                                        >
+                                            <option value="">---------</option>
+                                            <option value="regular">Regular Savings</option>
+                                            <option value="irregular">Irregular Savings</option>
+                                        </select>
                                     </div>
+
+                                    <!-- Period Field -->
                                     <div class="form-group">
-                                       
-                                        {{form.period|as_crispy_field}}
+                                        <label for="period" class="requiredField">
+                                            Period<span class="asteriskField">*</span>
+                                        </label>
+                                        <select 
+                                            name="period" 
+                                            id="period" 
+                                            class="form-control" 
+                                            v-model="formData.period"
+                                            :disabled="formData.savings_type === 'regular'"
+                                            required
+                                        >
+                                            <option value="">---------</option>
+                                            <option value="30">30 days</option>
+                                            <option value="100">100 days</option>
+                                            <option value="110" v-if="formData.savings_type === 'regular'">110 days</option>
+                                        </select>
+                                        <small class="text-muted" v-if="formData.savings_type === 'regular'">
+                                            Regular savings require 110 days period
+                                        </small>
+                                    </div>
+
+                                    <!-- Amount Field -->
+                                    <div class="form-group">
+                                        <label for="amount" class="requiredField">
+                                            Amount<span class="asteriskField">*</span>
+                                        </label>
+                                        <select 
+                                            name="amount" 
+                                            id="amount" 
+                                            class="form-control" 
+                                            v-model="formData.amount"
+                                            required
+                                        >
+                                            <option value="">---------</option>
+                                            <option v-for="option in amountOptions" :value="option.value" :key="option.value">
+                                                [[ option.label ]]
+                                            </option>
+                                        </select>
+                                        <small class="text-danger" v-if="errors.amount">
+                                            [[ errors.amount ]]
+                                        </small>
+                                        <small class="text-danger" v-if="errors.non_field_errors">
+                                            [[ errors.non_field_errors ]]
+                                        </small>
                                     </div>
                             
-                                   
-                                    <button type="submit" class="btn btn-primary btn-block">Envoyer</button>
+                                    <button type="submit" class="btn btn-primary btn-block" :disabled="isSubmitting">
+                                        [[ isSubmitting ? 'Processing...' : 'Envoyer' ]]
+                                    </button>
                                 </form>
-                                </div>
                             </div>
-
-
                         </div>
-                    </section>
+                    </div>
                 </div>
-
             </section>
-        </section>
+        </div>
 
-     </div>
- 
+    </section>
+</section>
 
+<!-- Include Vue.js -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
+<script>
+const { createApp } = Vue;
 
+createApp({
+    delimiters: ['[[', ']]'],
+    data() {
+        return {
+            isSubmitting: false,
+            formData: {
+                savings_type: '',
+                period: '',
+                amount: ''
+            },
+            errors: {
+                savings_type: '',
+                period: '',
+                amount: '',
+                non_field_errors: ''
+            }
+        }
+    },
+    computed: {
+        amountOptions() {
+            // Reset amount when dependencies change
+            this.formData.amount = '';
+            this.clearErrors();
+            
+            if (this.formData.savings_type === 'regular') {
+                // Regular plan: 5$-10$-20$-30$-50$-100$-200$ (with minimum 25$)
+               
+                 return [
+                 { value: 5, label: `$5` },
+                 { value: 10, label: `$10` },
+                 { value: 20, label: `$20` },
+                 { value: 30, label: `$30` },
+                 { value: 50, label: `$50` },
+                 { value: 100, label: `$100` },
+                 { value: 200, label: `$200` },
+                 ];
+              
+            }
+            else if (this.formData.savings_type === 'irregular') {
+                if (this.formData.period === '100') {
+                    // Irregular plan for 100 days: 1$-2$-4$-5$-6$-8$-10$
+                    return [
+                        { value: 1, label: '$1' },
+                        { value: 2, label: '$2' },
+                        { value: 4, label: '$4' },
+                        { value: 5, label: '$5' },
+                        { value: 6, label: '$6' },
+                        { value: 8, label: '$8' },
+                        { value: 10, label: '$10' }
+                    ];
+                }
+                else if (this.formData.period === '30') {
+                    // Irregular plan for 30 days: 10$-20$-30$
+                    return [
+                        { value: 10, label: '$10' },
+                        { value: 20, label: '$20' },
+                        { value: 30, label: '$30' }
+                    ];
+                }
+            }
+            
+            return [];
+        }
+    },
+    watch: {
+        'formData.savings_type'(newVal) {
+            if (newVal === 'regular') {
+                this.formData.period = '110'; // Auto-set period for regular savings
+            }
+            this.clearErrors();
+        },
+        'formData.amount'() {
+            this.clearErrors();
+        },
+        'formData.period'() {
+            this.clearErrors();
+        }
+    },
+    methods: {
+        clearErrors() {
+            this.errors = {
+                savings_type: '',
+                period: '',
+                amount: '',
+                non_field_errors: ''
+            };
+        },
+        validateForm() {
+            this.clearErrors();
+            let isValid = true;
 
+            if (!this.formData.savings_type) {
+                this.errors.savings_type = 'Savings type is required';
+                isValid = false;
+            }
 
+            if (!this.formData.period) {
+                this.errors.period = 'Period is required';
+                isValid = false;
+            }
 
+            if (!this.formData.amount) {
+                this.errors.amount = 'Amount is required';
+                isValid = false;
+            }
+
+            // if (this.formData.savings_type === 'regular' && this.formData.amount < 25) {
+           //     this.errors.amount = 'Amount must be greater or equal to $25 for regular savings';
+            //    isValid = false;
+           // }
+
+            return isValid;
+        },
+        async submitForm() {
+            if (!this.validateForm()) {
+                return;
+            }
+            
+            this.isSubmitting = true;
+            
+            try {
+                const response = await fetch('', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    },
+                    body: JSON.stringify(this.formData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.success) {
+                        window.location.href = "{% url 'home' %}";
+                    }
+                } else {
+                    // Handle form errors from backend
+                    if (data.errors) {
+                        this.errors = { ...this.errors, ...data.errors };
+                    } else if (data.error) {
+                        this.errors.non_field_errors = data.error;
+                    } else {
+                        this.errors.non_field_errors = 'Something went wrong. Please try again.';
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                this.errors.non_field_errors = 'An error occurred while submitting the form';
+            } finally {
+                this.isSubmitting = false;
+            }
+        }
+    },
+    mounted() {
+        console.log('Vue app mounted');
+    }
+}).mount('#saving-plan-app');
+</script>
 
 {% endblock %}
