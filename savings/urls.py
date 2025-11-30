@@ -39,5 +39,10 @@ urlpatterns = [
     path('transfer/create/', views.transfer_create, name='transfer_create'),
     path('transfer/update/<int:pk>/', views.transfer_update, name='transfer_update'),
     path('transfer/delete/<int:pk>/', views.transfer_delete, name='transfer_delete'),
+
+
+    path('available-plans/', views.api_available_plans, name='api_available_plans'),
+    path('plans/<int:plan_id>/', views.api_plan_detail, name='api_plan_detail'),
+    path('plans/<int:plan_id>/deposits/', views.api_plan_deposits, name='api_plan_deposits'),
 ]
 

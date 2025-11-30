@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth import get_user_model
+from django.http import JsonResponse
 import json
 User = get_user_model()
 from django.db import transaction
@@ -115,6 +116,55 @@ def saving_plans_create(request):
         form = SavingPlansForm()
     return render(request, 'user-account/saving_plans.html', {'form': form})
 
+import json
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_http_methods
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def saving_plans_create(request):
+    if request.method == 'POST':
+        try:
+            # Parse JSON data from request body
+            data = json.loads(request.body)
+            
+            # Create form instance with the JSON data
+            form = SavingPlansForm(data)
+            
+            if form.is_valid():
+                valid_form = form.save(commit=False)
+                valid_form.user = request.user
+                valid_form.save()
+                SavingAccount.objects.get_or_create(user=request.user)
+                
+                return JsonResponse({
+                    'success': True,
+                    'message': 'Saving plan created successfully'
+                })
+            else:
+                # Return form errors as JSON
+                return JsonResponse({
+                    'success': False,
+                    'errors': form.errors
+                }, status=400)
+                
+        except json.JSONDecodeError:
+            return JsonResponse({
+                'success': False,
+                'error': 'Invalid JSON data'
+            }, status=400)
+        except Exception as e:
+            return JsonResponse({
+                'success': False,
+                'error': str(e)
+            }, status=500)
+    
+    else:
+        # GET request - render the template
+        form = SavingPlansForm()
+        return render(request, 'user-account/saving_plans.html', {'form': form})
+
 @login_required
 def saving_plans_update(request, pk):
     plan = get_object_or_404(SavingPlans, pk=pk)
@@ -168,6 +218,75 @@ def deposit_create(request):
         form = DepositForm(current_user=request.user)
     return render(request, 'agent/deposit.html', {'form': form})
 
+def api_available_plans(request):
+    """API endpoint to get available plans for the current user"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Not authenticated'}, status=401)
+    
+    plans = SavingPlans.objects.exclude(user=request.user.pk)
+    plans_data = []
+    
+    for plan in plans:
+        plans_data.append({
+            'id': plan.id,
+            'display_text': f"Plan {plan.id} - {plan.get_savings_type_display()} - {plan.amount} SUC/{plan.period} days - {plan.user.username}",
+            'savings_type': plan.savings_type,
+            'savings_type_display': plan.get_savings_type_display(),
+            'amount': plan.amount,
+            'period': plan.period,
+            'balance': plan.balance,
+            'is_active': plan.is_active,
+            'user': plan.user.username
+        })
+    
+    return JsonResponse(plans_data, safe=False)
+
+def api_plan_detail(request, plan_id):
+    """API endpoint to get detailed plan information"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Not authenticated'}, status=401)
+    
+    try:
+        plan = SavingPlans.objects.get(id=plan_id)
+        plan_data = {
+            'id': plan.id,
+            'savings_type': plan.savings_type,
+            'savings_type_display': plan.get_savings_type_display(),
+            'amount': plan.amount,
+            'period': plan.period,
+            'balance': plan.balance,
+            'is_active': plan.is_active,
+            'is_end': plan.is_end,
+            'created_at': plan.created_at.isoformat(),
+            'start_at': plan.start_at.isoformat() if plan.start_at else None,
+            'end_at': plan.end_at.isoformat() if plan.end_at else None,
+        }
+        return JsonResponse(plan_data)
+    except SavingPlans.DoesNotExist:
+        return JsonResponse({'error': 'Plan not found'}, status=404)
+
+def api_plan_deposits(request, plan_id):
+    """API endpoint to get deposit history for a plan"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Not authenticated'}, status=401)
+    
+    try:
+        deposits = Deposit.objects.filter(plan_id=plan_id).order_by('-created_at')[:10]  # Last 10 deposits
+        deposits_data = []
+        
+        for deposit in deposits:
+            deposits_data.append({
+                'id': deposit.id,
+                'amount': deposit.amount,
+                'payment_times': deposit.payment_times,
+                'total_amount': deposit.amount * deposit.payment_times,
+                'created_at': deposit.created_at.strftime('%Y-%m-%d %H:%M'),
+            })
+        
+        return JsonResponse(deposits_data, safe=False)
+    except SavingPlans.DoesNotExist:
+        return JsonResponse({'error': 'Plan not found'}, status=404)
+    
 @login_required
 def deposit_update(request, pk):
     deposit = get_object_or_404(Deposit, pk=pk)
