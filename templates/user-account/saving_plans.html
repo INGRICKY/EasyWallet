@@ -147,17 +147,15 @@ createApp({
             
             if (this.formData.savings_type === 'regular') {
                 // Regular plan: 5$-10$-20$-30$-50$-100$-200$ (with minimum 25$)
-               
-                 return [
-                 { value: 5, label: `$5` },
-                 { value: 10, label: `$10` },
-                 { value: 20, label: `$20` },
-                 { value: 30, label: `$30` },
-                 { value: 50, label: `$50` },
-                 { value: 100, label: `$100` },
-                 { value: 200, label: `$200` },
-                 ];
-              
+                return [
+                    { value: 5, label: '$5' },
+                    { value: 10, label: '$10' },
+                    { value: 20, label: '$20' },
+                    { value: 30, label: '$30' },
+                    { value: 50, label: '$50' },
+                    { value: 100, label: '$100' },
+                    { value: 200, label: '$200' },
+                ];
             }
             else if (this.formData.savings_type === 'irregular') {
                 if (this.formData.period === '100') {
@@ -200,6 +198,60 @@ createApp({
         }
     },
     methods: {
+        getCSRFToken() {
+            // Multiple fallback methods to get CSRF token
+            const tokenSelectors = [
+                '[name=csrfmiddlewaretoken]',
+                '[name=csrftoken]',
+                'input[name="csrfmiddlewaretoken"]',
+                'input[name="csrftoken"]',
+                '[name="csrf-token"]'
+            ];
+            
+            // Try each selector
+            for (const selector of tokenSelectors) {
+                const element = document.querySelector(selector);
+                if (element && element.value) {
+                    return element.value;
+                }
+            }
+            
+            // Check meta tags
+            const metaToken = document.querySelector('meta[name="csrf-token"]');
+            if (metaToken && metaToken.getAttribute('content')) {
+                return metaToken.getAttribute('content');
+            }
+            
+            // Check for global variable
+            if (window.CSRF_TOKEN) {
+                return window.CSRF_TOKEN;
+            }
+            
+            // Fallback to cookie method
+            const cookieToken = this.getCookie('csrftoken');
+            if (cookieToken) {
+                return cookieToken;
+            }
+            
+            console.warn('CSRF token not found using any method');
+            return '';
+        },
+        
+        getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        },
+        
         clearErrors() {
             this.errors = {
                 savings_type: '',
@@ -208,6 +260,7 @@ createApp({
                 non_field_errors: ''
             };
         },
+        
         validateForm() {
             this.clearErrors();
             let isValid = true;
@@ -227,13 +280,9 @@ createApp({
                 isValid = false;
             }
 
-            // if (this.formData.savings_type === 'regular' && this.formData.amount < 25) {
-           //     this.errors.amount = 'Amount must be greater or equal to $25 for regular savings';
-            //    isValid = false;
-           // }
-
             return isValid;
         },
+        
         async submitForm() {
             if (!this.validateForm()) {
                 return;
@@ -242,22 +291,39 @@ createApp({
             this.isSubmitting = true;
             
             try {
+                const csrfToken = this.getCSRFToken();
+                if (!csrfToken) {
+                    throw new Error('CSRF token not found. Please refresh the page and try again.');
+                }
+
                 const response = await fetch('', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                        'X-CSRFToken': csrfToken
                     },
                     body: JSON.stringify(this.formData)
                 });
                 
+                // Check if response is OK before parsing JSON
+                if (!response.ok) {
+                    // Try to get error message from response
+                    let errorData;
+                    try {
+                        errorData = await response.json();
+                    } catch (e) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    throw errorData;
+                }
+                
                 const data = await response.json();
                 
-                if (response.ok) {
-                    if (data.success) {
-                        window.location.href = "{% url 'home' %}";
-                    }
+                if (data.success) {
+                    // Use Django template URL or fallback
+                    const redirectUrl = "{% url 'home' %}" || '/en/home/';
+                    window.location.href = redirectUrl;
                 } else {
                     // Handle form errors from backend
                     if (data.errors) {
@@ -270,7 +336,13 @@ createApp({
                 }
             } catch (error) {
                 console.error('Error:', error);
-                this.errors.non_field_errors = 'An error occurred while submitting the form';
+                if (error.errors) {
+                    this.errors = { ...this.errors, ...error.errors };
+                } else if (error.error) {
+                    this.errors.non_field_errors = error.error;
+                } else {
+                    this.errors.non_field_errors = error.message || 'An error occurred while submitting the form';
+                }
             } finally {
                 this.isSubmitting = false;
             }
@@ -278,6 +350,8 @@ createApp({
     },
     mounted() {
         console.log('Vue app mounted');
+        // Log CSRF token for debugging (remove in production)
+        console.log('CSRF Token:', this.getCSRFToken());
     }
 }).mount('#saving-plan-app');
 </script>
