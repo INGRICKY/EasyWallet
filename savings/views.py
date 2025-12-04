@@ -1,9 +1,10 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect, get_object_or_404,reverse
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth import get_user_model
 from django.http import JsonResponse
 import json
+import math
 User = get_user_model()
 from django.db import transaction
 from .models import (
@@ -191,32 +192,119 @@ def deposit_list(request):
     deposits = Deposit.objects.all()
     return render(request, 'deposit/list.html', {'deposits': deposits})
 
+
 @login_required
 @transaction.atomic 
 def deposit_create(request):
     if request.method == 'POST':
-        form = DepositForm(request.POST,current_user=request.user)
-       
-        if form.is_valid():
-            valid_form = form.save(commit=False)
+        try:
+            # Get data from POST
+            plan_id = request.POST.get('plan')
+            amount = request.POST.get('amount')
+            payment_times = request.POST.get('payment_times')
+            fees = request.POST.get('fees')
             
-            plan = SavingPlans.objects.get(pk=valid_form.plan.pk)
-            if request.POST.get('fees'):
-                UserFee.objects.create(agent=request.user,plan=plan,amount=float(request.POST.get('fees')))
-            pocket = Pocket.objects.get(agent=request.user)
-            valid_form.pocket = pocket
-            deposit_dict= Deposit.to_dict(valid_form)
-
-            data={
-                'deposit_dict':deposit_dict,
-            }
-            valid_form.save()
-            Transaction.objects.create(user=request.user,meta_data=data,type=TansactionType.DEPOSIT, status=Status.COMPLETE)
-
-            return redirect('agent_transactions')
-    else:
-        form = DepositForm(current_user=request.user)
-    return render(request, 'agent/deposit.html', {'form': form})
+            # Validate required fields
+            errors = {}
+            if not plan_id:
+                errors['plan'] = 'Plan is required'
+            if not amount:
+                errors['amount'] = 'Amount is required'
+            if not payment_times:
+                errors['payment_times'] = 'Payment times is required'
+            
+            if errors:
+                return JsonResponse({'errors': errors}, status=400)
+            
+            # Convert and validate types
+            try:
+                amount = float(amount)
+                payment_times = int(payment_times)
+                if amount <= 0:
+                    errors['amount'] = 'Amount must be positive'
+                if payment_times <= 0:
+                    errors['payment_times'] = 'Payment times must be positive'
+            except (ValueError, TypeError):
+                errors['amount'] = 'Invalid amount or payment times'
+            
+            if errors:
+                return JsonResponse({'errors': errors}, status=400)
+            
+            # Get and validate plan
+            try:
+                plan = SavingPlans.objects.get(pk=plan_id)
+               
+            except SavingPlans.DoesNotExist:
+                return JsonResponse({'error': 'Plan not found'}, status=400)
+            
+            # Check if plan is completed
+            deposits = Deposit.objects.filter(plan=plan)
+            total_deposited = sum(d.amount * d.payment_times for d in deposits)
+            plan_total = plan.amount * plan.period
+            
+            if total_deposited >= plan_total:
+                return JsonResponse({'error': 'This plan is already completed'}, status=400)
+            
+            # Validate total deposit amount
+            total_deposit_amount = amount * payment_times
+            remaining_amount = plan_total - total_deposited
+            
+            if total_deposit_amount > remaining_amount:
+                return JsonResponse({
+                    'error': f'Total deposit ({total_deposit_amount} SUC) exceeds remaining amount ({remaining_amount} SUC)'
+                }, status=400)
+            
+            # Validate fees for inactive plans
+            if not plan.is_active:
+                if not fees:
+                    return JsonResponse({'error': 'Fee is required for inactive plans'}, status=400)
+                try:
+                    fees = float(fees)
+                    required_fees = math.ceil((plan.amount * plan.period * 500) / 50500) * 2
+                    if fees != required_fees:
+                        return JsonResponse({'error': f'Required fee is {required_fees} SUC'}, status=400)
+                except ValueError:
+                    return JsonResponse({'error': 'Invalid fee amount'}, status=400)
+            
+            # Get pocket
+            try:
+                pocket = Pocket.objects.get(agent=request.user)
+            except Pocket.DoesNotExist:
+                return JsonResponse({'error': 'Pocket not found'}, status=400)
+            
+            # Create deposit
+            deposit = Deposit.objects.create(
+                plan=plan,
+                amount=amount,
+                payment_times=payment_times,
+                pocket=pocket
+            )
+            
+            # Create fee if provided
+            if fees:
+                UserFee.objects.create(
+                    agent=request.user,
+                    plan=plan,
+                    amount=float(fees)
+                )
+            
+            # Create transaction
+            deposit_dict = Deposit.to_dict(deposit)
+            transaction_obj = Transaction.objects.create(
+                user=request.user,
+                meta_data={'deposit_dict': deposit_dict},
+                type=TansactionType.DEPOSIT,
+                status=Status.COMPLETE
+            )
+            
+            return JsonResponse({'success': True, 'transaction_id': transaction_obj.id})
+            
+        except Exception as e:
+            print(f"Unexpected error: {e}")
+            return JsonResponse({'error': 'An unexpected error occurred'}, status=500)
+    
+    # GET request
+    return render(request, 'agent/deposit.html')
 
 def api_available_plans(request):
     """API endpoint to get available plans for the current user"""

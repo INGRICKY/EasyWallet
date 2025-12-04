@@ -57,48 +57,64 @@ class SavingPlansForm(forms.ModelForm):
 class DepositForm(forms.ModelForm):
     fees = forms.IntegerField(
         required=False,
-        widget=forms.NumberInput(attrs={'class': 'form-control'}),
+        widget=forms.HiddenInput(),  # Make it hidden since Vue.js handles it
         help_text="Frais d'activations"
     )
+    
     class Meta:
         model = Deposit
-        fields = ['plan','amount','payment_times']
+        fields = ['plan', 'amount', 'payment_times']
         widgets = {
-            'plan': forms.Select(attrs={'class': 'form-control'}),
+            'plan': forms.HiddenInput(),  # Handle selection in Vue.js
+            'amount': forms.HiddenInput(),  # Handle selection in Vue.js
+            'payment_times': forms.HiddenInput(),  # Handle selection in Vue.js
         }
+    
     def __init__(self, *args, **kwargs):
         self.current_user = kwargs.pop('current_user', None)
         super().__init__(*args, **kwargs)
         
-        plans = self.fields['plan'].queryset= SavingPlans.objects.exclude(user=self.current_user.pk)
-        max_plan_amounts={p.amount for p in plans}
-        self.fields['amount'].choices = [(i, f"{i} SUC") for i in max_plan_amounts]
-
-    def clean(self):
-        cleaned_data = super().clean()
-        amount = cleaned_data.get('amount')
-        form_fees= cleaned_data.get('fees')
-        plan = SavingPlans.objects.get(pk=cleaned_data.get('plan').pk)
-        deposits = Deposit.objects.filter(plan=plan.pk)
-        total = 0
-        for d in deposits:
-            total += d.amount * d.payment_times
+        # No need to filter queryset here since Vue.js handles plan selection
+        # But we need to ensure the plan belongs to the user
+        if self.current_user:
+            # Keep an empty queryset, validation will handle it
+            self.fields['plan'].queryset = SavingPlans.objects.none()
+    
+    def clean_plan(self):
+        """Basic plan validation - ensure it exists and belongs to user"""
+        plan_id = self.data.get('plan') or self.initial.get('plan')
         
-        if total == plan.amount * plan.period :
-            self.add_error('amount', f"You reach the plan final amount")
-        # last_deposit = Deposit.objects.filter(plan=plan.pk).last()
-        fees = math.ceil((plan.amount * plan.period * 500)/ 50500) * 2
-
-        if plan.savings_type:
-            if amount != plan.amount:
-                self.add_error('amount', f"Amount must be {plan.amount}")
-
-        if not plan.is_active:
-            if form_fees != fees:
-                self.add_error('fees', f"the required fee is {fees}")
-            # else:
-            #      self.add_error('fees', f"Your plan is not activate yet, please pay the fees before")
-
+        if not plan_id:
+            raise forms.ValidationError("Plan is required")
+        
+        try:
+            plan = SavingPlans.objects.get(pk=plan_id)
+        except SavingPlans.DoesNotExist:
+            raise forms.ValidationError("Selected plan does not exist")
+        
+        # Verify ownership
+        if self.current_user and plan.agent != self.current_user:
+            raise forms.ValidationError("You can only deposit into your own plans")
+        
+        return plan
+    
+    def clean(self):
+        """Minimal server-side validation since Vue.js handles most"""
+        cleaned_data = super().clean()
+        plan = cleaned_data.get('plan')
+        
+        if not plan:
+            # No plan means other validations don't matter
+            return cleaned_data
+        
+        # Basic safety check - ensure total deposits don't exceed plan total
+        deposits = Deposit.objects.filter(plan=plan)
+        total_deposited = sum(d.amount * d.payment_times for d in deposits)
+        plan_total = plan.amount * plan.period
+        
+        if total_deposited >= plan_total:
+            self.add_error(None, "This plan has already been completed")
+        
         return cleaned_data
 
 class WithdrawalForm(forms.ModelForm):
