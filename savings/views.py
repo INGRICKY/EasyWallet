@@ -317,7 +317,7 @@ def api_available_plans(request):
     for plan in plans:
         plans_data.append({
             'id': plan.id,
-            'display_text': f"Plan {plan.id} - {plan.get_savings_type_display()} - {plan.amount} SUC/{plan.period} days - {plan.user.username}",
+            'display_text': f"Plan {plan.id} - {plan.get_savings_type_display()} - {plan.amount} SUC/{plan.period} days - {plan.user.__str__()}",
             'savings_type': plan.savings_type,
             'savings_type_display': plan.get_savings_type_display(),
             'amount': plan.amount,
