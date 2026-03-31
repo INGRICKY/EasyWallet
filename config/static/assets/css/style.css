@@ -7690,6 +7690,198 @@ border-left: 3px solid transparent;
 
 }
 
+.sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 220ms ease, visibility 220ms ease;
+    z-index: 1040;
+}
+
+.sidebar-toggle-btn {
+    line-height: 1;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar {
+    width: 60px;
+    overflow: visible;
+    z-index: 99;
+}
+
+body.desktop-sidebar-collapsed #main-content {
+    margin-left: 60px;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .wraplist {
+    background-color: rgba(50, 50, 58, 1.0);
+    width: 60px;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .wraplist .sub-menu {
+    display: none;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .wraplist li {
+    position: relative !important;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .wraplist li .title,
+body.desktop-sidebar-collapsed .page-sidebar .wraplist li .arrow,
+body.desktop-sidebar-collapsed .page-sidebar .profile-details,
+body.desktop-sidebar-collapsed .page-sidebar .project-info {
+    display: none;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .profile-info {
+    width: 60px;
+    margin: 0;
+    padding: 10px 12px 25px 0;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .profile-image {
+    width: 100%;
+    padding: 0;
+    flex: auto;
+    max-width: 100%;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .profile-image img {
+    height: 40px;
+    width: 40px;
+    top: 10px;
+}
+
+body.desktop-sidebar-collapsed #main-menu-wrapper li a {
+    padding-left: 0;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar #main-menu-wrapper .wraplist li .fa {
+    float: left;
+    font-size: 17px;
+    height: 45px;
+    line-height: 45px;
+    width: 60px;
+    top: 0;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .wraplist li:hover {
+    background: var(--primary-color);
+}
+
+body.desktop-sidebar-collapsed .page-sidebar .wraplist li:hover .title {
+    float: left;
+    padding-left: 15px;
+    width: 240px;
+    background: var(--primary-color);
+    display: inline-block !important;
+    line-height: 46px;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar #main-menu-wrapper .wraplist li:hover a {
+    width: 300px;
+    background: rgba(50, 50, 58, 1.0);
+    color: #ffffff;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar #main-menu-wrapper .wraplist li:hover a i {
+    background: var(--primary-color);
+}
+
+body.desktop-sidebar-collapsed .page-sidebar #main-menu-wrapper .wraplist li:hover .sub-menu {
+    display: block;
+    position: absolute;
+    left: 60px;
+    top: 0;
+    width: 240px !important;
+    background: rgba(50, 50, 58, 1.0);
+    margin-top: 45px !important;
+    padding-left: 15px !important;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar #main-menu-wrapper .wraplist li:hover .sub-menu a {
+    width: 225px;
+    color: rgba(174, 178, 183, 1.0);
+    padding-left: 15px;
+}
+
+body.desktop-sidebar-collapsed .page-sidebar #main-menu-wrapper .wraplist li:hover .sub-menu .title {
+    padding-left: 0;
+    background: transparent;
+    display: inline-block;
+    width: auto;
+}
+
+@media (max-width: 767px) {
+    .page-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1055;
+    }
+
+    .page-sidebar {
+        width: min(82vw, 300px);
+        max-width: 300px;
+        height: calc(100vh - 56px);
+        margin-top: 56px;
+        overflow-y: auto;
+        transform: translateX(-100%);
+        z-index: 1050;
+        box-shadow: 18px 0 40px rgba(15, 23, 42, 0.22);
+    }
+
+    body.mobile-sidebar-open .page-sidebar {
+        transform: translateX(0);
+    }
+
+    body.mobile-sidebar-open .sidebar-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    body.desktop-sidebar-collapsed .page-sidebar,
+    body.desktop-sidebar-collapsed #main-content {
+        margin-left: 0 !important;
+        width: auto;
+    }
+
+    #main-content,
+    #main-content.chat_shift,
+    #main-content.sidebar_shift {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        width: 100%;
+    }
+
+    .main-wrapper {
+        padding: 12px 12px 0;
+        margin-top: 0;
+    }
+
+    .page-sidebar .profile-info {
+        padding: 16px 12px 10px;
+        margin: 0;
+    }
+
+    .page-sidebar .project-info {
+        padding-bottom: 18px;
+    }
+
+    #main-menu-wrapper li a {
+        padding-left: 18px;
+        padding-right: 16px;
+        font-size: 14px;
+        line-height: 42px;
+    }
+
+    .page-topbar .dropdown-menu {
+        position: absolute;
+    }
+}
+
 
 
 

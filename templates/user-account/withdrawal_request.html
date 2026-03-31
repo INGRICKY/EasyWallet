@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<section id="main-content" class=" ">
+    <section class="wrapper main-wrapper" style=''>
+        <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
+            <div class="page-title">
+                <div class="float-left">
+                    <h1 class="title">Demande de retrait</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="clearfix"></div>
+
+        <div class="col-xl-12 col-lg-12 col-12 col-md-12">
+            <section class="box ">
+                <header class="panel_header">
+                    <h2 class="title float-left">Remplir une demande et choisir l'agent</h2>
+                </header>
+
+                <div class="content-body">
+                    {% if error_message %}
+                        <div class="alert alert-danger">{{ error_message }}</div>
+                    {% endif %}
+
+                    <div class="alert alert-info">
+                        Choisissez votre carnet, les jours a retirer, puis entrez le code de l'agent qui devra valider le retrait.
+                    </div>
+
+                    <form method="post" id="withdrawal-request-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="selected_days_payload" value="[]">
+
+                        <div class="row">
+                            <div class="col-md-6 col-12">
+                                <div class="form-group">
+                                    <label for="withdrawal-plan"><strong>Carnet</strong></label>
+                                    <select id="withdrawal-plan" class="form-control" name="plan" required>
+                                        <option value="">---------</option>
+                                        {% for plan in my_plans %}
+                                            <option value="{{ plan.id }}">{{ plan.plan_type|default:"Plan" }} - {{ plan.amount }} SUC / {{ plan.period }} jours</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-12">
+                                <div class="form-group">
+                                    <label for="withdrawal-agent-code"><strong>Code agent</strong></label>
+                                    <input id="withdrawal-agent-code" type="text" name="agent_code" class="form-control" placeholder="Ex: AGT-000123" required>
+                                </div>
+                                <div id="agent-lookup-result" class="small text-muted"></div>
+                            </div>
+
+                            <div class="col-md-6 col-12">
+                                <div class="form-group">
+                                    <label for="withdrawal-secret-code"><strong>Code secret</strong></label>
+                                    <input id="withdrawal-secret-code" type="password" name="secret_code" class="form-control" autocomplete="current-password" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="withdrawal-days-container">
+                            <div class="alert alert-light">Choisissez un carnet pour voir les jours deja payes.</div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>Total a retirer :</strong>
+                            <span id="withdrawal-total">0</span> SUC
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Envoyer la demande a l'agent</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </section>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('withdrawal-request-form');
+    const planSelect = document.getElementById('withdrawal-plan');
+    const container = document.querySelector('.withdrawal-days-container');
+    const totalNode = document.getElementById('withdrawal-total');
+    const payloadInput = form.querySelector('input[name="selected_days_payload"]');
+    const agentCodeInput = document.getElementById('withdrawal-agent-code');
+    const agentLookupResult = document.getElementById('agent-lookup-result');
+
+    function syncSelectedDays() {
+        const selectedDays = [];
+        container.querySelectorAll('input[name="selected_days[]"]:checked').forEach(function (checkbox) {
+            selectedDays.push(Number(checkbox.value));
+        });
+        payloadInput.value = JSON.stringify(selectedDays);
+        return selectedDays;
+    }
+
+    function updateTotal() {
+        let total = 0;
+        syncSelectedDays();
+        container.querySelectorAll('input[name="selected_days[]"]:checked').forEach(function (checkbox) {
+            total += Number(checkbox.dataset.amount || checkbox.getAttribute('data-amount') || 0);
+        });
+        totalNode.textContent = Number.isFinite(total) ? total : 0;
+    }
+
+    async function loadDays(planId) {
+        totalNode.textContent = '0';
+        payloadInput.value = '[]';
+
+        if (!planId) {
+            container.innerHTML = '<div class="alert alert-light">Choisissez un carnet pour voir les jours deja payes.</div>';
+            return;
+        }
+
+        const urlTemplate = "{% url 'api_withdrawable_days' 0 %}";
+        const response = await fetch(urlTemplate.replace('/0/', `/${planId}/`), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        if (!response.ok) {
+            container.innerHTML = '<div class="alert alert-danger">Impossible de charger les jours disponibles.</div>';
+            return;
+        }
+
+        const data = await response.json();
+        if (!data.days || !data.days.length) {
+            container.innerHTML = '<div class="alert alert-warning">Aucun jour disponible pour ce carnet.</div>';
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="form-group">
+                <label><strong>Jours deja payes disponibles</strong></label>
+                <div class="row">
+                    ${data.days.map((item) => `
+                        <div class="col-md-4 col-12 mb-2">
+                            <label class="d-block border rounded p-2">
+                                <input type="checkbox" name="selected_days[]" value="${item.day}" data-amount="${item.amount ?? item.expected_amount ?? 0}">
+                                Jour ${item.day} - ${item.amount ?? item.expected_amount ?? 0} SUC
+                            </label>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    async function lookupAgent(agentCode) {
+        const normalizedCode = String(agentCode || '').trim().toUpperCase();
+        if (!normalizedCode) {
+            agentLookupResult.textContent = '';
+            agentLookupResult.className = 'small text-muted';
+            return;
+        }
+
+        agentLookupResult.textContent = 'Verification du code agent...';
+        agentLookupResult.className = 'small text-info';
+
+        const url = "{% url 'api_agent_lookup' %}?agent_code=" + encodeURIComponent(normalizedCode);
+        try {
+            const response = await fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                agentLookupResult.textContent = data.error || 'Code agent invalide.';
+                agentLookupResult.className = 'small text-danger';
+                return;
+            }
+            agentLookupResult.textContent = `Agent trouve: ${data.full_name} (${data.agent_code})`;
+            agentLookupResult.className = 'small text-success';
+        } catch (error) {
+            agentLookupResult.textContent = 'Impossible de verifier le code agent.';
+            agentLookupResult.className = 'small text-danger';
+        }
+    }
+
+    planSelect.addEventListener('change', function () {
+        loadDays(planSelect.value);
+    });
+
+    agentCodeInput.addEventListener('change', function () {
+        agentCodeInput.value = String(agentCodeInput.value || '').trim().toUpperCase();
+        lookupAgent(agentCodeInput.value);
+    });
+
+    agentCodeInput.addEventListener('blur', function () {
+        agentCodeInput.value = String(agentCodeInput.value || '').trim().toUpperCase();
+        lookupAgent(agentCodeInput.value);
+    });
+
+    container.addEventListener('change', function (e) {
+        if (e.target && (e.target.name === 'selected_days[]' || e.target.name === 'selected_days')) {
+            updateTotal();
+        }
+    });
+
+    form.addEventListener('submit', function (e) {
+        const selectedDays = syncSelectedDays();
+        if (!selectedDays.length) {
+            e.preventDefault();
+            window.alert('Choisissez au moins un jour.');
+            return;
+        }
+    });
+});
+</script>
+
+{% endblock %}

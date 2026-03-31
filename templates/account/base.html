@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ request.LANGUAGE_CODE|default:'fr' }}">
 {% load static %}
+{% load site_text %}
 <head>
     <!-- 
      * @Package: Ultra Admin - Responsive Theme
@@ -42,21 +43,25 @@
     <!-- CORE CSS TEMPLATE - START -->
     <link href="{% static "assets/css/style.css" %}" rel="stylesheet" type="text/css"/>
     <link href="{% static "assets/css/responsive.css" %}" rel="stylesheet" type="text/css"/>
+    {% include "partials/_theme_styles.html" %}
     <!-- CORE CSS TEMPLATE - END -->
 
 </head>
 
-<body>
+<body class="app-body {% if resolved_appearance_mode == 'dark' %}theme-dark{% else %}theme-light{% endif %}">
     <div id="global-loader" >
         <div class="whirly-loader"> </div>
     </div>
 
     <!-- Main Wrapper -->
 	<div class="main">
+        <div class="public-toolbar">
+            {% include "partials/_language_switcher.html" with switcher_id="account-language-select" %}
+        </div>
     
         <div class=" col-12 pt-5">
             <div class="home_content text-center col-12 mt-5">
-                <h1>Account</h1>
+                <h1>{{ site_settings.site_name|default:"SuCash" }}</h1>
             </div>
         </div>
 
@@ -65,7 +70,7 @@
                 <div class="container col-12 col-md-6">
                     <div class="card card-outline mt-5 ms-5">
                         
-                        <div class="card-body  p-4" style="color:black;">
+                        <div class="card-body p-4">
                             {% block content %}
                             {% endblock content%}
                         </div> <!-- /.login-card-body -->
@@ -112,6 +117,22 @@
       <!-- Sidebar Graph - END --> 
 
 
+
+<style>
+.public-toolbar {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 30;
+}
+
+.public-toolbar .language-switcher .form-control {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    border-radius: 999px;
+    padding-inline: 14px;
+}
+</style>
 
 </body>
 

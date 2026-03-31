@@ -1,4 +1,4 @@
-from django.urls import path, reverse, include
+from django.urls import path
 from .views import *
 
 urlpatterns = [

@@ -1,4 +1,3 @@
-from django.urls import path, reverse, include
 from django.urls import path
 from . import views
 
@@ -25,6 +24,7 @@ urlpatterns = [
     # Deposit URLs
     path('deposit/', views.deposit_list, name='deposit_list'),
     path('deposit/create/', views.deposit_create, name='deposit_create'),
+    path('deposit/pay-book/', views.pay_plan_book, name='pay_plan_book'),
     path('deposit/update/<int:pk>/', views.deposit_update, name='deposit_update'),
     path('deposit/delete/<int:pk>/', views.deposit_delete, name='deposit_delete'),
     
@@ -41,8 +41,12 @@ urlpatterns = [
     path('transfer/delete/<int:pk>/', views.transfer_delete, name='transfer_delete'),
 
 
+    path('deposit/users/', views.api_deposit_users, name='api_deposit_users'),
+    path('deposit/users/<int:user_id>/plans/', views.api_user_plans, name='api_user_plans'),
     path('available-plans/', views.api_available_plans, name='api_available_plans'),
     path('plans/<int:plan_id>/', views.api_plan_detail, name='api_plan_detail'),
     path('plans/<int:plan_id>/deposits/', views.api_plan_deposits, name='api_plan_deposits'),
+    path('plans/<int:plan_id>/withdrawable-days/', views.api_withdrawable_days, name='api_withdrawable_days'),
+    path('agents/lookup/', views.api_agent_lookup, name='api_agent_lookup'),
 ]
 

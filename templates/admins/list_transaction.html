@@ -1,268 +1,162 @@
 {% extends 'admins/base.html' %}
-{% load static %}
-{% block extra_css %}
-<style>
-     body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            color: #333;
-            background-color: #f5f7fa;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        
-        h1 {
-            color: #2c3e50;
-            margin-top: 0;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 10px;
-        }
-        
-        .filter-section {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            align-items: flex-end;
-        }
-        
-        .filter-group {
-            flex: 1;
-            min-width: 200px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: #555;
-            font-size: 14px;
-        }
-        
-        select, input[type="date"] {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-            background: white;
-        }
-        
-        button {
-            background-color:rgb(164, 52, 164);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background-color 0.3s;
-        }
-        
-        button:hover {
-            background-color: rgb(151, 94, 151);
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid #ddd;
-        }
-        
-        th {
-            background-color: #f2f6f9;
-            color: #2c3e50;
-            font-weight: 600;
-        }
-        
-        tr:hover {
-            background-color: #f5f7fa;
-        }
-        
-        .no-results {
-            text-align: center;
-            padding: 20px;
-            color: #7f8c8d;
-            font-style: italic;
-        }
-        .status-badge {
-        padding: 4px 8px;
-        border-radius: 12px;
-        font-size: 12px;
-        font-weight: 500;
-        display: inline-block;
-    }
-</style>
-{% endblock %}
-
+{% load site_text %}
 
 {% block content %}
-<section id="main-content" class=" ">
-    <section class="wrapper main-wrapper" style=''>
-        <div class="container">
-        <h1>Reporting</h1>
-        
-        <form method="GET" action="{% url 'transaction_list' %}" id="filter-form">
-    <div class="filter-section">
-        <!-- Filtre par type de transaction -->
-        <div class="filter-group">
-            <label for="transaction-type">Type de transaction</label>
-            <select id="transaction-type" name="transaction_type">
-                <option value="">Tous les types</option>
-                {% for value, label in transaction_types %}
-                <option value="{{ value }}" 
-                    {% if request.GET.transaction_type == value %}selected{% endif %}>
-                    {{ label }}
-                </option>
-                {% endfor %}
-            </select>
-        </div>
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h1 class="title" style="margin: 0;">{% t "transactions" "Transactions" %}</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">Administration</p>
+                </div>
+            </div>
 
-        <!-- Filtre par type de profil -->
-        <div class="filter-group">
-            <label for="profile-type">Type de profil</label>
-            <select id="profile-type" name="profile_type">
-                <option value="">Tous</option>
-                <option value="USER" {% if request.GET.profile_type == 'USER' %}selected{% endif %}>Utilisateur</option>
-                <option value="AGENT" {% if request.GET.profile_type == 'AGENT' %}selected{% endif %}>Agent</option>
-            </select>
-        </div>
-        
-        <!-- Filtre par date de début -->
-        <div class="filter-group">
-            <label for="start-date">Date de début</label>
-            <input type="date" id="start-date" name="start_date" value="{{ request.GET.start_date }}">
-        </div>
-        
-        <!-- Filtre par date de fin -->
-        <div class="filter-group">
-            <label for="end-date">Date de fin</label>
-            <input type="date" id="end-date" name="end_date" value="{{ request.GET.end_date }}">
-        </div>
-        
-        <!-- Boutons -->
-        <div class="filter-group">
-            <button type="submit" id="filter-button" class="btn btn-primary">Filtrer</button>
-            <a href="{% url 'transaction_list' %}" class="btn btn-secondary">Réinitialiser</a>
-        </div>
-    </div>
-</form>
-        
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nom</th>
-                        <th>Date</th>
-                        <th>Type</th>
-                        <th>Montant</th>
-                        <th>Statut</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for transaction in transactions %}
-<tr>
-    <td>{{ transaction.id }}</td>
-    <td>{{ transaction.user.get_full_name|default:transaction.user.username }}</td>
-    <td>{{ transaction.get_type_display }}</td>
-    <td>{{ transaction.amount }} SUC</td>
-    <td>{{ transaction.created_at|date:"d/m/Y H:i" }}</td>
-    <td>
-        <span class="badge 
-            {% if transaction.status == 'completed' %}bg-success
-            {% elif transaction.status == 'pending' %}bg-warning
-            {% elif transaction.status == 'failed' %}bg-danger
-            {% else %}bg-info{% endif %}">
-            {{ transaction.get_status_display }}
-        </span>
-    </td>
-</tr>
-{% empty %}
-<tr>
-    <td colspan="6" class="no-results">Aucune transaction trouvée</td>
-</tr>
-{% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+            <form method="get" class="filter-grid" style="margin-bottom: 18px;">
+                <div class="field-group">
+                    <label for="search">{% t "search" "Recherche" %}</label>
+                    <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email">
+                </div>
+                <div class="field-group">
+                    <label for="transaction_type">{% t "type" "Type" %}</label>
+                    <select id="transaction_type" name="transaction_type" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value, label in transaction_types %}
+                        <option value="{{ value }}" {% if request.GET.transaction_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="status">{% t "status" "Statut" %}</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value, label in statuses %}
+                        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="profile_type">{% t "role" "Role" %}</label>
+                    <select id="profile_type" name="profile_type" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value, label in profile_types %}
+                        <option value="{{ value }}" {% if request.GET.profile_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="user_id">Utilisateur</label>
+                    <select id="user_id" name="user_id" class="form-control">
+                        <option value="">Tous</option>
+                        {% for current_user in users %}
+                        <option value="{{ current_user.id }}" {% if request.GET.user_id == current_user.id|stringformat:'s' %}selected{% endif %}>
+                            {{ current_user.get_full_name|default:current_user.email }} ({{ current_user.profile.type|default:"USER" }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="start_date">{% t "date" "Date" %} debut</label>
+                    <input id="start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="end_date">{% t "date" "Date" %} fin</label>
+                    <input id="end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                </div>
+                <div class="app-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'transaction_list' %}" class="btn btn-outline-secondary">{% t "reset_display" "Reinitialiser l'affichage" %}</a>
+                </div>
+            </form>
 
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Utilisateur</th>
+                            <th>{% t "type" "Type" %}</th>
+                            <th>{% t "sender" "Expediteur" %}</th>
+                            <th>{% t "recipient" "Recepteur" %}</th>
+                            <th>{% t "amount" "Montant" %}</th>
+                            <th>{% t "status" "Statut" %}</th>
+                            <th>{% t "date" "Date" %}</th>
+                            <th>{% t "history" "Historique" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td>{{ transaction.transaction_code|default:transaction.order_id }}</td>
+                            <td>{{ transaction.user.get_full_name|default:transaction.user.email }}</td>
+                            <td>{{ transaction.get_type_display }}</td>
+                            <td>{{ transaction.sender_display }}</td>
+                            <td>{{ transaction.recipient_display }}</td>
+                            <td>{{ transaction.amount_label }}</td>
+                            <td>{{ transaction.get_status_display }}</td>
+                            <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#adminHistoryModal{{ transaction.id }}">
+                                    {% t "view_history" "Voir l'historique" %}
+                                </button>
+                            </td>
+                        </tr>
+                        <div class="modal fade" id="adminHistoryModal{{ transaction.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4 class="modal-title">{{ transaction.transaction_code|default:transaction.order_id }}</h4>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>{% t "sender" "Expediteur" %}:</strong> {{ transaction.sender_display }}</p>
+                                        <p><strong>{% t "recipient" "Recepteur" %}:</strong> {{ transaction.recipient_display }}</p>
+                                        <p><strong>{% t "amount" "Montant" %}:</strong> {{ transaction.amount_label }}</p>
+                                        {% for entry in transaction.history_entries %}
+                                        <div class="history-item">
+                                            <strong>{{ entry.label }}</strong>
+                                            <div>{{ entry.details|default:"-" }}</div>
+                                            <small>{{ entry.actor }} · {{ entry.status }} · {{ entry.display_at }}</small>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9">Aucune transaction.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </section>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const filterForm = document.getElementById('filter-form');
-    if (!filterForm) return;
+<style>
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
 
-    const filterButton = document.getElementById('filter-button');
-    const tableContainer = document.querySelector('.table-container'); // Ajoutez cette div autour de votre tableau
-    
-    filterButton?.addEventListener('click', async function(e) {
-        e.preventDefault();
-        
-        try {
-            filterButton.disabled = true;
-            filterButton.textContent = 'Chargement...';
-            
-            const formData = new FormData(filterForm);
-            const params = new URLSearchParams(formData);
-            
-            const response = await fetch(`{% url 'transaction_list' %}?${params}`, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            });
-            
-            if (!response.ok) throw new Error('Erreur réseau');
-            
-            const html = await response.text();
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, 'text/html');
-            
-            // Mise à jour sélective plus sécurisée
-            const newTable = doc.querySelector('table');
-            if (newTable) {
-                tableContainer.innerHTML = '';
-                tableContainer.appendChild(newTable);
-            }
-            
-        } catch (error) {
-            console.error('Error:', error);
-            alert('Une erreur est survenue lors du filtrage');
-        } finally {
-            filterButton.disabled = false;
-            filterButton.textContent = 'Filtrer';
-        }
-    });
-    
-    // Initialisation des dates
-    const initDates = () => {
-        const today = new Date().toISOString().split('T')[0];
-        const startDate = document.getElementById('start-date');
-        const endDate = document.getElementById('end-date');
-        
-        if (startDate && !startDate.value) startDate.value = today;
-        if (endDate && !endDate.value) endDate.value = today;
-    };
-    
-    initDates();
-});
-</script>
-</section>
+.history-item {
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(var(--brand-secondary-rgb), 0.06);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 10px;
+}
+
+@media (max-width: 992px) {
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 {% endblock %}

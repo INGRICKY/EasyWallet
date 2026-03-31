@@ -1,137 +1,127 @@
-{% load static %}  
- <!-- SIDEBAR - START -->
- <div class="page-sidebar ">
+{% load static %}
+{% load site_text %}
 
-    <!-- MAIN MENU - START -->
-    <div class="page-sidebar-wrapper" id="main-menu-wrapper"> 
-
-        <!-- USER INFO - START -->
-        <div class="profile-info row">
-
-            <div class="profile-image col-lg-4 col-md-4 col-4">
-                <a href="{% url "profile" %}">
-                    <img src="data/profile/profile.png" class="img-fluid rounded-circle">
+<div class="page-sidebar app-sidebar">
+    <div class="page-sidebar-wrapper" id="main-menu-wrapper">
+        <div class="profile-info row g-0">
+            <div class="profile-image col-4">
+                <a href="{% url 'profile' %}">
+                    {% if user.identity_photo %}
+                    <img src="{{ user.identity_photo.url }}" class="img-fluid rounded-circle" alt="Photo d'identite">
+                    {% else %}
+                    <img src="{% static 'assets/images/logo-suc.jpg' %}" class="img-fluid rounded-circle" alt="Photo par defaut">
+                    {% endif %}
                 </a>
             </div>
-
-            <div class="profile-details col-lg-8 col-md-8 col-8">
-
-                <h3>
-                    <a href="{% url "profile" %}">{{user.first_name}}{{user.last_name}}</a>
-
-                    <!-- Available statuses: online, idle, busy, away and offline -->
-                    <span class="profile-status online"></span>
-                </h3>
-
-
-                <p class="profile-title">{{user.profile.type}}</p>
-
+            <div class="profile-details col-8">
+                <h3><a href="{% url 'profile' %}">{{ user.first_name }} {{ user.last_name }}</a></h3>
+                <p class="profile-title">{{ user.profile.type }}</p>
             </div>
-
         </div>
-        <!-- USER INFO - END -->
 
-
-
-        <ul class='wraplist'>	
-
-
-          <!-- Box du solde total -->
-
-
-
-            <!-- Menu item -->
-            <li class=""> 
-                <a href="{% url 'home' %}">
-                    {% comment %} <i class="fa fa-university"></i>
-                    <span class="title">Solde Total</span> {% endcomment %}
-                    <div  style="background-color: #1fb5ac; opacity: 1; color: white; padding: 15px; text-align: center; font-size: 18px; border-radius: 8px; margin: 10px;">
-                        Solde Actuel:  {{user_solde}} SUC
+        <ul class="wraplist">
+            {% if 'home' in accessible_sections %}
+            <li>
+                <a href="{% url 'home' %}" class="wallet-card-link">
+                    <div class="wallet-card balance-chip p-3">
+                        <span>{% t "current_balance" "Solde actuel" %}</span>
+                        <strong>{{ user_solde }} SUC</strong>
                     </div>
                 </a>
-            </li> 
-            <li class=""> 
+            </li>
+            <li>
                 <a href="{% url 'home' %}">
                     <i class="fa fa-map"></i>
-                    <span class="title">PLANS</span>
-                    {% comment %} <span class="arrow "></span><span class="badge badge-orange">NEW</span> {% endcomment %}
+                    <span class="title">{% t "plans" "Plans" %}</span>
                 </a>
             </li>
-            <li class=""> 
+            {% endif %}
+
+            {% if 'transactions' in accessible_sections %}
+            <li>
                 <a href="{% url 'transactions' %}">
                     <i class="fa fa-file-text"></i>
-                    <span class="title">Historique transaction</span>
-                    {% comment %} <span class="arrow "></span><span class="badge badge-orange">NEW</span> {% endcomment %}
+                    <span class="title">{% t "transactions" "Transactions" %}</span>
                 </a>
             </li>
-            
-            <li class=""> 
+            {% endif %}
+
+            {% if 'notifications' in accessible_sections %}
+            <li>
                 <a href="{% url 'notifications' %}">
-                    <i class="fa fa-exclamation"></i>
-                    <span class="title">Notifications</span>
-                   <span class="badge badge-orange">{{withdrawal_transactions_count}}</span>
+                    <i class="fa fa-exclamation-circle"></i>
+                    <span class="title">{% t "notifications" "Notifications" %}</span>
+                    {% if withdrawal_transactions_count %}
+                    <span class="badge badge-orange">{{ withdrawal_transactions_count }}</span>
+                    {% endif %}
                 </a>
             </li>
-            <li class=""> 
-                 <a href="{% url 'profile' %}"> 
-                    <i class="fa fa-user-circle"></i>
-                    <span class="title">Detail du compte </span>
-                    {% comment %} <span class="arrow "></span> {% endcomment %}
-                </a>
-            </li>
-            
-            {% if user.profile.type == "AGENT" or user.profile.type == "SUPERADMIN" %}
-            <li class="mt-3"> 
+            {% endif %}
 
+            {% if 'withdrawals' in accessible_sections %}
+            <li>
+                <a href="{% url 'withdrawal_create' %}">
+                    <i class="fa fa-money"></i>
+                    <span class="title">{% t "withdrawal_request" "Demande de retrait" %}</span>
+                </a>
+            </li>
+            {% endif %}
+
+            <li>
+                <a href="{% url 'profile' %}">
+                    <i class="fa fa-user-circle"></i>
+                    <span class="title">{% t "account_details" "Detail du compte" %}</span>
+                </a>
+            </li>
+
+            {% if 'chat' in accessible_sections %}
+            <li>
+                <a href="{% url 'chat' %}">
+                    <i class="fa fa-comments"></i>
+                    <span class="title">{% t "chat" "Chat instantane" %}</span>
+                    {% if chat_unread_count %}
+                    <span class="badge badge-orange">{{ chat_unread_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            {% endif %}
+
+            {% if 'documents' in accessible_sections %}
+            <li>
+                <a href="{% url 'site_documents' %}">
+                    <i class="fa fa-file-pdf-o"></i>
+                    <span class="title">{% t "documents" "Documents" %}</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if 'agent_space' in accessible_sections %}
+            <li>
                 <a href="{% url 'agent_space' %}">
-                    <i class="fa fa-user-circle"></i>
-                    <span class="title">Espace Agent </span>
-                    {% comment %} <span class="arrow "></span> {% endcomment %}
+                    <i class="fa fa-briefcase"></i>
+                    <span class="title">{% t "agent_space" "Espace agent" %}</span>
                 </a>
             </li>
             {% endif %}
-            {% if user.profile.type == "ADMIN" or user.profile.type == "SUPERADMIN" %}
-            <li class="mt-3"> 
+
+            {% if 'admin_space' in accessible_sections %}
+            <li>
                 <a href="{% url 'admin_space' %}">
-                    <i class="fa fa-user-circle"></i>
-                    <span class="title">Espace Admin </span>
-                    {% comment %} <span class="arrow "></span> {% endcomment %}
+                    <i class="fa fa-shield"></i>
+                    <span class="title">{% t "admin_space" "Espace admin" %}</span>
                 </a>
             </li>
             {% endif %}
-           
         </ul>
-
     </div>
-    <!-- MAIN MENU - END -->
-
-
 
     <div class="project-info">
-
         <div class="block1">
             <div class="data">
-                <a href="{% url "account_logout" %}">
-                   
-                <span class='title'>Déconnexion</span>
+                <a href="{% url 'account_logout' %}">
+                    <span class="title">{% t "logout" "Deconnexion" %}</span>
                 </a>
-              
             </div>
-           
         </div>
-
-        {% comment %} <div class="block2">
-            <div class="data">
-                <span class='title'>Visitors</span>
-                <span class='total'>345</span>
-            </div>
-            <div class="graph">
-                <span class="sidebar_visitors">...</span>
-            </div>
-        </div> {% endcomment %}
-
     </div>
-
-
-
 </div>

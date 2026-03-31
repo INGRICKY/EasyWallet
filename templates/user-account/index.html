@@ -3,19 +3,154 @@
 {% load object_operations %}
 {% load humanize %}
 {% load range_tags %}
+{% load site_text %}
 
 {% block content %}
 
+        <style>
+            /* ================= RESPONSIVE GLOBAL ================= */
+
+        /* TABLET */
+        @media (max-width: 991px) {
+
+            .page-title h1 {
+                font-size: 22px;
+            }
+
+            .page-title div {
+                font-size: 13px;
+            }
+
+            /* Cards plans */
+            .r4_counter {
+                padding: 12px;
+            }
+
+            .r4_counter .stats h4 {
+                font-size: 16px;
+            }
+
+            .r4_counter .stats div {
+                font-size: 12px;
+            }
+
+            /* Bouton carnet */
+            .btn-carnet {
+                width: 100%;
+                justify-content: center;
+                font-size: 13px;
+            }
+
+            /* Boutons actions bas */
+            .content-body .row.justify-content-end .col-3 {
+                flex: 0 0 50%;
+                max-width: 50%;
+                margin-bottom: 10px;
+            }
+
+            .btn-corner {
+                width: 100%;
+                font-size: 13px;
+            }
+        }
+
+        /* ================= MOBILE ================= */
+        @media (max-width: 576px) {
+
+            /* TITRE */
+            .page-title h1 {
+                font-size: 18px;
+            }
+
+            .page-title div {
+                font-size: 12px;
+            }
+
+            /* GRID → 1 COLONNE */
+            .col-lg-3,
+            .col-md-6 {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+
+            /* CARD */
+            .r4_counter {
+                padding: 10px;
+                border-radius: 10px;
+            }
+
+            /* ICON */
+            .r4_counter i {
+                font-size: 18px;
+            }
+
+            /* TEXTE */
+            .r4_counter .stats h4 {
+                font-size: 15px;
+            }
+
+            .r4_counter .stats div {
+                font-size: 11px;
+                line-height: 1.4;
+            }
+
+            /* BOUTON CARNET */
+            .btn-carnet {
+                width: 100%;
+                font-size: 12px;
+                padding: 6px;
+                border-radius: 20px;
+            }
+
+            /* ACTIONS BAS → 1 COLONNE */
+            .content-body .row.justify-content-end .col-3 {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+
+            .btn-corner {
+                width: 100%;
+                margin-bottom: 8px;
+                font-size: 13px;
+            }
+
+            /* MODAL */
+            .modal-plan {
+                border-radius: 10px;
+            }
+
+            .modal-header-plan {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            /* TABS */
+            .plan-tabs .nav-link {
+                padding: 8px;
+                font-size: 12px;
+            }
+
+            /* TRANSACTIONS */
+            .transaction-item {
+                padding: 8px;
+            }
+
+            .badge-status {
+                font-size: 10px;
+            }
+        }
+        </style>
+
         <!-- START CONTENT -->
         <section id="main-content" class=" ">
-            <section class="wrapper main-wrapper" style=''>
+            <section class="wrapper main-wrapper app-page-shell" style=''>
 
                 <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
                     <div class="page-title">
 
                         <div class="float-left">
-                            <h1 class="title">Mes PLANS</h1>  
-                            <div> Allez auprès d'un agent pour activer votre plan s'il n'est pas activer</div>
+                            <h1 class="title">{% t "my_plans" "Mes plans" %}</h1>  
+                            <div>{% t "activate_plan_help" "Allez aupres d'un agent pour activer votre plan s'il n'est pas encore active." %}</div>
                         </div>
                        
                     </div>
@@ -26,7 +161,7 @@
 
                     <section class="box">
                         <header class="panel_header">
-                            <h2 class="title float-left">Epargne Regulier </h2>
+                            <h2 class="title float-left">{% t "regular_savings" "Epargne reguliere" %}</h2>
                             <div class="actions panel_actions float-right">
                                 <i class="box_toggle fa fa-chevron-down"></i>
                             </div>
@@ -40,9 +175,9 @@
                                             <i class='float-left fa fa-dollar icon-md icon-rounded icon-success'></i>
                                             <div class="stats">
                                                 {% with result=r.deposits.all|operations %}
-                                                <h4><strong> {{result.amount}} SUC</strong></h4>
+                                                <h4><strong> {{r.balance|floatformat:2}} SUC</strong></h4>
                                                 <div>Plan : {{r.amount}}/{{r.period}}</div>
-                                                <div>Nombre de depôt: {{result.count}}</div>
+                                                <div>Nombre de depôt: {{r|paid_days_count}}</div>
                                                 <div>Plan Activé: {{r.is_active|yesno:"Oui,Non"}}</div>
                                                 {% if r.is_active %}
                                                 <div>Date du Dernier depôt : {{result.date|naturaltime}}</div>
@@ -52,9 +187,9 @@
                                                 {% endwith %}
                                             </div>
                                         </div>
-                                        <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal{{r.pk}}">
+                                        <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal{{r.pk}}" data-toggle="modal" data-target="#carnetModal{{r.pk}}">
                                         <i class="bi bi-wallet2"></i>
-                                        Voir Carnet
+                                        {% t "view_book" "Voir carnet" %}
                                         </button>
                                         {% include "partials/Pocketplans.html" with r=r %}
                                     </div>
@@ -70,7 +205,7 @@
                 <div class="col-xl-12">
                     <section class="box ">
                         <header class="panel_header">
-                            <h2 class="title float-left">Eparge irregulier </h2>
+                            <h2 class="title float-left">{% t "irregular_savings" "Epargne irreguliere" %}</h2>
                             <div class="actions panel_actions float-right">
                                 <i class="box_toggle fa fa-chevron-down"></i>
                             </div>
@@ -85,9 +220,9 @@
                                         <i class='float-left fa fa-dollar icon-md icon-rounded icon-success'></i>
                                         <div class="stats">
                                             {% with result=r.deposits.all|operations %}
-                                            <h4><strong> {{result.amount}} SUC</strong></h4>
+                                            <h4><strong> {{r.balance|floatformat:2}} SUC</strong></h4>
                                             <div>Plan : {{r.amount}}/{{r.period}}</div>
-                                            <div>Nombre de depôt: {{result.count}}</div>
+                                            <div>Nombre de depôt: {{r|paid_days_count}}</div>
                                             <div>Plan Activé: {{r.is_active|yesno:"Oui,Non"}}</div>
                                             {% if r.is_active %}
                                                 <div>Date du Dernier depôt : {{result.date|naturaltime}}</div>
@@ -97,9 +232,9 @@
                                             {% endwith %}
                                         </div>
                                     </div>
-                                     <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal{{r.pk}}">
+                                     <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal{{r.pk}}" data-toggle="modal" data-target="#carnetModal{{r.pk}}">
                                         <i class="bi bi-wallet2"></i>
-                                        Voir Carnet
+                                        {% t "view_book" "Voir carnet" %}
                                         </button>
                                     {% include "partials/Pocketplans.html" with r=r %}
                                 </div>
@@ -115,29 +250,40 @@
                 <div class="col-xl-12">
                     <section class="box ">
                        
-                        <div class="content-body" style="padding: 10px">    
+                        <div class="content-body" style="padding: 5px">    
                             <div class="row justify-content-end">
-                                 <div class="col-4">
+                                 {% if user.profile.type == "USER" %}
+                                 <div class="col-3">
                                     {% if user.profile.type == "USER" %}
-                                    {% if user.agent_info.get_status_display == "Waiting validation" %}
+                                   <!-- {% if user.agent_info.get_status_display == "Waiting validation" %}
                                       <a class="btn btn-warning btn-corner">En attente de Validation</a>
                                       {% elif user.agent_info.get_status_display == "Complete" %}
                                       <a class="btn btn-success btn-corner">Vous etes un Agent</a>
                                        {% elif user.agent_info.get_status_display == "Cancel" %}
                                         <a class="btn btn-danger btn-corner">Annulé</a>
                                          <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Appliqué a nouveau</a>
-                                        {% else %}
-                                          <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Devenir un agent</a>
-                                    {% endif %}
+                                        {% else %} -->
+                                  <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">{% t "become_agent" "Devenir un agent" %}</a>
+                                    <!--{% endif %}-->
                                   
                                     {% endif %}
                                 </div>
-                                <div class="col-4">
-                                    <a href="{% url "transfer_create" %}"class="btn btn-primary btn-corner">Faire un transfert</a>
+                                {% endif %}
+                                {% if 'withdrawals' in accessible_sections %}
+                                <div class="col-3">
+                                    <a href="{% url "withdrawal_create" %}" class="btn btn-primary btn-corner">{% t "withdrawal_request" "Demande de retrait" %}</a>
                                 </div>
-                                <div class="col-4">
-                                    <a href="{% url "saving_plans_create" %}" class="btn btn-primary btn-corner">Creer un plan</a>
+                                {% endif %}
+                                {% if 'transactions' in accessible_sections %}
+                                <div class="col-3">
+                                    <a href="{% url "transfer_create" %}"class="btn btn-primary btn-corner">{% t "make_transfer" "Faire un transfert" %}</a>
                                 </div>
+                                {% endif %}
+                                {% if 'home' in accessible_sections %}
+                                <div class="col-3">
+                                    <a href="{% url "saving_plans_create" %}" class="btn btn-primary btn-corner">{% t "create_plan" "Creer un plan" %}</a>
+                                </div>
+                                {% endif %}
                             </div>
                         </div>
                     </section>
@@ -148,7 +294,7 @@
         <style>
         /* Style pour le bouton principal */
         .btn-carnet {
-            background: linear-gradient(135deg,rgb(17, 203, 187) 0%,rgb(8, 175, 175) 100%);
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
             color: white;
             border: none;
             padding: 5px 5px;
@@ -170,7 +316,7 @@
             border-radius: 15px;
         }
         .modal-header-plan {
-            background: linear-gradient(135deg,rgb(17, 200, 203) 0%,rgb(37, 227, 252) 100%);
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
             color: white;
             border-radius: 15px 15px 0 0 !important;
         }
@@ -181,8 +327,8 @@
             padding: 12px 20px;
         }
         .plan-tabs .nav-link.active {
-            color: #2575fc;
-            border-bottom: 3px solid #2575fc;
+            color: var(--brand-secondary);
+            border-bottom: 3px solid var(--brand-primary);
             background: transparent;
         }
         .transaction-item {
@@ -253,3 +399,4 @@
     </script>
 
 {% endblock %}
+

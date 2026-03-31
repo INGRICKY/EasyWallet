@@ -1,0 +1,37 @@
+{% extends 'agent/base.html' %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <h1 class="title">Depots</h1>
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Plan</th>
+                            <th>Montant</th>
+                            <th>Occurrences</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for deposit in deposits %}
+                        <tr>
+                            <td>{{ deposit.id }}</td>
+                            <td>{{ deposit.plan.plan_type|default:"Plan" }}</td>
+                            <td>{{ deposit.amount }} SUC</td>
+                            <td>{{ deposit.payment_times }}</td>
+                            <td>{{ deposit.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5">Aucun depot disponible.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

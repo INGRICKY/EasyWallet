@@ -37,7 +37,7 @@
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>Transaction Id</th>
+                                                    <th>Code transaction</th>
                                                      <th>Name</th>
                                                     <th>Type</th>
                                                     <th>Status</th>
@@ -50,12 +50,12 @@
                                                   {% with result=t|get_agent_info %}
                                                 <tr>
                                                     <th scope="row">{{t.pk}}</th>
-                                                    <td>{{t.order_id}}</td>
-                                                     <td>{{result.user.first_name}} {{result.user.last_name}}</td>
+                                                    <td>{{ t.transaction_code|default:t.order_id }}</td>
+                                                     <td>{% if result.user %}{{ result.user.first_name }} {{ result.user.last_name }}{% else %}—{% endif %}</td>
                                                     <td>{{t.type}}</td>
                                                     <td>{{t.status}}</td>
                                                     <td>{{t.created_at}}</td>
-                                                    <td> <button type="button" class="btn btn-primary btn-corner" data-toggle="modal" href="#ultraModal2-{{t.pk}}" >Voir et Valider un agent</button></td>
+                                                    <td> <button type="button" class="btn btn-primary btn-corner" data-toggle="modal" data-target="#ultraModal2-{{t.pk}}" >Voir et Valider un agent</button></td>
                                                 </tr>
                                                 {% endwith %}
                                                 {% include "partials/agent_info.html" with t=t %}

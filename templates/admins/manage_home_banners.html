@@ -1,0 +1,169 @@
+{% extends 'admins/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.banner-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 420px) 1fr;
+    gap: 24px;
+}
+
+.banner-card,
+.banner-list-card {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    padding: 24px;
+}
+
+.banner-preview {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #e2e8f0;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-pill.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-pill.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section id="main-content" class=" ">
+    <section class="wrapper main-wrapper" style=''>
+        <div class="page-title">
+            <div class="float-left">
+                <h1 class="title">Bannieres Home</h1>
+            </div>
+        </div>
+
+        <div class="clearfix"></div>
+
+        <div class="banner-grid">
+            <div class="banner-card">
+                <h3>{% if banner_to_edit %}Modifier la banniere{% else %}Nouvelle banniere{% endif %}</h3>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% if banner_to_edit %}
+                        <input type="hidden" name="banner_id" value="{{ banner_to_edit.id }}">
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label>Titre</label>
+                        {{ form.title }}
+                    </div>
+                    <div class="form-group">
+                        <label>Sous-titre</label>
+                        {{ form.subtitle }}
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        {{ form.description }}
+                    </div>
+                    <div class="form-group">
+                        <label>Image</label>
+                        {{ form.image }}
+                    </div>
+                    <div class="form-group">
+                        <label>Bouton principal</label>
+                        {{ form.primary_button_label }}
+                    </div>
+                    <div class="form-group">
+                        <label>URL bouton principal</label>
+                        {{ form.primary_button_url }}
+                    </div>
+                    <div class="form-group">
+                        <label>Bouton secondaire</label>
+                        {{ form.secondary_button_label }}
+                    </div>
+                    <div class="form-group">
+                        <label>URL bouton secondaire</label>
+                        {{ form.secondary_button_url }}
+                    </div>
+                    <div class="form-group">
+                        <label>Ordre</label>
+                        {{ form.order }}
+                    </div>
+                    <div class="form-group form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label">Banniere active</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if banner_to_edit %}Mettre a jour{% else %}Enregistrer{% endif %}
+                    </button>
+                    {% if banner_to_edit %}
+                        <a href="{% url 'manage_home_banners' %}" class="btn btn-light">Annuler</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="banner-list-card">
+                <h3>Slides disponibles</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Ordre</th>
+                                <th>Preview</th>
+                                <th>Titre</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for banner in banners %}
+                                <tr>
+                                    <td>{{ banner.order }}</td>
+                                    <td>
+                                        {% if banner.image %}
+                                            <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="banner-preview">
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ banner.title }}</strong><br>
+                                        <small class="text-muted">{{ banner.subtitle }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="status-pill {% if banner.is_active %}active{% else %}inactive{% endif %}">
+                                            {% if banner.is_active %}Active{% else %}Inactive{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'manage_home_banners' %}?edit={{ banner.id }}" class="btn btn-sm btn-primary">Modifier</a>
+                                        <form method="post" action="{% url 'delete_home_banner' banner.id %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">Aucune banniere enregistree.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

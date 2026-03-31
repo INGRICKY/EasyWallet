@@ -1,6 +1,7 @@
 from django import template
 from django.db.models import Sum, FloatField
 from django.db.models.functions import Cast
+from savings.views import get_plan_day_statuses, sync_plan_balance
 
 register = template.Library()
 
@@ -21,26 +22,8 @@ def get_range(value):
 
 @register.filter(name='get_pay_plan')
 def get_pay_plan(plan):
-    context = {}
-    deps = plan.deposits.all()
-    T=0
-    d=0
-    
-    payment_times=0
-    for dep in deps:
-        print(dep.amount)
-        print(dep.amount)
-        payment_times+=dep.payment_times
-
-    for p in range(1, plan.period +1):
-        context[f'Jour {p}'] = ''
-
-    for pt in range(1, payment_times + 1):
-        context[f'Jour {pt}'] = plan.amount
-       
-   
-    print(context)
-    return context
+    sync_plan_balance(plan)
+    return get_plan_day_statuses(plan)
 
 # @register.filter(name='get_pay_plan')
 # def get_pay_plan(plan):

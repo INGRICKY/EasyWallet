@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .chat-shell {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .chat-layout {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        min-height: 72vh;
+    }
+
+    .chat-sidebar {
+        border-right: 1px solid var(--border-soft);
+        padding: 20px;
+        background: rgba(31, 181, 172, 0.04);
+    }
+
+    .chat-contact {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        margin-bottom: 8px;
+        border-radius: 16px;
+        text-decoration: none;
+        color: inherit;
+        border: 1px solid transparent;
+    }
+
+    .chat-contact.active,
+    .chat-contact:hover {
+        background: rgba(31, 181, 172, 0.1);
+        border-color: var(--border-soft);
+    }
+
+    .chat-main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .chat-messages {
+        flex: 1;
+        padding: 24px;
+        overflow-y: auto;
+        background:
+            linear-gradient(180deg, rgba(31,181,172,0.04), transparent 26%),
+            var(--surface-card);
+        max-height: 60vh;
+    }
+
+    .chat-bubble {
+        max-width: min(78%, 620px);
+        padding: 12px 14px;
+        border-radius: 18px;
+        margin-bottom: 14px;
+        border: 1px solid var(--border-soft);
+        background: rgba(23, 56, 79, 0.06);
+    }
+
+    .chat-bubble.mine {
+        margin-left: auto;
+        background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+        color: #fff;
+        border-color: transparent;
+    }
+
+    .chat-bubble small {
+        display: block;
+        margin-top: 6px;
+        opacity: 0.78;
+    }
+
+    .chat-compose {
+        padding: 20px 24px;
+        border-top: 1px solid var(--border-soft);
+        background: var(--surface-card);
+    }
+
+    .chat-compose form {
+        display: flex;
+        gap: 12px;
+    }
+
+    .chat-empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: var(--text-muted);
+        text-align: center;
+        padding: 24px;
+    }
+
+    @media (max-width: 991px) {
+        .chat-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .chat-sidebar {
+            border-right: none;
+            border-bottom: 1px solid var(--border-soft);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .chat-header,
+        .chat-messages,
+        .chat-compose {
+            padding: 16px;
+        }
+
+        .chat-compose form {
+            flex-direction: column;
+        }
+
+        .chat-bubble {
+            max-width: 92%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper">
+        <div class="chat-shell">
+            <div class="chat-layout">
+                <aside class="chat-sidebar">
+                    <div class="app-actions" style="justify-content: space-between; margin-bottom: 16px;">
+                        <div>
+                            <h1 class="title" style="margin: 0;">Chat instantane</h1>
+                            <p class="app-muted" style="margin: 6px 0 0;">Echanges en direct entre utilisateurs, agents et admins.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        {% for contact in contacts %}
+                        <a href="{% url 'chat' %}?user={{ contact.id }}" class="chat-contact {% if selected_user and selected_user.id == contact.id %}active{% endif %}">
+                            {% if contact.identity_photo %}
+                            <img src="{{ contact.identity_photo.url }}" alt="{{ contact.get_full_name|default:contact.email }}" class="user-avatar">
+                            {% else %}
+                            <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ contact.get_full_name|default:contact.email }}" class="user-avatar">
+                            {% endif %}
+                            <div style="min-width: 0;">
+                                <strong>{{ contact.get_full_name|default:contact.email }}</strong><br>
+                                <small class="app-muted">{{ contact.profile.type|default:"USER" }}</small>
+                            </div>
+                            {% if contact.unread_count %}
+                            <span class="badge bg-warning text-dark">{{ contact.unread_count }}</span>
+                            {% endif %}
+                        </a>
+                        {% empty %}
+                        <p class="app-muted">Aucun contact disponible.</p>
+                        {% endfor %}
+                    </div>
+                </aside>
+
+                <div class="chat-main">
+                    {% if selected_user %}
+                    <div class="chat-header">
+                        <div class="app-actions">
+                            {% if selected_user.identity_photo %}
+                            <img src="{{ selected_user.identity_photo.url }}" alt="{{ selected_user.get_full_name|default:selected_user.email }}" class="user-avatar">
+                            {% else %}
+                            <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ selected_user.get_full_name|default:selected_user.email }}" class="user-avatar">
+                            {% endif %}
+                            <div>
+                                <strong>{{ selected_user.get_full_name|default:selected_user.email }}</strong><br>
+                                <small class="app-muted">{{ selected_user.profile.type|default:"USER" }}</small>
+                            </div>
+                        </div>
+                        <span class="app-pill">Actualisation auto</span>
+                    </div>
+
+                    <div class="chat-messages" id="chat-messages" data-recipient-id="{{ selected_user.id }}">
+                        {% for message in messages_list %}
+                        <div class="chat-bubble {% if message.sender_id == user.id %}mine{% endif %}">
+                            <div>{{ message.message }}</div>
+                            <small>{{ message.created_at|date:"Y-m-d H:i:s" }}</small>
+                        </div>
+                        {% empty %}
+                        <div class="chat-empty">Aucun message pour le moment.</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="chat-compose">
+                        <form id="chat-send-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="recipient_id" value="{{ selected_user.id }}">
+                            <input type="text" name="message" class="form-control" placeholder="Ecrivez votre message..." autocomplete="off" required>
+                            <button type="submit" class="btn btn-primary">Envoyer</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <div class="chat-empty">Choisissez un contact pour commencer une conversation.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+{% if selected_user %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const messagesContainer = document.getElementById('chat-messages');
+    const sendForm = document.getElementById('chat-send-form');
+    const recipientId = messagesContainer ? messagesContainer.dataset.recipientId : null;
+    let lastPayload = '';
+
+    function getCookie(name) {
+        const cookieValue = document.cookie
+            .split('; ')
+            .find((row) => row.startsWith(name + '='));
+        return cookieValue ? decodeURIComponent(cookieValue.split('=')[1]) : '';
+    }
+
+    function renderMessages(messages) {
+        const payload = JSON.stringify(messages);
+        if (payload === lastPayload) {
+            return;
+        }
+        lastPayload = payload;
+        if (!messages.length) {
+            messagesContainer.innerHTML = '<div class="chat-empty">Aucun message pour le moment.</div>';
+            return;
+        }
+        messagesContainer.innerHTML = messages.map(function (message) {
+            return `
+                <div class="chat-bubble ${message.mine ? 'mine' : ''}">
+                    <div>${message.message}</div>
+                    <small>${message.created_at}</small>
+                </div>
+            `;
+        }).join('');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function refreshMessages() {
+        fetch(`{% url 'chat_messages_api' selected_user.id %}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then((response) => response.json())
+            .then((data) => renderMessages(data.messages || []));
+    }
+
+    if (sendForm) {
+        sendForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const formData = new FormData(sendForm);
+            fetch(`{% url 'chat_send_api' %}`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCookie('csrftoken') },
+                body: formData
+            })
+                .then((response) => response.json())
+                .then(function (data) {
+                    if (data.error) {
+                        return;
+                    }
+                    sendForm.reset();
+                    refreshMessages();
+                });
+        });
+    }
+
+    refreshMessages();
+    window.setInterval(refreshMessages, 4000);
+});
+</script>
+{% endif %}
+{% endblock %}

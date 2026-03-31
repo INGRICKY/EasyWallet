@@ -1,218 +1,235 @@
 {% extends "base.html" %}
 {% load static %}
+{% load site_text %}
+
 {% block content %}
-
-
-<section id="main-content" class=" ">
-    <section class="wrapper main-wrapper" style=''>
-<div class="profile-container">
-    <div class="profile-header">
-        <h2>Profil Utilisateur</h2>
-        <div class="profile-type-badge {{ profile.type|lower }}">
-            {{ profile.get_type_display }}
-        </div>
-    </div>
-
-    <div class="profile-content">
-        <div class="profile-avatar">
-            <img src="https://via.placeholder.com/150" alt="Avatar" id="profileAvatar">
-            <div class="avatar-actions">
-                <button class="btn btn-sm btn-outline-primary" id="changeAvatarBtn">Changer</button>
-            </div>
-        </div>
-
-        <div class="profile-details">
-            <div class="detail-group">
-                <h4>Informations Personnelles</h4>
-                <div class="detail-item">
-                    <span class="detail-label">Nom Complet:</span>
-                    <span class="detail-value">{{ user.first_name }} {{ user.last_name }}</span>
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel profile-shell">
+            <div class="profile-hero">
+                <div class="profile-hero__media">
+                    {% if user.identity_photo %}
+                    <img src="{{ user.identity_photo.url }}" alt="{{ user.get_full_name|default:user.email }}">
+                    {% else %}
+                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ user.get_full_name|default:user.email }}">
+                    {% endif %}
                 </div>
-                <div class="detail-item">
-                    <span class="detail-label">Email:</span>
-                    <span class="detail-value">{{ user.email }}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">Téléphone:</span>
-                    <span class="detail-value">{{ user.telephone }}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">NIF/CIN:</span>
-                    <span class="detail-value">{{ user.nif_or_cin }}</span>
+                <div class="profile-hero__content">
+                    <h1>{% t "profile_user" "Profil utilisateur" %}</h1>
+                    <p class="app-muted">{{ profile.get_type_display }}</p>
+                    <div class="profile-actions">
+                        <a href="{% url 'edit_profile' %}" class="btn btn-primary">{% t "edit_profile" "Modifier le profil" %}</a>
+                        <a href="{% url 'change_password' %}" class="btn btn-outline-secondary">{% t "change_password" "Changer le mot de passe" %}</a>
+                    </div>
                 </div>
             </div>
 
-            <div class="detail-group">
-                <h4>Sécurité</h4>
-                <div class="detail-item">
-                    <span class="detail-label">Code Secret:</span>
-                    <span class="detail-value" id="secretCode">••••••••</span>
-                    <button class="btn btn-sm btn-outline-secondary" id="toggleSecretCode">Afficher</button>
+            <div class="profile-grid">
+                <div class="profile-card">
+                    <h3>{% t "personal_info" "Informations personnelles" %}</h3>
+                    <dl class="profile-meta">
+                        <div>
+                            <dt>{% t "full_name" "Nom complet" %}</dt>
+                            <dd>{{ user.first_name }} {{ user.last_name }}</dd>
+                        </div>
+                        <div>
+                            <dt>Email</dt>
+                            <dd>{{ user.email }}</dd>
+                        </div>
+                        <div>
+                            <dt>{% t "phone" "Telephone" %}</dt>
+                            <dd>{{ user.telephone }}</dd>
+                        </div>
+                        <div>
+                            <dt>NIF/CIN</dt>
+                            <dd>{{ user.nif_or_cin }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="profile-card">
+                    <h3>{% t "security" "Securite" %}</h3>
+                    <div class="secret-box">
+                        <span class="secret-box__label">{% t "secret_code" "Code secret" %}</span>
+                        <strong id="secretCode">********</strong>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="toggleSecretCode">{% t "show" "Afficher" %}</button>
+                    </div>
+                </div>
+
+                <div class="profile-card profile-card--wide">
+                    <h3>{% t "personalization" "Personnalisation" %}</h3>
+                    <form method="post" class="grid-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="preferences">
+                        <div class="field-group">
+                            <label for="{{ preference_form.preferred_language.id_for_label }}">{% t "preferred_language" "Langue preferee" %}</label>
+                            {{ preference_form.preferred_language }}
+                        </div>
+                        <div class="field-group">
+                            <label for="{{ preference_form.preferred_appearance_mode.id_for_label }}">{% t "preferred_theme" "Theme prefere" %}</label>
+                            {{ preference_form.preferred_appearance_mode }}
+                        </div>
+                        <div class="field-group">
+                            <label for="{{ preference_form.preferred_primary_color.id_for_label }}">{% t "primary_color" "Couleur principale" %}</label>
+                            {{ preference_form.preferred_primary_color }}
+                        </div>
+                        <div class="field-group">
+                            <label for="{{ preference_form.preferred_secondary_color.id_for_label }}">{% t "secondary_color" "Couleur secondaire" %}</label>
+                            {{ preference_form.preferred_secondary_color }}
+                        </div>
+                        <div class="field-group">
+                            <label for="{{ preference_form.preferred_heading_text_color.id_for_label }}">{% t "heading_text_color" "Couleur des titres" %}</label>
+                            {{ preference_form.preferred_heading_text_color }}
+                        </div>
+                        <div class="field-group">
+                            <label for="{{ preference_form.preferred_body_text_color.id_for_label }}">{% t "body_text_color" "Couleur du texte" %}</label>
+                            {{ preference_form.preferred_body_text_color }}
+                        </div>
+                        <div class="field-group">
+                            <label for="{{ preference_form.preferred_muted_text_color.id_for_label }}">{% t "muted_text_color" "Couleur du texte secondaire" %}</label>
+                            {{ preference_form.preferred_muted_text_color }}
+                        </div>
+                        <div class="field-group">
+                            <label for="{{ preference_form.preferred_sidebar_text_color.id_for_label }}">{% t "menu_text_color" "Couleur du texte du menu" %}</label>
+                            {{ preference_form.preferred_sidebar_text_color }}
+                        </div>
+                        <div class="field-group profile-card--wide">
+                            <small class="app-muted">Laissez un champ vide pour reutiliser la couleur definie au niveau du site.</small>
+                        </div>
+                        <div class="profile-actions profile-actions--inline">
+                            <button type="submit" class="btn btn-primary">{% t "save_changes" "Enregistrer" %}</button>
+                        </div>
+                    </form>
+
+                    <form method="post" style="margin-top: 14px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reset_preferences">
+                        <button type="submit" class="btn btn-outline-secondary">{% t "reset_display" "Reinitialiser l'affichage" %}</button>
+                    </form>
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="profile-actions">
-        <button class="btn btn-primary" id="editProfileBtn">Modifier le Profil</button>
-        <button class="btn btn-outline-secondary" id="changePasswordBtn">Changer le Mot de Passe</button>
-    </div>
-</div>
-
+    </section>
 </section>
-    
-</section>
+
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const secretCodeEl = document.getElementById('secretCode');
     const toggleBtn = document.getElementById('toggleSecretCode');
-    
-    if (secretCodeEl && toggleBtn) {
-        const secretCodeValue = "{{ secret_code|default:'' }}";
-        let showSecret = false;
-        
-        toggleBtn.addEventListener('click', function() {
-            showSecret = !showSecret;
-            if (showSecret && secretCodeValue) {
-                secretCodeEl.textContent = secretCodeValue;
-                toggleBtn.textContent = 'Masquer';
-            } else {
-                secretCodeEl.textContent = '••••••••';
-                toggleBtn.textContent = 'Afficher';
-            }
-        });
+    const secretCodeValue = "{{ secret_code|default:''|escapejs }}";
+    let showSecret = false;
+
+    if (!secretCodeEl || !toggleBtn) {
+        return;
     }
+
+    toggleBtn.addEventListener('click', function () {
+        showSecret = !showSecret;
+        secretCodeEl.textContent = showSecret && secretCodeValue ? secretCodeValue : '********';
+        toggleBtn.textContent = showSecret ? "{{ 'Masquer'|escapejs }}" : "{{ 'Afficher'|escapejs }}";
+    });
 });
-
-    // Gestion des boutons
-     document.getElementById('editProfileBtn').addEventListener('click', function() {
-        window.location.href = "{% url 'edit_profile' %}";
-    });
-
-    
-    document.getElementById('changePasswordBtn').addEventListener('click', function() {
-        window.location.href = "{% url 'change_password' %}";
-    });
-
 </script>
 
 <style>
-.profile-container {
-    max-width: 800px;
-    margin: 20px auto;
-    padding: 20px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+.profile-shell {
+    padding: 28px;
 }
 
-.profile-header {
+.profile-hero {
     display: flex;
-    justify-content: space-between;
+    gap: 24px;
     align-items: center;
-    margin-bottom: 20px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid #eee;
+    margin-bottom: 24px;
 }
 
-.profile-type-badge {
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 14px;
-    font-weight: bold;
-    color: white;
-}
-
-.profile-type-badge.user {
-    background-color: #6c757d;
-}
-
-.profile-type-badge.agent {
-    background-color: #17a2b8;
-}
-
-.profile-type-badge.admin {
-    background-color: #007bff;
-}
-
-.profile-type-badge.superadmin {
-    background-color: #28a745;
-}
-
-.profile-content {
-    display: flex;
-    gap: 30px;
-}
-
-.profile-avatar {
-    flex: 0 0 150px;
-    text-align: center;
-}
-
-.profile-avatar img {
-    width: 150px;
-    height: 150px;
+.profile-hero__media img {
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
     object-fit: cover;
-    margin-bottom: 10px;
+    border: 4px solid rgba(var(--brand-primary-rgb), 0.12);
 }
 
-.profile-details {
-    flex: 1;
+.profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
 }
 
-.detail-group {
-    margin-bottom: 25px;
+.profile-card {
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-soft);
 }
 
-.detail-group h4 {
-    margin-bottom: 15px;
-    color: #495057;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 5px;
+.profile-card--wide {
+    grid-column: 1 / -1;
 }
 
-.detail-item {
-    margin-bottom: 10px;
+.profile-meta {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+}
+
+.profile-meta div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 10px;
+}
+
+.profile-meta dt {
+    color: var(--text-muted);
+}
+
+.profile-meta dd {
+    margin: 0;
+    color: var(--text-main);
+    text-align: right;
+}
+
+.secret-box {
     display: flex;
     align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-.detail-label {
-    font-weight: bold;
-    width: 150px;
-    color: #6c757d;
-}
-
-.detail-value {
-    flex: 1;
-    margin-right: 10px;
+.secret-box__label {
+    color: var(--text-muted);
 }
 
 .profile-actions {
-    margin-top: 30px;
     display: flex;
-    gap: 10px;
-    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.profile-actions--inline {
+    margin-top: 6px;
 }
 
 @media (max-width: 768px) {
-    .profile-content {
-        flex-direction: column;
-    }
-    
-    .profile-avatar {
-        margin-bottom: 20px;
-    }
-    
-    .detail-item {
+    .profile-hero {
         flex-direction: column;
         align-items: flex-start;
     }
-    
-    .detail-label {
-        margin-bottom: 5px;
-        width: auto;
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-meta div {
+        flex-direction: column;
+    }
+
+    .profile-meta dd {
+        text-align: left;
     }
 }
 </style>

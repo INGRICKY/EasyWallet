@@ -1,93 +1,513 @@
 {% extends "home/base.html" %}
 {% load static %}
+{% load site_text %}
 
-<!-- {% block title %}SuCash - Accueil{% endblock %}
-{% block description %}Bienvenue sur SuCash, votre plateforme de gestion de transactions et d'agents de change. Connectez-vous pour commencer!{% endblock %}
-{% block keywords %}SuCash, transactions, agents de change, gestion financière, connexion{% endblock %} -->
 {% block content %}
 <style>
+    :root {
+        --home-navy: #0d2a4d;
+        --home-blue: #165dbe;
+        --home-cyan: #2bb7b3;
+        --home-gold: #f4b544;
+        --home-ice: #eef5fb;
+        --home-card: rgba(255, 255, 255, 0.88);
+        --home-text: #16324f;
+    }
+
     body {
-        background-color: #f8f9fa;
+        overflow-x: hidden;
+        background:
+            radial-gradient(circle at top right, rgba(66, 192, 188, 0.22), transparent 90%),
+            linear-gradient(180deg, #f7fbff 0%, #ecf4fb 48%, #f8fafc 100%);
+        color: var(--home-text);
     }
 
-    .card-wrapper {
-        position: relative;
-        top: 120px;
-        width: 380px;
-        margin: auto;
+    .home-shell,
+    .home-layout,
+    .hero-panel {
+        height: 100vh;
+        overflow: hidden;
     }
 
-    .card-background {
+    .hero-panel::before {
+        content: "";
         position: absolute;
-        top: 20px;
-        left: 20px;
+        inset: 0;
+        background:
+            linear-gradient(130deg, rgba(255,255,255,0.1), transparent 40%),
+            radial-gradient(circle at 85% 15%, rgba(244, 181, 68, 0.22), transparent 22%);
+        pointer-events: none;
+    }
+
+    .hero-bg-image {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
-        background: linear-gradient(to right, #1e3c72, #2a5298);
-        border-radius: 15px;
-        transform: rotate(-5deg);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        object-fit: cover;
         z-index: 0;
+        pointer-events: none;
     }
 
-    .card-foreground {
-        position: relative;
-        background: #fff;
-        padding: 30px 20px;
-        border-radius: 15px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    .hero-bg-overlay {
+        position: absolute;
+        inset: 0;
         z-index: 1;
-        text-align: center;
+        background:
+            linear-gradient(135deg, rgba(7, 25, 46, 0.78) 0%, rgba(10, 37, 68, 0.64) 0%, rgba(11, 41, 71, 0.4) 10%);
+        pointer-events: none;
     }
 
-    .card-foreground img {
-        width: 50px;
-        margin-bottom: 15px;
+    .carousel,
+    .carousel-inner,
+    .carousel-item,
+    .hero-slide {
+        height: 100%;
     }
 
-    .card-foreground h3 {
-        font-weight: bold;
-        margin-bottom: 10px;
-    }
-
-    .card-foreground p {
-        margin-bottom: 20px;
-        font-size: 15px;
-    }
-
-    .login-buttons {
+    .hero-slide {
         display: flex;
-        justify-content: space-around;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 16px 20px;
+        color: #fff;
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero-content-shell {
+    min-height: auto; /* corrige le scroll */
+}
+
+    .hero-login-grid {
+        width: min(390px, 100%);
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 26px;
+        padding: 18px;
+        box-shadow: 0 18px 36px rgba(15, 23, 42, 0.2);
+        position: relative;
+        z-index: 5;
+        max-height: calc(100vh - 40px); /* 🔥 limite hauteur */
+        overflow-y: auto; /* scroll interne si besoin */
+    
+    }
+
+    .hero-login-header h2 {
+        font-size: clamp(26px, 3vw, 16px);
+        margin-bottom: 6px;
+    }
+
+    .hero-login-header p {
+        font-size: 13px;
+    }
+
+    .hero-login-header {
+        margin-bottom: 0px;
+    }
+
+    .hero-login-brand {
+        display: inline-flex;
+        align-items: center;
         gap: 10px;
+        margin-bottom: 0px;
+        padding: 0px 12px;
+        border-radius: 999px;
+        background: rgba(243, 241, 241, 0.5);
     }
 
-    .login-buttons a {
-        flex: 1;
-        padding: 10px 0;
-        border-radius: 10px;
-        font-weight: 500;
-        font-size: 14px;
-        transition: all 0.3s ease;
+    .hero-login-brand img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 4px;
     }
 
-    .login-buttons a:hover {
-        transform: scale(1.05);
-        opacity: 0.9;
+    .hero-login-brand span {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        line-height: 0.1;
+        text-transform: uppercase;
+        color: #fff;
+    }
+
+    .hero-login-header h2 {
+        font-size: clamp(18px, 4vw, 15px);
+        line-height: 1.08;
+        font-weight: 800;
+        margin-bottom: 0px;
+        color: #fff;
+    }
+
+    .hero-login-header p {
+        margin: 0px;
+        padding: 0px;
+        line-height: 1.5;
+        font-size: 12px;
+        color: rgba(255,255,255,0.82);
+    }
+
+    .portal-card {
+        display: block;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        height: 110px;
+        padding: 5px;
+        text-decoration: none;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,0.18);
+        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        position: relative;
+        z-index: 6;
+        cursor: pointer;
+    }
+
+    .portal-card:hover {
+        transform: translateY(-2px);
+        text-decoration: none;
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.18);
+        background: rgba(255, 255, 255, 0.18);
+    }
+
+    .portal-card .portal-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .portal-card.user .portal-icon {
+        background: rgba(22, 93, 190, 0.12);
+        color: var(--home-blue);
+    }
+
+    .portal-card.agent .portal-icon {
+        background: rgba(43, 183, 179, 0.14);
+        color: #117f7b;
+    }
+
+    .portal-card.admin .portal-icon {
+        background: rgba(244, 181, 68, 0.18);
+        color: #9b6400;
+    }
+
+    .portal-icon {
+        padding: 0px;
+        margin: 0px;  
+    }
+
+    .portal-card h4 {
+        font-size: 16px;
+        font-weight: 800;
+        margin-bottom: 6px;
+        padding: 0px;
+        margin: 0px;
+    }
+
+    .portal-card span {
+        color: rgba(255,255,255,0.8);
+        font-size: 12px;
+        padding: 0px;
+        margin: 0px;
+    }
+
+    .carousel-indicators {
+        justify-content: flex-start;
+        margin-left: calc((100vw - min(1120px, calc(100vw - 36px))) / 2);
+        margin-right: auto;
+        bottom: 14px;
+        z-index: 3;
+    }
+
+    .carousel-indicators li {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: none;
+        background-color: rgba(255,255,255,0.4);
+    }
+
+    .carousel-indicators .active {
+        background-color: #fff;
+    }
+
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 52px;
+        z-index: 3;
+    }
+
+    @media (max-width: 991px) {
+        .hero-slide {
+            padding: 16px 14px 56px;
+        }
+
+        .hero-login-grid {
+            width: 100%;
+            padding: 18px;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .carousel-indicators {
+            margin-left: 14px;
+        }
+    }
+
+    .fallback-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background:
+            radial-gradient(circle at 18% 22%, rgba(43, 183, 179, 0.28), transparent 24%),
+            radial-gradient(circle at 82% 18%, rgba(244, 181, 68, 0.2), transparent 20%),
+            linear-gradient(135deg, #0a2748 0%, #114b8f 48%, #0d7f88 100%);
+        pointer-events: none;
+    }
+
+    @supports (height: 100dvh) {
+        .home-shell,
+        .home-layout,
+        .hero-panel {
+            height: 100dvh;
+        }
+    }
+    /* ================= MOBILE OPTIMIZATION ================= */
+@media (max-width: 576px) {
+
+        /* CENTRER LE CONTENU */
+        .home-shell,
+        .home-layout,
+        .hero-panel {
+            height: 100vh;
+        }
+
+        /* IMAGE MIEUX CADRÉE */
+        .hero-bg-image {
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .hero-slide {
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+         /* OVERLAY PLUS LÉGER SUR MOBILE */
+        .hero-bg-overlay {
+            background:
+                linear-gradient(180deg,
+                    rgba(7, 25, 46, 0.55) 0%,
+                    rgba(10, 37, 68, 0.45) 50%,
+                    rgba(11, 41, 71, 0.35) 100%);
+        }
+
+        /* EFFET BRILLANT RÉDUIT */
+        .hero-panel::before {
+            background:
+                linear-gradient(130deg, rgba(255,255,255,0.05), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(244, 181, 68, 0.12), transparent 22%);
+        }
+
+        /* SLIDE AJUSTÉ */
+        .hero-slide {
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        /* CAROUSEL PLUS FLUIDE */
+        .carousel,
+        .carousel-inner,
+        .carousel-item {
+            height: 100%;
+        }
+
+        /* BOUTONS (évite qu’ils soient trop gros sur mobile) */
+        .carousel-control-prev,
+        .carousel-control-next {
+            width: 36px;
+        }
+
+        .hero-content-shell {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* CARD PRINCIPALE */
+        .hero-login-grid {
+            width: 92%;
+            max-height: 90vh;
+            padding: 14px;
+            gap: 12px;
+            border-radius: 18px;
+        }
+
+        /* HEADER */
+        .hero-login-header h2 {
+            font-size: 18px;
+            line-height: 1.2;
+        }
+
+        .hero-login-header p {
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        /* LOGO */
+        .hero-login-brand img {
+            width: 26px;
+            height: 26px;
+        }
+
+        .hero-login-brand span {
+            font-size: 10px;
+        }
+
+        /* CARDS */
+        .portal-card {
+            height: auto;
+            padding: 10px;
+            border-radius: 14px;
+        }
+
+        .portal-card h4 {
+            font-size: 14px;
+        }
+
+        .portal-card span {
+            font-size: 11px;
+            line-height: 1.3;
+        }
+
+        /* ICON */
+        .portal-card .portal-icon {
+            width: 28px;
+            height: 28px;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        /* INDICATORS */
+        .carousel-indicators {
+            bottom: 8px;
+        }
     }
 </style>
-<!-- {% static 'img/66.png' %} -->
-<div class="card-wrapper">
-    <div class="card-background"></div>
-    <div class="card-foreground">
-        <img src="{% static "assets/images/logo-suc.jpg" %}" alt="SuCash Logo" style="width:50%" />
-        {% comment %} <h3>SUCASH</h3> {% endcomment %}
-        <p>Se connecter en tant que :</p>
-        <div class="login-buttons">
-            <a href="{% url 'account_login' %}?next=/home" class="btn btn-primary">Utilisateur</a>
-            <a href="{% url 'account_login' %}?next=/agent" class="btn btn-success">Agent</a>
-            <a href="{% url 'account_login' %}?next=/accounts/admin-space" class="btn btn-danger">Admin</a>
-        </div>
+
+<div class="home-shell">
+    <div class="home-layout">
+        <section class="hero-panel">
+            {% if banners %}
+                <div id="homeBannerCarousel" class="carousel slide carousel-fade" data-ride="carousel" data-interval="5000">
+                    <ol class="carousel-indicators">
+                        {% for banner in banners %}
+                            <li data-target="#homeBannerCarousel" data-slide-to="{{ forloop.counter0 }}" class="{% if forloop.first %}active{% endif %}"></li>
+                        {% endfor %}
+                    </ol>
+
+                    <div class="carousel-inner">
+                        {% for banner in banners %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <div class="hero-slide">
+                                    <img class="hero-bg-image" src="{{ banner.image.url }}" alt="{{ banner.title }}">
+                                    <div class="hero-bg-overlay"></div>
+                                    <div class="hero-content-shell">
+                                        <div class="hero-login-grid">
+                                            <div class="hero-login-header">
+                                                <div class="hero-login-brand">
+                                                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="SuCash Logo">
+                                                    <span>SUCASH</span>
+                                                </div>
+                                                <h2>{{ banner.title }}</h2>
+                                                {% if banner.subtitle %}
+                                                    <p style="cursor: pointer;" onclick="window.location.href='{{ banner.subtitle }}'">{{ banner.subtitle }}</p>
+                                                {% elif banner.description %}
+                                                    <p>{{ banner.description|truncatechars:110 }}</p>
+                                                {% endif %}
+                                            </div>
+                                            <a href="{% url 'account_login' %}?next=/home" class="portal-card user">
+                                                <div class="portal-icon"><i class="fa fa-user"></i></div>
+                                                <h4>{% t "user_space" "Espace utilisateur" %}</h4>
+                                                <span>{% t "user_space_desc" "Consultez vos plans, vos transactions et votre activite d'epargne." %}</span>
+                                            </a>
+
+                                            <a href="{% url 'account_login' %}?next=/agent" class="portal-card agent">
+                                                <div class="portal-icon"><i class="fa fa-briefcase"></i></div>
+                                                <h4>{% t "agent_space" "Espace agent" %}</h4>
+                                                <span>{% t "agent_space_desc" "Recharge, retraits, activations de carnets et suivi des clients." %}</span>
+                                            </a>
+
+                                            <a href="{% url 'account_login' %}?next=/accounts/admin-space" class="portal-card admin">
+                                                <div class="portal-icon"><i class="fa fa-shield"></i></div>
+                                                <h4>{% t "admin_space" "Espace admin" %}</h4>
+                                                <span>{% t "admin_space_desc" "Pilotez les bannieres, les plans, les agents et les operations globales." %}</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <a class="carousel-control-prev" href="#homeBannerCarousel" role="button" data-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    </a>
+                    <a class="carousel-control-next" href="#homeBannerCarousel" role="button" data-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    </a>
+                </div>
+            {% else %}
+                <div class="hero-slide">
+                    <div class="fallback-bg"></div>
+                    <div class="hero-bg-overlay"></div>
+                    <div class="hero-content-shell">
+                        <div class="hero-login-grid">
+                            <div class="hero-login-header">
+                                <div class="hero-login-brand">
+                                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="SuCash Logo">
+                                    <span>SUCASH</span>
+                                </div>
+                                <h2>{% t "quick_login" "Connexion rapide" %}</h2>
+                                <p>{% t "choose_portal" "Choisissez votre portail et accedez a votre espace en quelques secondes." %}</p>
+                            </div>
+                            <a href="{% url 'account_login' %}?next=/home" class="portal-card user">
+                                <div class="portal-icon"><i class="fa fa-user"></i></div>
+                                <h4>{% t "user_space" "Espace utilisateur" %}</h4>
+                                <span>{% t "user_space_desc" "Consultez vos plans, vos transactions et votre activite d'epargne." %}</span>
+                            </a>
+
+                            <a href="{% url 'account_login' %}?next=/agent" class="portal-card agent">
+                                <div class="portal-icon"><i class="fa fa-briefcase"></i></div>
+                                <h4>{% t "agent_space" "Espace agent" %}</h4>
+                                <span>{% t "agent_space_desc" "Recharge, retraits, activations de carnets et suivi des clients." %}</span>
+                            </a>
+
+                            <a href="{% url 'account_login' %}?next=/accounts/admin-space" class="portal-card admin">
+                                <div class="portal-icon"><i class="fa fa-shield"></i></div>
+                                <h4>{% t "admin_space" "Espace admin" %}</h4>
+                                <span>{% t "admin_space_desc" "Pilotez les bannieres, les plans, les agents et les operations globales." %}</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
     </div>
 </div>
-
 {% endblock %}

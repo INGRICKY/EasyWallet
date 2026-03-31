@@ -1,76 +1,63 @@
 {% extends 'agent/base.html' %}
 {% load static %}
-{% load crispy_forms_tags %}
 {% block content %}
 
-        <!-- START CONTENT -->
-        <section id="main-content" class=" ">
-            <section class="wrapper main-wrapper" style=''>
+<section id="main-content" class=" ">
+    <section class="wrapper main-wrapper" style=''>
+        <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
+            <div class="page-title">
+                <div class="float-left">
+                    <h1 class="title">Espace Agent</h1>
+                </div>
+            </div>
+        </div>
 
-                <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
-                    <div class="page-title">
+        <div class="clearfix"></div>
 
-                        <div class="float-left">
-                            <h1 class="title">Espace Agent</h1>  
+        <div class="col-xl-12 col-lg-12 col-12 col-md-12">
+            <section class="box ">
+                <header class="panel_header">
+                    <h2 class="title float-left">Demande de Retrait</h2>
+                    <div class="actions panel_actions float-right">
+                        <i class="box_toggle fa fa-chevron-down"></i>
+                        <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
+                        <i class="box_close fa fa-times"></i>
+                    </div>
+                </header>
+
+                <div class="content-body">
+                    <div class="row">
+                        <div class="col-lg-8 col-md-9 col-12">
+                            {% if error_message %}
+                                <div class="alert alert-danger">{{ error_message }}</div>
+                            {% endif %}
+
+                            <div class="alert alert-info">
+                                L'agent envoie seulement la demande. L'utilisateur choisira ensuite le carnet et les jours a retirer depuis ses notifications.
+                            </div>
+
+                            <form method="POST">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <label for="withdrawal-user"><strong>Utilisateur</strong></label>
+                                    <select id="withdrawal-user" name="user" class="form-control" required>
+                                        <option value="">---------</option>
+                                        {% for selected_user in eligible_users %}
+                                            <option value="{{ selected_user.id }}">
+                                                {{ selected_user.get_full_name|default:selected_user.email }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-block">Envoyer la demande</button>
+                            </form>
                         </div>
-
                     </div>
                 </div>
-                
-                <div class="clearfix"></div>
-
-                <div class="col-xl-12 col-lg-12 col-12 col-md-12">
-                    <section class="box ">
-                        <header class="panel_header">
-                            <h2 class="title float-left">Faire un Retrait</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                                <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
-                                <i class="box_close fa fa-times"></i>
-                            </div>
-                        </header>
-
-                        <div class="content-body">
-                            <div class="row">
-                                <div class="col-lg-8 col-md-9 col-10">
-                                    <form method="POST">
-                                        {% csrf_token %}
-                                        
-                                        <div class="form-group">
-                                       
-                                            {{form.plan|as_crispy_field}}
-                                        </div>
-                                        <div class="form-group">
-                                       
-                                            {{form.user|as_crispy_field}}
-                                        </div>
-
-                                    <div class="form-group">
-                                       
-                                        {{form.amount|as_crispy_field}}
-                                    </div>
-
-                                   
-                                    <button type="submit" class="btn btn-primary btn-block">Envoyer</button>
-                                </form>
-                                </div>
-                            </div>
-
-
-                        </div>
-                    </section>
-                </div>
-
             </section>
-        </section>
-
-     </div>
- 
-
-
-
-
-
-
+        </div>
+    </section>
+</section>
 
 {% endblock %}

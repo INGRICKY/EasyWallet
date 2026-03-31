@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 
 from pathlib import Path
 import os
+import sys
+from django.core.management.utils import get_random_secret_key
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import get_language
 from django.conf.locale import LANG_INFO
@@ -29,43 +31,60 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 
+def _env_bool(name, default=False):
+    raw_value = os.environ.get(name)
+    if raw_value is None:
+        return default
+    return str(raw_value).strip().lower() in {"1", "true", "yes", "on"}
+
+
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DEBUG",True)
-
-if DEBUG == "False":
-    DEBUG = False
-
-PRODUCTION = os.environ.get("PRODUCTION",False)
-
-if PRODUCTION == "True":
-    PRODUCTION = True
+DEBUG = _env_bool("DEBUG", default=True)
+PRODUCTION = _env_bool("PRODUCTION", default=False)
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY","dev")
+SECRET_KEY = os.environ.get("SECRET_KEY") or get_random_secret_key()
 
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
-    'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online'
-    'sucash.devfundme.online'
+    '192.168.43.135',
+    'squinty-clara-pseudolobar.ngrok-free.app',
+    'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
+    'sucash.devfundme.online',
 ]
+
+# ALLOWED_HOSTS = ['*']
+
 
 
 CORS_ALLOW_ALL_ORIGINS = True
 CSRF_TRUSTED_ORIGINS=[
+    'https://*.ngrok-free.dev',
+    'https://*.ngrok-free.app',
     'https://app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'https://www.app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'https://sucash.devfundme.online'
-]
+ ]
+# CSRF_TRUSTED_ORIGINS = [
+#     'https://*.ngrok-free.dev',
+#     'https://*.ngrok-free.app',
+# ]
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Strict"
-CSRF_COOKIE_DOMAIN=".sucash.devfundme.online"
-# if DEBUG == False:
-#     SESSION_COOKIE_SECURE = True
-#     CSRF_COOKIE_SECURE = True
-#     SESSION_COOKIE_DOMAIN = ".devfundme"
-#     SECURE_SSL_REDIRECT = True
-#     SESSION_COOKIE_SECURE = True
+CSRF_FAILURE_VIEW = "config.error_views.csrf_failure"
+if PRODUCTION:
+    CSRF_COOKIE_DOMAIN = ".sucash.devfundme.online"
+
+RUNNING_TESTS = "test" in sys.argv
+USE_HTTPS_SECURITY = (PRODUCTION or not DEBUG) and not RUNNING_TESTS
+SECURE_SSL_REDIRECT = USE_HTTPS_SECURITY
+SESSION_COOKIE_SECURE = USE_HTTPS_SECURITY
+CSRF_COOKIE_SECURE = USE_HTTPS_SECURITY
+SECURE_HSTS_SECONDS = 31536000 if USE_HTTPS_SECURITY else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = USE_HTTPS_SECURITY
+SECURE_HSTS_PRELOAD = USE_HTTPS_SECURITY
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Application definition
 
 INSTALLED_APPS = [
@@ -283,6 +302,7 @@ TEMPLATES = [
                 # `allauth` needs this from django
                 'django.template.context_processors.request',
                 'accounts.context_processors.get_notifications_count',
+                'admins.context_processors.global_site_context',
             ],
         },
     },
@@ -391,23 +411,20 @@ LOGIN_URL = '/accounts/login/'
 
 LANG_INFO.update({
     'ht': {
-        'bidi': False,  # Indique que la langue se lit de gauche à droite
+        'bidi': False,
         'code': 'ht',
         'name': 'Haitian Creole',
-        'name_local': 'Kreyòl Ayisyen',
+        'name_local': 'Kreyol Ayisyen',
     }
 })
 
-# Specify the list of languages you want to support
-LANGUAGES = [
-    ('en', _('English')),
-    ('fr', _('Français')),
-    ('es', _('Español')),
-    ('ht', _('Kreyòl Ayisyen')),
-    # Add more languages as needed
-]
-
 LANGUAGE_CODE = 'fr'
+
+LANGUAGES = [
+    ('ht', _('Kreyol Ayisyen')),
+    ('fr', _('Francais')),
+    ('en', _('English')),
+]
 
 USE_I18N = True
 
@@ -446,7 +463,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 PHONENUMBER_DEFAULT_FORMAT = "INTERNATIONAL"
 
-EMAIL_BACKEND = "anymail.backends.mailjet.EmailBackend"
+if PRODUCTION:
+    EMAIL_BACKEND = "anymail.backends.mailjet.EmailBackend"
 
 # ANYMAIL = {
 #     "MAILJET_API_KEY": os.getenv('MAILJET_API_KEY','14bc4be8813fb712bcf5871ec6664225'),

@@ -1,0 +1,16 @@
+{% extends 'agent/base.html' %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <h1 class="title">Modifier le depot</h1>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </form>
+        </div>
+    </section>
+</section>
+{% endblock %}

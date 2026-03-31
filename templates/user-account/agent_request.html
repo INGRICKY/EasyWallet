@@ -33,16 +33,30 @@
                         <div class="content-body">
                             <div class="row">
                                 <div class="col-lg-8 col-md-9 col-10">
-                                    <form method="POST" enctype="multipart/form-data">
+                                    <form method="POST">
                                         {% csrf_token %}
                                         <div class="form-group">
-                                       
-                                            {{form.proof|as_crispy_field}}
+                                            {% if user.id_document_photo %}
+                                            <label class="form-label">Piece d'identification utilisee pour la validation</label>
+                                            <div class="mb-3">
+                                                <img src="{{ user.id_document_photo.url }}" alt="Piece d'identification" class="img-fluid rounded border" style="max-height: 280px;">
+                                            </div>
+                                            <p class="text-muted">Votre demande agent sera validee a partir de cette piece d'identification.</p>
+                                            {% else %}
+                                            <div class="alert alert-warning">
+                                                Veuillez d'abord ajouter la photo de votre piece d'identification dans votre profil avant d'envoyer une demande agent.
+                                            </div>
+                                            {% endif %}
+                                            {% if form.non_field_errors %}
+                                                <div class="alert alert-danger">
+                                                    {{ form.non_field_errors }}
+                                                </div>
+                                            {% endif %}
                                         </div>
                                        
                                    
                                    
-                                    <button type="submit" class="btn btn-primary btn-block">Envoyer</button>
+                                    <button type="submit" class="btn btn-primary btn-block" {% if not user.id_document_photo %}disabled{% endif %}>Envoyer</button>
                                 </form>
                                 </div>
                             </div>

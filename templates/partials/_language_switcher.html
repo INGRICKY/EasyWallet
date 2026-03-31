@@ -1,0 +1,20 @@
+{% load i18n %}
+{% load i18n_urls %}
+{% load site_text %}
+
+<form action="{% url 'set_language' %}" method="post" class="language-switcher">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <label for="{{ switcher_id|default:'language-select' }}" class="visually-hidden">{% t "language" "Langue" %}</label>
+    <select
+        id="{{ switcher_id|default:'language-select' }}"
+        name="language"
+        class="form-control form-control-sm"
+        onchange="var option = this.options[this.selectedIndex]; this.form.querySelector('input[name=next]').value = option.dataset.nextUrl || window.location.pathname + window.location.search; this.form.submit();"
+    >
+        {% get_current_language as CURRENT_LANGUAGE %}
+        {% for code, label in available_languages %}
+        <option value="{{ code }}" data-next-url="{% change_lang code %}" {% if CURRENT_LANGUAGE == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</form>

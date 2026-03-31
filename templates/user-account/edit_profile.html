@@ -4,7 +4,7 @@
 
 
 <section id="main-content" class=" ">
-    <section class="wrapper main-wrapper" style=''>
+    <section class="wrapper main-wrapper app-page-shell" style=''>
 <div class="profile-edit-container">
     <h2 class="profile-edit-title">Modifier le Profil</h2>
 
@@ -12,7 +12,7 @@
     <div class="container mt-5">
     <h2>Modifier le Profil</h2>
     
-    <form method="post" class="mt-4">
+    <form method="post" class="mt-4" enctype="multipart/form-data">
         {% csrf_token %}
         
         {% if form.non_field_errors %}
@@ -63,6 +63,28 @@
                     {{ form.nif_or_cin }}
                     {% if form.nif_or_cin.errors %}
                         <div class="text-danger">{{ form.nif_or_cin.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    {{ form.identity_photo.label_tag }}
+                    {{ form.identity_photo }}
+                    {% if form.identity_photo.errors %}
+                        <div class="text-danger">{{ form.identity_photo.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    {{ form.id_document_photo.label_tag }}
+                    {{ form.id_document_photo }}
+                    {% if form.id_document_photo.errors %}
+                        <div class="text-danger">{{ form.id_document_photo.errors }}</div>
                     {% endif %}
                 </div>
             </div>
@@ -125,7 +147,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 .section-title {
     margin-bottom: 20px;
-    color: #3498db;
+    color: var(--brand-secondary);
     font-size: 1.2rem;
 }
 
@@ -160,9 +182,9 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .form-control:focus {
-    border-color: #3498db;
+    border-color: var(--brand-primary);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    box-shadow: 0 0 0 2px rgba(var(--brand-primary-rgb), 0.2);
 }
 
 
@@ -182,19 +204,19 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 .btn-primary {
-    background-color: #3498db;
+    background-color: var(--brand-primary);
     color: white;
     border: none;
 }
 
 .btn-primary:hover {
-    background-color: #2980b9;
+    background-color: var(--brand-secondary);
 }
 
 .btn-outline-primary {
     background-color: transparent;
-    color: #3498db;
-    border: 1px solid #3498db;
+    color: var(--brand-primary);
+    border: 1px solid var(--brand-primary);
 }
 
 .btn-outline-primary:hover {

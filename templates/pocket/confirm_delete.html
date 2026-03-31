@@ -1,0 +1,16 @@
+{% extends 'admins/base.html' %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <h1 class="title">Supprimer le pocket</h1>
+            <p>Confirmez-vous la suppression de cet element ?</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Supprimer</button>
+            </form>
+        </div>
+    </section>
+</section>
+{% endblock %}

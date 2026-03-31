@@ -1,104 +1,71 @@
 {% load static %}
-{% load i18n %}
+{% load site_text %}
 
-<!-- START TOPBAR -->
-<div class="page-topbar bg-light border-bottom shadow-sm">
+<div class="page-topbar app-topbar">
     <div class="container-fluid">
-        <div class="row align-items-center">
-
-            <!-- Logo Area -->
-            <div class="col-6 col-md-3 d-flex align-items-center">
-                {% comment %} <div class="logo-area">
-                    <!-- Ajoute ici ton logo si besoin -->
-                </div> {% endcomment %}
-                {% comment %} <a href="#" class="sidebar_toggle btn btn-sm btn-outline-primary ms-2 d-md-none"> {% endcomment %}
-                    {% comment %} <i class="fa fa-bars"></i> {% endcomment %}
-                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="SuCash Logo" class="img-fluid" style="width: 50%;">
-                {% comment %} </a> {% endcomment %}
-            </div>
-
-            <!-- Left Section (messages & notifications) -->
-            <div class="col-md-6 d-none d-md-flex justify-content-start">
-                <ul class="info-menu left-links list-inline mb-0">
-                    <!-- Messages Dropdown -->
-                    <li class="dropdown list-inline-item me-3">
-                        <a href="#" class="toggle dropdown-toggle" data-bs-toggle="dropdown">
-                            <i class="fa fa-envelope"></i>
-                            <span class="badge bg-warning">7</span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end animated fadeIn">
-                            <!-- Liste des messages -->
-                            <li class="dropdown-item text-center fw-bold">Recent Messages</li>
-                            <li class="dropdown-item">
-                                <a href="#" class="d-flex align-items-start">
-                                    <img src="{% static 'data/profile/avatar-1.png' %}" alt="User" class="rounded-circle me-2" width="40">
-                                    <div>
-                                        <strong>Clarine Vassar</strong> <span class="text-muted small">- 15 mins ago</span><br>
-                                        <span class="text-muted small">Sometimes it takes a lifetime to win a battle.</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="dropdown-item text-center">
-                                <a href="#">Read All Messages</a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <!-- Notifications Dropdown -->
-                    <li class="dropdown list-inline-item me-3">
-                        <a href="#" class="toggle dropdown-toggle" data-bs-toggle="dropdown">
-                            <i class="fa fa-bell"></i>
-                            <span class="badge bg-warning">3</span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end animated fadeIn">
-                            <li class="dropdown-item text-center fw-bold">
-                                You have <strong>3</strong> new notifications.
-                            </li>
-                            <li class="dropdown-item">
-                                <a href="#" class="d-flex align-items-start">
-                                    <i class="fa fa-check text-success me-2"></i>
-                                    <div>
-                                        <strong>Server needs to reboot</strong><br>
-                                        <span class="text-muted small">15 mins ago</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li class="dropdown-item text-center">
-                                <a href="#">Read All Notifications</a>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Right Section (search & profile) -->
-            <div class="col-6 col-md-3 text-end">
-                <!-- Search (visible only on md and up) -->
-                <div class="d-none d-md-inline-block me-3">
-                    <form class="d-inline-block" action="search-page.html" method="post">
-                        {% comment %} <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-white border-end-0"><i class="fa fa-search"></i></span>
-                            <input type="text" class="form-control border-start-0" placeholder="Search & Enter">
-                        </div> {% endcomment %}
-                    </form>
+        <div class="app-topbar__inner">
+            <div class="app-topbar__left">
+                <div class="app-topbar__controls">
+                    <button type="button" class="sidebar-toggle-btn btn btn-sm btn-outline-secondary" data-sidebar-toggle aria-label="Basculer le menu">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary app-back-btn" onclick="window.history.back()">
+                        <i class="fa fa-arrow-left"></i>
+                        <span>{% t "back" "Retour" %}</span>
+                    </button>
                 </div>
+                <a href="{% url 'welcome_page' %}" class="app-brand">
+                    {% if site_settings.logo %}
+                    <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}">
+                    {% else %}
+                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ site_settings.site_name|default:'SuCash' }}">
+                    {% endif %}
+                    <div class="app-brand__text">
+                        <strong>{{ site_settings.site_name|default:"SuCash" }}</strong>
+                        <small>{{ user.profile.type }}</small>
+                    </div>
+                </a>
+            </div>
 
-                <!-- User Profile -->
-                <div class="dropdown d-inline-block">
-                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
-                        <i class="fa fa-user"></i>
-                        <span>{{ user.first_name }} {{ user.last_name }}</span>
-                        <i class="fa fa-angle-down"></i>
+            <div class="app-topbar__right">
+                <div class="app-topbar__tools">
+                    {% if 'chat' in accessible_sections %}
+                    <a href="{% url 'chat' %}" class="app-icon-link" title="{% t 'chat' 'Chat instantane' %}">
+                        <i class="fa fa-comments"></i>
+                        {% if chat_unread_count %}
+                        <span class="badge bg-warning text-dark">{{ chat_unread_count }}</span>
+                        {% endif %}
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-end animated fadeIn">
-                        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fa fa-user me-2"></i>Profile</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{% url 'account_logout' %}"><i class="fa fa-lock me-2"></i>Logout</a></li>
-                    </ul>
+                    {% endif %}
+
+                    {% if 'notifications' in accessible_sections or 'admin_space' in accessible_sections %}
+                    <a href="{% if user.profile.type == 'ADMIN' or user.profile.type == 'SUPERADMIN' %}{% url 'admin_notifications' %}{% else %}{% url 'notifications' %}{% endif %}" class="app-icon-link" title="{% t 'notifications' 'Notifications' %}">
+                        <i class="fa fa-bell"></i>
+                        {% if withdrawal_transactions_count %}
+                        <span class="badge bg-warning text-dark">{{ withdrawal_transactions_count }}</span>
+                        {% endif %}
+                    </a>
+                    {% endif %}
+
+                    {% if 'documents' in accessible_sections %}
+                    <a href="{% url 'site_documents' %}" class="app-icon-link" title="{% t 'documents' 'Documents' %}">
+                        <i class="fa fa-file-pdf-o"></i>
+                    </a>
+                    {% endif %}
+
+                    {% include "partials/_language_switcher.html" with switcher_id="language-select" %}
+                </div>
+
+                <div class="app-user-chip">
+                    <a href="{% url 'profile' %}">
+                        <i class="fa fa-user-circle"></i>
+                        <span>{{ user.get_full_name|default:user.email }}</span>
+                    </a>
+                    <a href="{% url 'account_logout' %}" class="app-logout-link">
+                        <i class="fa fa-sign-out"></i>
+                    </a>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
-<!-- END TOPBAR -->

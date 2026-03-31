@@ -2,11 +2,8 @@
 {% load object_operations %}
 {% load humanize %}
 {% load range_tags %}
- 
 
-
-    <!-- for the table-->
-     <style>
+<style>
 .calendar-container {
     margin: 20px 0;
 }
@@ -41,73 +38,98 @@
 .end-week {
     border-right: 2px solid #aaa;
 }
-    </style>
-        <!-- Modal du Carnet -->
 
-    <section class="wrapper main-wrapper" style=''>
-        <div class="modal fade" id="carnetModal{{r.pk}}" tabindex="-1" aria-labelledby="carnetModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-                <div class="modal-content modal-plan">
-                    <div class="modal-header modal-header-plan">
-                        <h5 class="modal-title" id="carnetModalLabel">
-                            <i class="bi bi-wallet2 me-2"></i>Mon Carnet d'Épargne
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <!-- Onglets -->
-                        {# Créer un dictionnaire des dépôts par jour #}
-                        {% with plan_context=r|get_pay_plan %}
-                        
-                        <p>Un plan de : {{ r.period }} Jours - Montant total: {{ r.amount }} SUC par jour</p>
-                            
-                        <div class="calendar-container">
-                            <div class="calendar-grid">
-                                {% for key,value in plan_context.items %}
-                                    <div class="day-cell {% if forloop.counter|divisibleby:7 %}end-week{% endif %}">
-                                        <div class="day-number">{{key}}</div>
-                                    
-                                                <div class="deposit-amount">
-                                                    {% if value > 0 %}
-                                                        payer {{ value }} gourdes
-                                                    {% endif %}
-                                                    
-                                                </div>
-                                        
+.deposit-amount.pending {
+    color: #8a6d3b;
+    background-color: #fff8e1;
+}
+
+.deposit-status {
+    margin-top: 6px;
+    font-size: 0.75em;
+    font-weight: bold;
+}
+
+.deposit-status.paid {
+    color: #2e7d32;
+}
+
+.deposit-status.pending {
+    color: #b26a00;
+}
+
+.deposit-amount.due {
+    color: #9c1c1c;
+    background-color: #fde8e8;
+}
+
+.deposit-status.due {
+    color: #b91c1c;
+}
+</style>
+
+<section class="wrapper main-wrapper" style=''>
+    <div class="modal fade" id="carnetModal{{ r.pk }}" tabindex="-1" aria-labelledby="carnetModalLabel{{ r.pk }}" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content modal-plan">
+                <div class="modal-header modal-header-plan">
+                    <h5 class="modal-title" id="carnetModalLabel{{ r.pk }}">
+                        <i class="bi bi-wallet2 me-2"></i>Mon Carnet d'Epargne
+                    </h5>
+                    <button type="button" class="close text-white border-0 bg-transparent" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    {% with plan_context=r|get_pay_plan %}
+                    <p>
+                        Plan de {{ r.period }} jours -
+                        {% if r.savings_type == 'irregular' %}
+                            paiement progressif selon la regle du plan
+                        {% else %}
+                            montant fixe de {{ r.amount }} SUC par jour
+                        {% endif %}
+                    </p>
+
+                    <div class="calendar-container">
+                        <div class="calendar-grid">
+                            {% for item in plan_context %}
+                                <div class="day-cell {% if forloop.counter|divisibleby:7 %}end-week{% endif %}">
+                                    <div class="day-number">{{ item.label }}</div>
+                                    <div class="deposit-amount {% if item.is_due %}due{% elif not item.is_paid %}pending{% endif %}">
+                                        payer {{ item.expected_amount }} SUC
                                     </div>
-                                {% endfor %}
-                            </div>
+                                    <div class="deposit-status {% if item.is_paid %}paid{% elif item.is_due %}due{% else %}pending{% endif %}">
+                                        {% if item.is_paid %}Paye{% elif item.is_due %}Du{% else %}En attente{% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
                         </div>
-                        {% endwith %}
-                        <div class="col-12">
-                            <div class="alert alert-info text-center">
-                                <i class="bi bi-info-circle me-2"></i>
-                                Merci pour votre humble confiance, le Dieu tout puissant vous bénisse.
-                            </div>
+                    </div>
+                    {% endwith %}
+
+                    <div class="col-12">
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Merci pour votre humble confiance, le Dieu tout puissant vous benisse.
                         </div>
-                                
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                            <i class="bi bi-x-circle me-1"></i> Fermer
-                        </button>
-                        
-                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i> Fermer
+                    </button>
                 </div>
             </div>
         </div>
+    </div>
 
-   
-        <script>
-            // Ici vous pouvez ajouter du JavaScript personnalisé
-            // Par exemple pour gérer les filtres ou la recherche
-            
-            document.addEventListener('DOMContentLoaded', function() {
-                // Initialiser les tooltips Bootstrap si nécessaire
-                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-                    return new bootstrap.Tooltip(tooltipTriggerEl)
-                });
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function(tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
             });
-        </script>
-    </section>
+        });
+    </script>
+</section>

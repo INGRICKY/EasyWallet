@@ -6,21 +6,24 @@
             <form method="POST">
                 {% csrf_token %}
             {% with result=t|get_agent_info %}
-           
            <div class="team-member ">
-
+            {% if result.user %}
             <div class="team-img">
-                <img class="img-fluid" src="{{result.proof_url.url}}" alt="">
+                {% if result.proof_url %}
+                <img class="img-fluid" src="{{ result.proof_url.url }}" alt="">
+                {% else %}
+                <div class="p-4 text-center text-muted">Aucune piece d'identite disponible</div>
+                {% endif %}
             </div>
 
             <div class="team-info p-3">
-                <h3>Nom: {{ result.user.first_name}} {{ result.user.last_name}}</h3>
-                <h3>CIN/NIF: {{ result.user.nif_or_cin}}</h3>
-                <h3>Telephone: {{ result.user.telephone}}</h3>
-                
+                <h3>Nom: {{ result.user.first_name }} {{ result.user.last_name }}</h3>
+                <h3>CIN/NIF: {{ result.user.nif_or_cin }}</h3>
+                <h3>Telephone: {{ result.user.telephone }}</h3>
             </div>
-           
-           
+            {% else %}
+            <div class="p-4 text-center text-muted">Informations agent non disponibles</div>
+            {% endif %}
             </div>
             <input type="hidden"  name="transaction_id" value="{{t.pk}}">
             {% endwith %}

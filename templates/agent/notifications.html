@@ -1,288 +1,398 @@
 {% extends 'agent/base.html' %}
 {% load static %}
+{% load site_text %}
+
 {% block content %}
-
-        <!-- START CONTENT -->
-        <section id="main-content" class=" ">
-            <section class="wrapper main-wrapper" style=''>
-
-                <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
-                    <div class="page-title">
-
-                        <div class="float-left">
-                            <h1 class="title">Notifications</h1> </div>
-
-                        <div class="float-right d-none">
-                            <ol class="breadcrumb">
-                                <li>
-                                    <a href="index.html"><i class="fa fa-home"></i>Home</a>
-                                </li>
-                                <li>
-                                    <a href="layout-default.html">Layouts</a>
-                                </li>
-                                <li class="active">
-                                    <strong>Default Layout</strong>
-                                </li>
-                            </ol>
-                        </div>
-
-                    </div>
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel" style="margin-bottom: 18px;">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 12px;">
+                <div>
+                    <h1 class="title" style="margin: 0;">Notifications Agent</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">Suivi des demandes, validations et retraits en attente.</p>
                 </div>
-                <div class="clearfix"></div>
+                {% if my_pocket %}
+                <span class="app-pill">Credit agent disponible: {{ my_pocket.amount|floatformat:2 }} SUC</span>
+                {% endif %}
+            </div>
 
-                <div class="col-xl-12">
-                    <section class="box ">
-                        <header class="panel_header">
-                            <h2 class="title float-left">Responsive Table</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                                <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
-                                <i class="box_close fa fa-times"></i>
+            {% if messages %}
+            <div>
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if withdrawal_transactions %}
+        <div class="app-panel" style="margin-bottom: 18px;">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 16px;">
+                <div>
+                    <h2 style="margin: 0;">Mes demandes en attente</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Choisissez votre carnet et les jours a retirer avant validation.</p>
+                </div>
+                <span class="app-pill">{{ withdrawal_transactions|length }} demande{{ withdrawal_transactions|length|pluralize }}</span>
+            </div>
+
+            <form method="get" class="filter-grid" style="margin-bottom: 18px;">
+                <div class="field-group">
+                    <label for="pending_search">Recherche</label>
+                    <input id="pending_search" type="text" name="pending_search" value="{{ agent_list_filters.pending_search }}" class="form-control" placeholder="Code, plan, montant">
+                </div>
+                <div class="field-group">
+                    <label for="pending_start_date">Date debut</label>
+                    <input id="pending_start_date" type="date" name="pending_start_date" value="{{ agent_list_filters.pending_start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="pending_end_date">Date fin</label>
+                    <input id="pending_end_date" type="date" name="pending_end_date" value="{{ agent_list_filters.pending_end_date }}" class="form-control">
+                </div>
+                <div class="app-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'agent_notifications' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Transaction</th>
+                            <th>Type</th>
+                            <th>Statut</th>
+                            <th>Montant</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in withdrawal_transactions %}
+                        <tr>
+                            <td>{{ t.pk }}</td>
+                            <td>{{ t.transaction_code|default:t.order_id }}</td>
+                            <td>{{ t.get_type_display }}</td>
+                            <td>{{ t.get_status_display }}</td>
+                            <td>{{ t.meta_data.withdrawal_dict.amount|default:"A definir" }} SUC</td>
+                            <td>{{ t.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#agentWithdrawalSelectionModal-{{ t.pk }}">
+                                    Valider et choisir le carnet
+                                </button>
+                            </td>
+                        </tr>
+                        <div class="modal fade" id="agentWithdrawalSelectionModal-{{ t.pk }}" tabindex="-1" role="dialog" aria-hidden="true">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Choix du carnet et des jours</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                    </div>
+                                    <form method="post" class="withdrawal-selection-form" data-transaction-id="{{ t.pk }}" action="{% url 'notifications' %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <input type="hidden" name="id" value="{{ t.pk }}">
+                                            <input type="hidden" name="order_id" value="{{ t.order_id }}">
+                                            <input type="hidden" name="selected_days_payload" value="[]">
+                                            <div class="form-group">
+                                                <label for="withdrawal-secret-code-agent-{{ t.pk }}"><strong>Code secret</strong></label>
+                                                <input id="withdrawal-secret-code-agent-{{ t.pk }}" type="password" name="secret_code" class="form-control" autocomplete="current-password" required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label><strong>Carnet</strong></label>
+                                                <select class="form-control withdrawal-plan-select" name="plan" required data-transaction-id="{{ t.pk }}">
+                                                    <option value="">---------</option>
+                                                    {% for plan in request.user.savings_plans.all %}
+                                                    <option value="{{ plan.id }}">{{ plan.plan_type|default:"Plan" }} - {{ plan.amount }} SUC / {{ plan.period }} jours</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="withdrawal-days-container" data-transaction-id="{{ t.pk }}">
+                                                <div class="alert alert-light">Choisissez un carnet pour voir les jours deja payes.</div>
+                                            </div>
+                                            <div class="alert alert-info">
+                                                <strong>Total a retirer :</strong>
+                                                <span class="withdrawal-total" data-transaction-id="{{ t.pk }}">0</span> SUC
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" class="btn btn-success">Envoyer a l'agent</button>
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
-                        </header>
-                        <div class="content-body">    <div class="row">
-                                <div class="col-lg-12 col-md-12 col-12">
-                                    <div class="table-responsive">
-                                        {% if my_pocket %}
-                                        <table class="table table-bordered">
-                                            <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>Nom</th>
-                                                    <th>Montant (SU)</th>
-                                                    <th>Date de creation</th>
-                                                   
-                                                
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                               
-                                                <tr>
-                                                    <th scope="row">{{my_pocket.pk}}</th>
-                                                    <td>My pocket</td>
-                                                    <td>{{my_pocket.amount}}</td>
-                                                    <td>{{my_pocket.created_at}}</td>
-                                                   
-                                                    
-                                                </tr>
-                                               
-                                               
-                                            </tbody>
-                                        </table>
-                                        {% endif %}
+                        </div>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">Aucune demande en attente.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if waiting_agent_withdrawal_transactions %}
+        <div class="app-panel" style="margin-bottom: 18px;">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 16px;">
+                <div>
+                    <h2 style="margin: 0;">Demandes deja envoyees a l'agent</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Historique des selections de carnets et jours deja transmises.</p>
+                </div>
+                <span class="app-pill">{{ waiting_agent_withdrawal_transactions|length }} envoi{{ waiting_agent_withdrawal_transactions|length|pluralize }}</span>
+            </div>
+
+            <form method="get" class="filter-grid" style="margin-bottom: 18px;">
+                <div class="field-group">
+                    <label for="sent_search">Recherche</label>
+                    <input id="sent_search" type="text" name="sent_search" value="{{ agent_list_filters.sent_search }}" class="form-control" placeholder="Code, plan, montant">
+                </div>
+                <div class="field-group">
+                    <label for="sent_start_date">Date debut</label>
+                    <input id="sent_start_date" type="date" name="sent_start_date" value="{{ agent_list_filters.sent_start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="sent_end_date">Date fin</label>
+                    <input id="sent_end_date" type="date" name="sent_end_date" value="{{ agent_list_filters.sent_end_date }}" class="form-control">
+                </div>
+                <div class="app-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'agent_notifications' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Transaction</th>
+                            <th>Carnet</th>
+                            <th>Jours</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in waiting_agent_withdrawal_transactions %}
+                        <tr>
+                            <td>{{ t.pk }}</td>
+                            <td>{{ t.transaction_code|default:t.order_id }}</td>
+                            <td>{{ t.meta_data.withdrawal_dict.plan_label|default:"Carnet choisi" }}</td>
+                            <td>{{ t.meta_data.withdrawal_dict.selected_days|join:", " }}</td>
+                            <td>{{ t.meta_data.withdrawal_dict.amount }} SUC</td>
+                            <td>{{ t.get_status_display }}</td>
+                            <td>{{ t.updated_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">Aucune demande transmise pour le moment.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="app-panel">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 16px;">
+                <div>
+                    <h2 style="margin: 0;">Retraits en attente de validation</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Demandes clients pretes a etre confirmees par l'agent.</p>
+                </div>
+                <span class="app-pill">{{ withdrawal_requests|length }} retrait{{ withdrawal_requests|length|pluralize }}</span>
+            </div>
+
+            <form method="get" class="filter-grid" style="margin-bottom: 18px;">
+                <div class="field-group">
+                    <label for="validate_search">Recherche</label>
+                    <input id="validate_search" type="text" name="validate_search" value="{{ agent_list_filters.validate_search }}" class="form-control" placeholder="Code, plan, montant">
+                </div>
+                <div class="field-group">
+                    <label for="validate_start_date">Date debut</label>
+                    <input id="validate_start_date" type="date" name="validate_start_date" value="{{ agent_list_filters.validate_start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="validate_end_date">Date fin</label>
+                    <input id="validate_end_date" type="date" name="validate_end_date" value="{{ agent_list_filters.validate_end_date }}" class="form-control">
+                </div>
+                <div class="app-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'agent_notifications' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Utilisateur</th>
+                            <th>Plan</th>
+                            <th>Jours</th>
+                            <th>Montant</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in withdrawal_requests %}
+                        <tr>
+                            <td>{{ t.pk }}</td>
+                            <td>{{ t.meta_data.withdrawal_dict.user }}</td>
+                            <td>{{ t.meta_data.withdrawal_dict.plan_label|default:"Plan non choisi" }}</td>
+                            <td>{{ t.meta_data.withdrawal_dict.selected_days|join:", " }}</td>
+                            <td>{{ t.meta_data.withdrawal_dict.amount }} SUC</td>
+                            <td>{{ t.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#agentWithdrawalModal-{{ t.pk }}">
+                                    Valider
+                                </button>
+                            </td>
+                        </tr>
+                        <div class="modal fade" id="agentWithdrawalModal-{{ t.pk }}" tabindex="-1" role="dialog" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Validation du retrait</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Plan :</strong> {{ t.meta_data.withdrawal_dict.plan_label }}</p>
+                                        <p><strong>Jours choisis :</strong> {{ t.meta_data.withdrawal_dict.selected_days|join:", " }}</p>
+                                        <p><strong>Montant total :</strong> {{ t.meta_data.withdrawal_dict.amount }} SUC</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="transaction_id" value="{{ t.pk }}">
+                                            <button type="submit" class="btn btn-success">Confirmer le retrait</button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>		
-
-                </div> <!-- End .row -->
-
-            </section>
-        </section>
-
-        <!-- END CONTENT -->
-        <div class="page-chatapi hideit">
-
-            <div class="search-bar">
-                <input type="text" placeholder="Search" class="form-control">
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">Aucun retrait en attente.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-
-            <div class="chat-wrapper">
-                <h4 class="group-head">Groups</h4>
-                <ul class="group-list list-unstyled">
-                    <li class="group-row">
-                        <div class="group-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Work</a></h4>
-                        </div>
-                    </li>
-                    <li class="group-row">
-                        <div class="group-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Friends</a></h4>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">Favourites</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_1' data-user-id='1'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clarine Vassar</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_2' data-user-id='2'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Brooks Latshaw</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_3' data-user-id='3'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clementina Brodeur</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">More Contacts</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_4' data-user-id='4'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Carri Busey</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_5' data-user-id='5'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Melissa Dock</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_6' data-user-id='6'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Verdell Rea</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_7' data-user-id='7'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Linette Lheureux</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_8' data-user-id='8'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Araceli Boatright</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_9' data-user-id='9'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clay Peskin</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_10' data-user-id='10'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Loni Tindall</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_11' data-user-id='11'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Tanisha Kimbro</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_12' data-user-id='12'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Jovita Tisdale</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
-            </div>
-
         </div>
+    </section>
+</section>
 
+{% if withdrawal_transactions %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function getFormByTransactionId(transactionId) {
+        return document.querySelector('.withdrawal-selection-form[data-transaction-id="' + transactionId + '"]');
+    }
+    function syncSelectedDays(transactionId) {
+        var container = document.querySelector('.withdrawal-days-container[data-transaction-id="' + transactionId + '"]');
+        var form = getFormByTransactionId(transactionId);
+        if (!container || !form) return [];
+        var payloadInput = form.querySelector('input[name="selected_days_payload"]');
+        var selectedDays = [];
+        container.querySelectorAll('input[name="selected_days"]:checked').forEach(function (cb) {
+            selectedDays.push(Number(cb.value));
+        });
+        if (payloadInput) payloadInput.value = JSON.stringify(selectedDays);
+        return selectedDays;
+    }
+    function updateTotal(transactionId) {
+        var container = document.querySelector('.withdrawal-days-container[data-transaction-id="' + transactionId + '"]');
+        var totalNode = document.querySelector('.withdrawal-total[data-transaction-id="' + transactionId + '"]');
+        if (!container || !totalNode) return;
+        syncSelectedDays(transactionId);
+        var total = 0;
+        container.querySelectorAll('input[name="selected_days"]:checked').forEach(function (cb) {
+            total += Number(cb.dataset.amount || cb.getAttribute('data-amount') || 0);
+        });
+        totalNode.textContent = Number.isFinite(total) ? total : 0;
+    }
+    function loadDays(transactionId, planId) {
+        var container = document.querySelector('.withdrawal-days-container[data-transaction-id="' + transactionId + '"]');
+        var totalNode = document.querySelector('.withdrawal-total[data-transaction-id="' + transactionId + '"]');
+        if (!container || !totalNode) return;
+        totalNode.textContent = '0';
+        if (!planId) {
+            container.innerHTML = '<div class="alert alert-light">Choisissez un carnet pour voir les jours deja payes.</div>';
+            var form = getFormByTransactionId(transactionId);
+            if (form) {
+                var pi = form.querySelector('input[name="selected_days_payload"]');
+                if (pi) pi.value = '[]';
+            }
+            return;
+        }
+        var url = "{% url 'api_withdrawable_days' 0 %}".replace('/0/', '/' + planId + '/');
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data.days || !data.days.length) {
+                    container.innerHTML = '<div class="alert alert-warning">Aucun jour disponible pour ce carnet.</div>';
+                    return;
+                }
+                var html = '<div class="form-group"><label><strong>Jours deja payes disponibles</strong></label><div class="row">';
+                data.days.forEach(function (item) {
+                    html += '<div class="col-md-4 col-12 mb-2"><label class="d-block border rounded p-2">' +
+                        '<input type="checkbox" name="selected_days" value="' + item.day + '" data-amount="' + (item.amount || item.expected_amount || 0) + '">' +
+                        ' Jour ' + item.day + ' - ' + (item.amount || item.expected_amount || 0) + ' SUC</label></div>';
+                });
+                html += '</div></div>';
+                container.innerHTML = html;
+            })
+            .catch(function () {
+                container.innerHTML = '<div class="alert alert-danger">Impossible de charger les jours disponibles.</div>';
+            });
+    }
+    document.querySelectorAll('.withdrawal-plan-select').forEach(function (select) {
+        select.addEventListener('change', function () {
+            loadDays(select.dataset.transactionId, select.value);
+        });
+    });
+    document.querySelectorAll('.withdrawal-days-container').forEach(function (container) {
+        container.addEventListener('change', function (e) {
+            if (e.target && (e.target.name === 'selected_days' || e.target.name === 'selected_days[]')) {
+                updateTotal(container.dataset.transactionId);
+            }
+        });
+    });
+    document.querySelectorAll('.withdrawal-selection-form').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var selectedDays = syncSelectedDays(form.dataset.transactionId);
+            if (!selectedDays.length) {
+                window.alert('Choisissez au moins un jour.');
+                return;
+            }
+            form.submit();
+        });
+    });
+});
+</script>
+{% endif %}
 
-        <div class="chatapi-windows ">
+<style>
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
 
-
-        </div>   
-     </div>
- 
-
-
-
-
-
-
-
+@media (max-width: 992px) {
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 {% endblock %}

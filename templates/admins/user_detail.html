@@ -1,0 +1,183 @@
+{% extends 'admins/base.html' %}
+{% load static %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper">
+        <div class="profile-shell" style="padding: 24px; margin-bottom: 20px;">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 20px;">
+                <div class="app-actions">
+                    {% if selected_user.identity_photo %}
+                    <img src="{{ selected_user.identity_photo.url }}" class="user-avatar" alt="{{ selected_user.get_full_name|default:selected_user.email }}" style="width: 84px; height: 84px;">
+                    {% else %}
+                    <img src="{% static 'assets/images/logo-suc.jpg' %}" class="user-avatar" alt="{{ selected_user.get_full_name|default:selected_user.email }}" style="width: 84px; height: 84px;">
+                    {% endif %}
+                    <div>
+                        <h1 class="title" style="margin: 0;">{{ selected_user.first_name }} {{ selected_user.last_name }}</h1>
+                        <p class="app-muted" style="margin: 6px 0 0;">{{ selected_user.email }} | {{ selected_user.profile.type|default:"USER" }}</p>
+                    </div>
+                </div>
+                <div class="app-actions">
+                    <a href="{% url 'chat' %}?user={{ selected_user.id }}" class="btn btn-primary">Ouvrir le chat</a>
+                    <a href="{% url 'user_list' %}" class="btn btn-light">Retour a la liste</a>
+                </div>
+            </div>
+
+            <div class="app-grid cols-4">
+                <div class="summary-card">
+                    <h3>{{ stats.savings_balance|floatformat:2 }} SUC</h3>
+                    <p>Solde epargne courant</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ stats.account_balance|floatformat:2 }} SUC</h3>
+                    <p>Solde portefeuille</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ stats.total_deposit_amount|floatformat:2 }} SUC</h3>
+                    <p>Total depose</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ stats.total_withdrawal_amount|floatformat:2 }} SUC</h3>
+                    <p>Total retire</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ stats.total_transfer_amount|floatformat:2 }} SUC</h3>
+                    <p>Total des transferts</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ stats.plans_count }}</h3>
+                    <p>Plans enregistres</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ stats.active_plans_count }}</h3>
+                    <p>Plans actifs</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ stats.completed_plans_count }}</h3>
+                    <p>Plans termines</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-grid cols-3" style="margin-bottom: 20px;">
+            <div class="app-card">
+                <h3 style="margin-top: 0;">Identite</h3>
+                <p><strong>Telephone:</strong> {{ selected_user.telephone }}</p>
+                <p><strong>NIF/CIN:</strong> {{ selected_user.nif_or_cin }}</p>
+                <p><strong>Date d'inscription:</strong> {{ selected_user.date_joined|date:"Y-m-d H:i" }}</p>
+                <p><strong>Derniere connexion:</strong> {{ selected_user.last_login|date:"Y-m-d H:i"|default:"Jamais" }}</p>
+            </div>
+            <div class="app-card">
+                <h3 style="margin-top: 0;">Acces et roles</h3>
+                <p><strong>Role:</strong> {{ selected_user.profile.type|default:"USER" }}</p>
+                <p><strong>Staff:</strong> {{ selected_user.is_staff|yesno:"Oui,Non" }}</p>
+                <p><strong>Superuser:</strong> {{ selected_user.is_superuser|yesno:"Oui,Non" }}</p>
+                {% if admin_pocket %}
+                <p><strong>Pocket admin:</strong> {{ admin_pocket.amount|floatformat:2 }} SUC</p>
+                {% endif %}
+                {% if agent_pocket %}
+                <p><strong>Pocket agent:</strong> {{ agent_pocket.amount|floatformat:2 }} SUC</p>
+                {% endif %}
+            </div>
+            <div class="app-card">
+                <h3 style="margin-top: 0;">Pieces</h3>
+                <p>
+                    <strong>Photo d'identite:</strong>
+                    {% if selected_user.identity_photo %}
+                    <a href="{{ selected_user.identity_photo.url }}" target="_blank">Consulter</a>
+                    {% else %}
+                    Non fournie
+                    {% endif %}
+                </p>
+                <p>
+                    <strong>Document officiel:</strong>
+                    {% if selected_user.id_document_photo %}
+                    <a href="{{ selected_user.id_document_photo.url }}" target="_blank">Consulter</a>
+                    {% else %}
+                    Non fourni
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="app-panel" style="margin-bottom: 20px;">
+            <h2 style="margin-top: 0;">Plans recents</h2>
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Plan</th>
+                            <th>Type</th>
+                            <th>Montant</th>
+                            <th>Balance</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plan in plans %}
+                        <tr>
+                            <td>#{{ plan.id }}</td>
+                            <td>{{ plan.plan_type|default:plan.get_savings_type_display }}</td>
+                            <td>{{ plan.get_savings_type_display }}</td>
+                            <td>{{ plan.amount }} / {{ plan.period }} jours</td>
+                            <td>{{ plan.balance|floatformat:2 }} SUC</td>
+                            <td>{% if plan.is_end %}Termine{% elif plan.is_active %}Actif{% else %}En attente{% endif %}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6">Aucun plan enregistre pour cet utilisateur.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="app-panel">
+            <h2 style="margin-top: 0;">Transactions recentes</h2>
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Type</th>
+                            <th>Statut</th>
+                            <th>Montant</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in recent_transactions %}
+                        <tr>
+                            <td>{{ transaction.transaction_code|default:transaction.order_id }}</td>
+                            <td>{{ transaction.get_type_display }}</td>
+                            <td>{{ transaction.get_status_display }}</td>
+                            <td>
+                                {% if transaction.meta_data.deposit_dict.amount %}
+                                {{ transaction.meta_data.deposit_dict.batch_total_amount|default:transaction.meta_data.deposit_dict.amount }}
+                                {% elif transaction.meta_data.withdrawal_dict.amount %}
+                                {{ transaction.meta_data.withdrawal_dict.amount }}
+                                {% elif transaction.meta_data.transfer_dict.amount %}
+                                {{ transaction.meta_data.transfer_dict.amount }}
+                                {% elif transaction.meta_data.payroll_dict.amount %}
+                                {{ transaction.meta_data.payroll_dict.amount }}
+                                {% else %}
+                                0
+                                {% endif %}
+                                SUC
+                            </td>
+                            <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5">Aucune transaction recente.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

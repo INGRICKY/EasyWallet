@@ -50,6 +50,8 @@ class ProfileAdmin(admin.ModelAdmin):
 
 
 def _register(model, admin_class):
+    if model in admin.site._registry:
+        admin.site.unregister(model)
     admin.site.register(model, admin_class)
 
 

@@ -1,0 +1,35 @@
+{% extends 'admins/base.html' %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <h1 class="title">Pockets admin</h1>
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Admin</th>
+                            <th>Solde</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pocket in pockets %}
+                        <tr>
+                            <td>{{ pocket.id }}</td>
+                            <td>{{ pocket.user.get_full_name|default:pocket.user.email }}</td>
+                            <td>{{ pocket.amount }} SUC</td>
+                            <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4">Aucun pocket admin disponible.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

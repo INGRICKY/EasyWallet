@@ -3,24 +3,22 @@
 {% load crispy_forms_tags %}
 {% block content %}
 
-<!-- START CONTENT -->
 <section id="main-content" class=" ">
     <section class="wrapper main-wrapper" style=''>
-
         <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
             <div class="page-title">
                 <div class="float-left">
-                    <h1 class="title">Espace Agent</h1>  
+                    <h1 class="title">Espace Agent</h1>
                 </div>
             </div>
         </div>
-        
+
         <div class="clearfix"></div>
 
         <div class="col-xl-12 col-lg-12 col-12 col-md-12">
             <section class="box ">
                 <header class="panel_header">
-                    <h2 class="title float-left">Effectuer une recharge</h2>
+                    <h2 class="title float-left">Effectuer une recharge utilisateur</h2>
                     <div class="actions panel_actions float-right">
                         <i class="box_toggle fa fa-chevron-down"></i>
                         <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
@@ -29,157 +27,282 @@
                 </header>
 
                 <div class="content-body">
-                    <div class="row">
-                        <div class="col-lg-8 col-md-9 col-10">
-                            <div id="deposit-app">
-                                <form method="POST" @submit.prevent="submitForm">
-                                    {% csrf_token %}
-                                    
-                                    <!-- Plan Selection -->
-                                    <div class="form-group">
-                                        <label for="plan" class="requiredField">
-                                            Plan<span class="asteriskField">*</span>
-                                        </label>
-                                        <select 
-                                            name="plan" 
-                                            id="plan" 
-                                            class="form-control" 
-                                            v-model="selectedPlanId"
-                                            @change="onPlanChange"
-                                            required
-                                        >
-                                            <option value="">---------</option>
-                                            <option v-for="plan in availablePlans" :value="plan.id" :key="plan.id">
-                                                [[ plan.display_text ]]
-                                            </option>
-                                        </select>
+                    <div id="deposit-app">
+                        <div class="alert alert-info">
+                            <strong>Carnets actives par cet agent :</strong> <span id="agent-book-activations-count">{{ agent_book_activations_count }}</span>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-5 col-12 mb-3">
+                                <label><strong>Recherche utilisateur</strong></label>
+                                <input type="text" class="form-control" v-model="userSearch" placeholder="Nom, email, telephone">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Choix</th>
+                                        <th>Utilisateur</th>
+                                        <th>Email</th>
+                                        <th>Telephone</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="user in filteredUsers" :key="user.id" :class="{ 'table-primary': isSelectedUser(user) }">
+                                        <td>
+                                            <button type="button" class="btn btn-sm" :class="isSelectedUser(user) ? 'btn-primary' : 'btn-outline-primary'" @click="selectUser(user)">
+                                                [[ isSelectedUser(user) ? 'Selectionne' : 'Choisir' ]]
+                                            </button>
+                                        </td>
+                                        <td>[[ user.full_name ]]</td>
+                                        <td>[[ user.email ]]</td>
+                                        <td>[[ user.telephone || '-' ]]</td>
+                                    </tr>
+                                    <tr v-if="!filteredUsers.length">
+                                        <td colspan="4" class="text-center">Aucun utilisateur trouve.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div v-if="selectedUser">
+                            <div class="row mb-3">
+                                <div class="col-md-4 col-12 mb-3">
+                                    <label><strong>Recherche plan</strong></label>
+                                    <input type="text" class="form-control" v-model="planFilters.search" placeholder="Plan, montant, duree">
+                                </div>
+                                <div class="col-md-3 col-12 mb-3">
+                                    <label><strong>Type</strong></label>
+                                    <select class="form-control" v-model="planFilters.savings_type">
+                                        <option value="">Tous</option>
+                                        <option value="regular">Regular</option>
+                                        <option value="irregular">Irregular</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 col-12 mb-3">
+                                    <label><strong>Statut</strong></label>
+                                    <select class="form-control" v-model="planFilters.status">
+                                        <option value="">Tous</option>
+                                        <option value="active">Actif</option>
+                                        <option value="inactive">Inactif</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 col-12 mb-3 d-flex align-items-end">
+                                    <button type="button" class="btn btn-light btn-block" @click="resetPlanFilters">Reinitialiser</button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive mb-4">
+                                <table class="table table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Choix</th>
+                                            <th>Plan</th>
+                                            <th>Type</th>
+                                            <th>Montant</th>
+                                            <th>Duree</th>
+                                            <th>Solde</th>
+                                            <th>Reste</th>
+                                            <th>Carnet</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="plan in filteredPlans" :key="plan.id" :class="{ 'table-primary': isSelectedPlan(plan) }">
+                                            <td>
+                                                <button type="button" class="btn btn-sm" :class="isSelectedPlan(plan) ? 'btn-primary' : 'btn-outline-primary'" @click="selectPlan(plan)">
+                                                    [[ isSelectedPlan(plan) ? 'Selectionne' : 'Choisir' ]]
+                                                </button>
+                                            </td>
+                                            <td>[[ plan.plan_type || ('Plan ' + plan.id) ]]</td>
+                                            <td>[[ plan.savings_type_display ]]</td>
+                                            <td>[[ plan.amount ]] SUC</td>
+                                            <td>[[ plan.period ]] jours</td>
+                                            <td>[[ plan.balance ]] SUC</td>
+                                            <td>[[ plan.remaining_amount ]] SUC</td>
+                                            <td>[[ plan.book_price ]] SUC</td>
+                                            <td>
+                                                <span :class="plan.is_active ? 'text-success' : 'text-warning'">
+                                                    [[ plan.is_active ? 'Actif' : 'Carnet non paye' ]]
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr v-if="!filteredPlans.length">
+                                            <td colspan="9" class="text-center">Aucun plan trouve pour cet utilisateur.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <form method="POST" @submit.prevent="submitForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="selected_user" :value="selectedUserId">
+                            <input type="hidden" name="plan" :value="selectedPlanId">
+                            <input type="hidden" name="payment_mode" :value="formData.payment_mode">
+
+                            <div class="card mt-3" v-if="selectedPlan">
+                                <div class="card-body">
+                                    <h6 class="card-title">Plan selectionne</h6>
+                                    <p><strong>Utilisateur :</strong> [[ selectedUser ? selectedUser.full_name : '' ]]</p>
+                                    <p><strong>Plan :</strong> [[ selectedPlan.plan_type || ('Plan ' + selectedPlan.id) ]]</p>
+                                    <p><strong>Montant journalier :</strong> [[ selectedPlan.amount ]] SUC</p>
+                                    <p><strong>Duree :</strong> [[ selectedPlan.period ]] jours</p>
+                                    <p><strong>Total :</strong> [[ selectedPlan.total_amount ]] SUC</p>
+                                    <p><strong>Reste :</strong> [[ selectedPlan.remaining_amount ]] SUC</p>
+                                    <p><strong>Jours dus :</strong> [[ selectedPlan.due_days_count || 0 ]]</p>
+                                    <p><strong>Jours a recharger :</strong> [[ selectedPlan.pending_days_count || 0 ]]</p>
+                                    <p v-if="selectedPlan.next_due_day"><strong>Prochain jour du :</strong> [[ selectedPlan.next_due_day ]] ([[ selectedPlan.next_due_amount ]] SUC)</p>
+                                    <p v-if="selectedPlan.next_recharge_day"><strong>Prochain jour a recharger :</strong> [[ selectedPlan.next_recharge_day ]] ([[ selectedPlan.next_recharge_amount ]] SUC)</p>
+                                    <p><strong>Carnet a payer :</strong> [[ selectedPlan.book_price ]] SUC</p>
+                                </div>
+                            </div>
+
+                            <div class="card mt-3" v-if="selectedPlan">
+                                <div class="card-body">
+                                    <h6 class="card-title">Type d'operation</h6>
+                                    <div class="row">
+                                        <div class="col-md-6 col-12 mb-3">
+                                            <button
+                                                type="button"
+                                                class="btn btn-block text-left"
+                                                :class="isDueDayMode ? 'btn-primary' : 'btn-outline-primary'"
+                                                :disabled="!hasDueDays"
+                                                @click="setPaymentMode('due_day')"
+                                            >
+                                                <strong>Payer un jour du</strong><br>
+                                                <small>Regler uniquement le prochain jour attendu.</small>
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6 col-12 mb-3">
+                                            <button
+                                                type="button"
+                                                class="btn btn-block text-left"
+                                                :class="!isDueDayMode ? 'btn-primary' : 'btn-outline-primary'"
+                                                :disabled="!hasRechargeDays"
+                                                @click="setPaymentMode('recharge')"
+                                            >
+                                                <strong>Faire une recharge</strong><br>
+                                                <small>Continuer avec une recharge normale sur le plan.</small>
+                                            </button>
+                                        </div>
                                     </div>
-                                    
-                                    <!-- Amount Field -->
+                                </div>
+                            </div>
+
+                            <div class="row mt-3" v-if="selectedPlan">
+                                <div class="col-md-4 col-12">
                                     <div class="form-group">
                                         <label for="amount" class="requiredField">
-                                            Amount<span class="asteriskField">*</span>
+                                            [[ amountLabel ]]<span class="asteriskField">*</span>
                                         </label>
-                                        <select 
-                                            name="amount" 
-                                            id="amount" 
-                                            class="form-control" 
-                                            v-model="formData.amount"
-                                            :disabled="!selectedPlan"
-                                            required
-                                        >
-                                            <option value="">---------</option>
-                                            <option v-for="amountOption in amountOptions" :value="amountOption" :key="amountOption">
-                                                [[ amountOption ]] SUC
-                                            </option>
-                                        </select>
-                                        <small class="text-muted" v-if="selectedPlan">
-                                            Plan amount: [[ selectedPlan.amount ]] SUC
-                                        </small>
-                                        <small class="text-info" v-if="selectedPlan && selectedPlan.savings_type === 'irregular' && getExpectedAmountForNextDeposit()">
-                                            Next expected amount: [[ getExpectedAmountForNextDeposit().amount ]] SUC (Day [[ getExpectedAmountForNextDeposit().day ]])
-                                        </small>
+                                        <input type="number" min="1" name="amount" id="amount" class="form-control" v-model="formData.amount" :readonly="amountReadonly" required>
                                     </div>
-                                    
-                                    <!-- Payment Times -->
+                                </div>
+                                <div class="col-md-4 col-12">
                                     <div class="form-group">
                                         <label for="payment_times" class="requiredField">
-                                            Payment Times<span class="asteriskField">*</span>
+                                            [[ paymentTimesLabel ]]<span class="asteriskField">*</span>
                                         </label>
-                                        <select 
-                                            name="payment_times" 
-                                            id="payment_times" 
-                                            class="form-control" 
-                                            v-model="formData.payment_times"
-                                            :disabled="!selectedPlan"
-                                            required
-                                        >
-                                            <option value="">---------</option>
-                                            <option v-for="time in paymentTimesOptions" :value="time" :key="time">
-                                                [[ time ]] time(s)
-                                            </option>
-                                        </select>
-                                        <small class="text-info" v-if="selectedPlan && formData.payment_times">
-                                            Total: [[ formData.amount * formData.payment_times ]] SUC
-                                        </small>
+                                        <input type="number" min="1" :max="paymentTimesMax" name="payment_times" id="payment_times" class="form-control" v-model="formData.payment_times" :readonly="paymentTimesReadonly" required>
                                     </div>
+                                </div>
+                                <div class="col-md-4 col-12">
+                                    <div class="form-group">
+                                        <label><strong>[[ totalLabel ]]</strong></label>
+                                        <input type="text" class="form-control" :value="totalDepositAmount + ' SUC'" disabled>
+                                    </div>
+                                </div>
+                            </div>
 
-                                    <!-- Fees Field -->
-                                    <div class="form-group" v-if="showFees">
-                                        <label for="fees">Fees d'activations</label>
-                                        <input 
-                                            type="number" 
-                                            name="fees" 
-                                            id="fees" 
-                                            class="form-control" 
-                                            v-model="formData.fees"
-                                            :placeholder="'Required fee: ' + calculatedFees"
-                                        >
-                                        <small class="text-muted">
-                                            Required fee: [[ calculatedFees ]] SUC
-                                        </small>
-                                        <small class="text-danger" v-if="errors.fees">
-                                            [[ errors.fees ]]
-                                        </small>
-                                    </div>
+                            <div class="alert alert-info mt-3" v-if="selectedPlan && selectedPlan.savings_type === 'irregular'">
+                                <strong>Apercu plan irregulier :</strong>
+                                <span v-if="isDueDayMode">
+                                    jour [[ irregularSummary.startDay ]], montant [[ irregularSummary.total ]] SUC.
+                                </span>
+                                <span v-else>
+                                    du jour [[ irregularSummary.startDay ]] au jour [[ irregularSummary.endDay ]],
+                                    total a payer [[ irregularSummary.total ]] SUC.
+                                </span>
+                            </div>
 
-                                    <!-- Plan Information -->
-                                    <div class="card mt-3" v-if="selectedPlan">
-                                        <div class="card-body">
-                                            <h6 class="card-title">Plan Information</h6>
-                                            <p><strong>Type:</strong> [[ selectedPlan.savings_type_display ]]</p>
-                                            <p><strong>Period:</strong> [[ selectedPlan.period ]] days</p>
-                                            <p><strong>Amount per day:</strong> [[ selectedPlan.amount ]] SUC</p>
-                                            <p><strong>Total Plan Amount:</strong> [[ selectedPlan.total_amount ]] SUC</p>
-                                            <p><strong>Current Balance:</strong> [[ selectedPlan.balance ]] SUC</p>
-                                            <p><strong>Remaining:</strong> [[ selectedPlan.remaining_amount ]] SUC</p>
-                                            
-                                            <!-- Show next expected amount for irregular plans -->
-                                            <p v-if="selectedPlan.savings_type === 'irregular'">
-                                                <strong>Next Expected Amount:</strong> 
-                                                [[ getExpectedAmountForNextDeposit() ? getExpectedAmountForNextDeposit().amount + ' SUC (Day ' + getExpectedAmountForNextDeposit().day + ')' : 'Calculating...' ]]
-                                            </p>
-                                            
-                                            <p><strong>Status:</strong> 
-                                                <span :class="selectedPlan.is_active ? 'text-success' : 'text-warning'">
-                                                    [[ selectedPlan.is_active ? 'Active' : 'Inactive' ]]
-                                                </span>
-                                            </p>
-                                        </div>
-                                    </div>
+                            <div class="alert alert-info mt-3" v-if="selectedPlan && isDueDayMode && selectedPlan.savings_type !== 'irregular'">
+                                <strong>Jour du a regler :</strong>
+                                jour [[ currentDueDay ]], montant [[ currentDueAmount ]] SUC.
+                            </div>
 
-                                    <!-- Deposit History -->
-                                    <div class="card mt-3" v-if="selectedPlan && depositHistory.length > 0">
-                                        <div class="card-body">
-                                            <h6 class="card-title">Deposit History</h6>
-                                            <div v-for="deposit in depositHistory" :key="deposit.id" class="mb-2">
-                                                <small>[[ deposit.amount ]] SUC × [[ deposit.payment_times ]] = [[ deposit.total_amount ]] SUC on [[ deposit.created_at ]]</small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <button type="submit" class="btn btn-primary btn-block mt-3" :disabled="isSubmitting">
-                                        [[ isSubmitting ? 'Processing...' : 'Envoyer' ]]
-                                    </button>
+                            <div class="alert alert-warning mt-3" v-if="selectedPlan && !selectedPlan.is_active">
+                                Ce plan n'est pas encore actif.
+                                <span v-if="!selectedPlan.book_fee_paid">Le carnet de [[ selectedPlan.book_price ]] SUC doit etre paye avant cette operation.</span>
+                                <span v-else>Le carnet a ete paye. Vous pouvez maintenant continuer.</span>
+                            </div>
 
-                                    <!-- Errors -->
-                                    <div class="alert alert-danger mt-3" v-if="errors.non_field_errors">
-                                        [[ errors.non_field_errors ]]
+                            <div class="alert alert-warning mt-3" v-if="selectedPlan && isDueDayMode && !hasDueDays">
+                                Aucun jour du n'est disponible pour ce plan.
+                            </div>
+
+                            <div class="alert alert-warning mt-3" v-if="selectedPlan && !isDueDayMode && !hasRechargeDays">
+                                Aucun jour a recharger n'est disponible pour ce plan.
+                            </div>
+
+                            <button
+                                type="button"
+                                class="btn btn-warning btn-block mt-3"
+                                v-if="selectedPlan && !selectedPlan.is_active && !selectedPlan.book_fee_paid"
+                                :disabled="isSubmitting"
+                                @click="openBookPaymentModal"
+                            >
+                                Payer le carnet
+                            </button>
+
+                            <button type="submit" class="btn btn-primary btn-block mt-3" :disabled="isSubmitting || !selectedPlan || !canSubmitRecharge">
+                                [[ isSubmitting ? 'Processing...' : submitLabel ]]
+                            </button>
+
+                            <div class="alert alert-danger mt-3" v-if="errors.selected_user">
+                                [[ errors.selected_user ]]
+                            </div>
+                            <div class="alert alert-danger mt-3" v-if="errors.non_field_errors">
+                                [[ errors.non_field_errors ]]
+                            </div>
+                        </form>
+
+                        <div class="modal fade" id="bookPaymentModal" tabindex="-1" role="dialog" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Paiement du carnet</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
                                     </div>
-                                </form>
+                                    <div class="modal-body" v-if="selectedPlan">
+                                        <p>L'utilisateur doit payer le carnet avant cette operation.</p>
+                                        <p><strong>Utilisateur :</strong> [[ selectedUser ? selectedUser.full_name : '' ]]</p>
+                                        <p><strong>Plan :</strong> [[ selectedPlan.plan_type || ('Plan ' + selectedPlan.id) ]]</p>
+                                        <p><strong>Montant du carnet :</strong> [[ selectedPlan.book_price ]] SUC</p>
+                                        <p><strong>Operation prevue :</strong> [[ submitLabel ]]</p>
+                                        <p><strong>Montant prevu :</strong> [[ totalDepositAmount ]] SUC</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-light" data-dismiss="modal">Annuler</button>
+                                        <button type="button" class="btn btn-primary" @click="confirmBookPayment">
+                                            Confirmer paiement + operation
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
         </div>
-
     </section>
 </section>
 
-<!-- Include Vue.js -->
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-
 <script>
 const { createApp } = Vue;
 
@@ -188,339 +311,454 @@ createApp({
     data() {
         return {
             isSubmitting: false,
-            selectedPlanId: '',
-            selectedPlan: null,
+            users: [],
             availablePlans: [],
+            userSearch: '',
+            selectedUser: null,
+            selectedUserId: '',
+            selectedPlan: null,
+            selectedPlanId: '',
             formData: {
+                payment_mode: 'recharge',
                 amount: '',
                 payment_times: '',
                 fees: ''
             },
-            depositHistory: [],
+            planFilters: {
+                search: '',
+                savings_type: '',
+                status: ''
+            },
             errors: {
+                selected_user: '',
                 amount: '',
-                fees: '',
                 non_field_errors: ''
             }
         }
     },
     computed: {
-        amountOptions() {
-            if (!this.selectedPlan) return [];
-            
-            const plan = this.selectedPlan;
-            
-            // Regular plan: fixed amounts 5-200 in increments of 5
-            if (plan.savings_type === 'regular') {
-                return Array.from({length: 40}, (_, i) => (i + 1) * 5)
-                    .filter(amount => amount >= 5 && amount <= 200);
-            }
-            // Irregular plan options based on period
-            else if (plan.savings_type === 'irregular') {
-                if (plan.period === 100) {
-                    return [1, 2, 4, 5, 6, 8, 10];
-                } else if (plan.period === 30) {
-                    return [10, 20, 30];
-                }
-            }
-            
-            return [];
+        filteredUsers() {
+            const search = this.userSearch.trim().toLowerCase();
+            return this.users.filter((user) => {
+                if (!search) return true;
+                return [user.full_name, user.email, user.telephone || ''].join(' ').toLowerCase().includes(search);
+            });
         },
-        paymentTimesOptions() {
-            if (!this.selectedPlan || !this.formData.amount) return [];
-            
-            const maxTimes = Math.floor(this.selectedPlan.remaining_amount / this.formData.amount);
-            return Array.from({length: Math.min(maxTimes, 10)}, (_, i) => i + 1);
-        },
-        showFees() {
-            return this.selectedPlan && !this.selectedPlan.is_active;
-        },
-        calculatedFees() {
-            if (!this.selectedPlan) return 0;
-            const plan = this.selectedPlan;
-            return Math.ceil((plan.amount * plan.period * 500) / 50500) * 2;
+        filteredPlans() {
+            const search = this.planFilters.search.trim().toLowerCase();
+            return this.availablePlans.filter((plan) => {
+                const matchesSearch = !search || [
+                    plan.plan_type || '',
+                    plan.savings_type_display,
+                    String(plan.amount),
+                    String(plan.period)
+                ].join(' ').toLowerCase().includes(search);
+
+                const matchesType = !this.planFilters.savings_type || plan.savings_type === this.planFilters.savings_type;
+                const matchesStatus = !this.planFilters.status ||
+                    (this.planFilters.status === 'active' && plan.is_active) ||
+                    (this.planFilters.status === 'inactive' && !plan.is_active);
+
+                return matchesSearch && matchesType && matchesStatus;
+            });
         },
         totalDepositAmount() {
-            if (!this.formData.amount || !this.formData.payment_times) return 0;
-            return this.formData.amount * this.formData.payment_times;
-        }
-    },
-    watch: {
-        'formData.amount'() {
-            this.formData.payment_times = '';
-            this.clearErrors();
+            if (this.isDueDayMode) {
+                return this.currentDueAmount;
+            }
+            if (this.selectedPlan && this.selectedPlan.savings_type === 'irregular') {
+                return this.irregularSummary.total;
+            }
+            const amount = Number(this.formData.amount || 0);
+            const paymentTimes = Number(this.formData.payment_times || 0);
+            return amount * paymentTimes;
         },
-        'selectedPlanId'() {
-            this.clearErrors();
-            this.formData.amount = '';
-            this.formData.payment_times = '';
-            this.formData.fees = '';
+        currentDueDay() {
+            if (!this.selectedPlan) {
+                return null;
+            }
+            return Number(this.selectedPlan.next_due_day || 0) || null;
+        },
+        currentDueAmount() {
+            if (!this.selectedPlan) {
+                return 0;
+            }
+            if (this.selectedPlan.savings_type === 'irregular') {
+                return Number(this.selectedPlan.next_due_amount || 0);
+            }
+            return this.currentDueDay ? Number(this.selectedPlan.amount || 0) : 0;
+        },
+        currentRechargeDay() {
+            if (!this.selectedPlan) {
+                return null;
+            }
+            return Number(this.selectedPlan.next_recharge_day || 0) || null;
+        },
+        currentRechargeAmount() {
+            if (!this.selectedPlan) {
+                return 0;
+            }
+            if (this.selectedPlan.savings_type === 'irregular') {
+                return Number(this.selectedPlan.next_recharge_amount || 0);
+            }
+            return this.currentRechargeDay ? Number(this.selectedPlan.amount || 0) : Number(this.selectedPlan.amount || 0);
+        },
+        hasDueDays() {
+            return !!(this.selectedPlan && Number(this.selectedPlan.due_days_count || 0) > 0);
+        },
+        hasRechargeDays() {
+            return !!(this.selectedPlan && Number(this.selectedPlan.pending_days_count || 0) > 0);
+        },
+        paymentTimesMax() {
+            if (!this.selectedPlan) {
+                return null;
+            }
+            return this.isDueDayMode ? 1 : Number(this.selectedPlan.pending_days_count || 0) || null;
+        },
+        irregularSummary() {
+            if (!this.selectedPlan || this.selectedPlan.savings_type !== 'irregular') {
+                return { startDay: 0, endDay: 0, total: 0 };
+            }
+            const baseAmount = Number(this.selectedPlan.amount || 0);
+            const startDay = Number(this.isDueDayMode ? (this.currentDueDay || 1) : (this.currentRechargeDay || 1));
+            const numberOfDays = Number(this.formData.payment_times || 0);
+            if (!numberOfDays) {
+                return { startDay, endDay: startDay - 1, total: 0 };
+            }
+            const endDay = startDay + numberOfDays - 1;
+            let total = 0;
+            for (let dayNumber = startDay; dayNumber <= endDay; dayNumber += 1) {
+                total += baseAmount * dayNumber;
+            }
+            return { startDay, endDay, total };
+        },
+        bookPaymentValidated() {
+            if (!this.selectedPlan) {
+                return false;
+            }
+            return this.selectedPlan.book_fee_paid || Number(this.formData.fees || 0) === Number(this.selectedPlan.book_price || 0);
+        },
+        isDueDayMode() {
+            return this.formData.payment_mode === 'due_day';
+        },
+        amountReadonly() {
+            if (!this.selectedPlan) {
+                return false;
+            }
+            return this.selectedPlan.savings_type === 'irregular' || this.isDueDayMode;
+        },
+        paymentTimesReadonly() {
+            return this.isDueDayMode;
+        },
+        amountLabel() {
+            if (!this.selectedPlan) {
+                return 'Montant';
+            }
+            if (this.isDueDayMode) {
+                return 'Montant du jour du';
+            }
+            return this.selectedPlan.savings_type === 'irregular' ? 'Montant du prochain jour a recharger' : 'Montant';
+        },
+        paymentTimesLabel() {
+            if (this.isDueDayMode) {
+                return 'Nombre de jours dus';
+            }
+            if (!this.selectedPlan) {
+                return 'Nombre de fois';
+            }
+            return this.selectedPlan.savings_type === 'irregular' ? 'Nombre de jours a payer' : 'Nombre de fois';
+        },
+        totalLabel() {
+            return this.isDueDayMode ? 'Total jour du' : (this.selectedPlan && this.selectedPlan.savings_type === 'irregular' ? 'Total a payer' : 'Total recharge');
+        },
+        submitLabel() {
+            return this.isDueDayMode ? 'Payer le jour du' : 'Recharger';
+        },
+        canSubmitRecharge() {
+            if (!this.selectedPlan) {
+                return false;
+            }
+            if (this.isDueDayMode && !this.hasDueDays) {
+                return false;
+            }
+            if (!this.isDueDayMode && !this.hasRechargeDays) {
+                return false;
+            }
+            if (this.selectedPlan.is_active) {
+                return true;
+            }
+            return this.bookPaymentValidated;
         }
     },
     methods: {
+        getCSRFToken() {
+            const tokenInput = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (tokenInput && tokenInput.value) {
+                return tokenInput.value;
+            }
+
+            const csrfCookie = document.cookie
+                .split('; ')
+                .find((row) => row.startsWith('csrftoken='));
+
+            return csrfCookie ? decodeURIComponent(csrfCookie.split('=')[1]) : '';
+        },
+        updateBookActivationCount(count) {
+            const counter = document.getElementById('agent-book-activations-count');
+            if (counter && typeof count !== 'undefined') {
+                counter.textContent = count;
+            }
+        },
         clearErrors() {
             this.errors = {
+                selected_user: '',
                 amount: '',
-                fees: '',
                 non_field_errors: ''
             };
         },
-        
-        calculateIrregularPlanTotals() {
-            const plan = this.selectedPlan;
-            if (plan.savings_type !== 'irregular') return;
-            
-            // For irregular plans, total amount follows arithmetic sequence
-            // Sum = n/2 * [2a + (n-1)d] where a=first amount, d=daily increase, n=period
-            const firstAmount = plan.amount; // This should be the base amount (e.g., 5)
-            const dailyIncrease = plan.amount; // Since it increases by the base amount each day
-            const period = plan.period;
-            
-            const totalAmount = (period / 2) * (2 * firstAmount + (period - 1) * dailyIncrease);
-            const remainingAmount = totalAmount - plan.balance;
-            
-            this.selectedPlan.total_amount = totalAmount;
-            this.selectedPlan.remaining_amount = remainingAmount;
-            this.selectedPlan.daily_increase = dailyIncrease;
-            this.selectedPlan.base_amount = firstAmount;
+        isSelectedUser(user) {
+            return String(user.id) === String(this.selectedUserId);
         },
-        
-        getExpectedAmountForNextDeposit() {
-            if (!this.selectedPlan || this.selectedPlan.savings_type !== 'irregular') return null;
-            
-            // Calculate which day we're on based on current balance
-            const baseAmount = this.selectedPlan.base_amount || this.selectedPlan.amount;
-            const dailyIncrease = this.selectedPlan.daily_increase || this.selectedPlan.amount;
-            const currentBalance = this.selectedPlan.balance;
-            
-            // Find the current day using quadratic formula
-            // Balance after n days = n/2 * [2a + (n-1)d]
-            // We need to solve for n given the balance
-            const a = baseAmount;
-            const d = dailyIncrease;
-            
-            let day = 0;
-            let calculatedBalance = 0;
-            
-            // Iterate to find the current day
-            while (calculatedBalance <= currentBalance && day < this.selectedPlan.period) {
-                day++;
-                calculatedBalance = (day / 2) * (2 * a + (day - 1) * d);
+        isSelectedPlan(plan) {
+            return String(plan.id) === String(this.selectedPlanId);
+        },
+        resetPlanFilters() {
+            this.planFilters.search = '';
+            this.planFilters.savings_type = '';
+            this.planFilters.status = '';
+        },
+        async loadUsers() {
+            const response = await fetch('{% url "api_deposit_users" %}', {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (response.ok) {
+                this.users = await response.json();
             }
-            
-            // The next expected amount is for the next day
-            const nextDay = day;
-            const expectedAmount = a + (nextDay - 1) * d;
-            
-            return {
-                day: nextDay,
-                amount: expectedAmount
-            };
         },
-        
-        validateIrregularPlanAmount(amount) {
-            if (!this.selectedPlan || this.selectedPlan.savings_type !== 'irregular') return true;
-            
-            const expected = this.getExpectedAmountForNextDeposit();
-            if (!expected) return true;
-            
-            return parseInt(amount) === expected.amount;
-        },
+        async selectUser(user) {
+            this.selectedUser = user;
+            this.selectedUserId = String(user.id);
+            this.selectedPlan = null;
+            this.selectedPlanId = '';
+            this.availablePlans = [];
+            this.formData.payment_mode = 'recharge';
+            this.formData.amount = '';
+            this.formData.payment_times = '';
+            this.formData.fees = '';
+            this.clearErrors();
 
-        async onPlanChange() {
-            if (!this.selectedPlanId) {
-                this.selectedPlan = null;
-                this.depositHistory = [];
+                            const plansUrlTemplate = "{% url 'api_user_plans' 0 %}";
+                            const response = await fetch(plansUrlTemplate.replace('/0/', `/${user.id}/`), {
+                                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                            });
+            if (response.ok) {
+                this.availablePlans = await response.json();
+            }
+        },
+        getDefaultPaymentMode(plan) {
+            if (!plan) {
+                return 'recharge';
+            }
+            if (Number(plan.due_days_count || 0) > 0) {
+                return 'due_day';
+            }
+            return 'recharge';
+        },
+        applyPaymentModeDefaults() {
+            if (!this.selectedPlan) {
                 return;
             }
-            
-            try {
-                // Fetch plan details
-                const baseUrl = window.location.origin;
-                const response = await fetch(`${baseUrl}/savings/plans/${this.selectedPlanId}/`, {
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
-                
-                if (response.ok) {
-                    const planData = await response.json();
-                    this.selectedPlan = {
-                        ...planData,
-                        // Remove the regular calculation, we'll handle it per plan type
-                    };
-                    
-                    // Calculate totals based on plan type
-                    if (this.selectedPlan.savings_type === 'irregular') {
-                        this.calculateIrregularPlanTotals();
-                    } else {
-                        // Regular plan calculation (your existing logic)
-                        this.selectedPlan.total_amount = planData.amount * planData.period;
-                        this.selectedPlan.remaining_amount = (planData.amount * planData.period) - planData.balance;
-                    }
-                    
-                    // Fetch deposit history for this plan
-                    await this.fetchDepositHistory();
-                    
-                    // Auto-set amount only for regular plans
-                    if (this.selectedPlan.savings_type === 'regular') {
-                        this.formData.amount = this.selectedPlan.amount;
-                    } else if (this.selectedPlan.savings_type === 'irregular') {
-                        // For irregular plans, suggest the next expected amount
-                        const expected = this.getExpectedAmountForNextDeposit();
-                        if (expected) {
-                            this.formData.amount = expected.amount;
-                        }
-                    }
-                }
-            } catch (error) {
-                console.error('Error fetching plan details:', error);
+
+            if (this.isDueDayMode) {
+                this.formData.amount = this.currentDueAmount;
+                this.formData.payment_times = 1;
+                return;
             }
+
+            this.formData.amount = this.selectedPlan.savings_type === 'irregular'
+                ? this.currentRechargeAmount
+                : this.selectedPlan.amount;
+            this.formData.payment_times = 1;
         },
-        
-        async fetchDepositHistory() {
-            if (!this.selectedPlanId) return;
-            
-            try {
-                const baseUrl = window.location.origin;
-                const response = await fetch(`${baseUrl}/savings/plans/${this.selectedPlanId}/deposits/`, {
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
-                
-                if (response.ok) {
-                    this.depositHistory = await response.json();
-                }
-            } catch (error) {
-                console.error('Error fetching deposit history:', error);
+        setPaymentMode(mode) {
+            if (!this.selectedPlan) {
+                return;
             }
+            if (mode === 'due_day' && !this.hasDueDays) {
+                this.clearErrors();
+                this.errors.non_field_errors = 'Aucun jour du disponible pour ce plan.';
+                return;
+            }
+            if (mode === 'recharge' && !this.hasRechargeDays) {
+                this.clearErrors();
+                this.errors.non_field_errors = 'Aucun jour a recharger n est disponible pour ce plan.';
+                return;
+            }
+            this.formData.payment_mode = mode;
+            this.applyPaymentModeDefaults();
+            this.clearErrors();
         },
-        
+        selectPlan(plan) {
+            this.selectedPlan = plan;
+            this.selectedPlanId = String(plan.id);
+            this.formData.payment_mode = this.getDefaultPaymentMode(plan);
+            this.applyPaymentModeDefaults();
+            this.formData.fees = plan.book_fee_paid ? plan.book_price : '';
+            this.clearErrors();
+        },
+        openBookPaymentModal() {
+            if (!this.selectedPlan) {
+                return;
+            }
+            window.jQuery('#bookPaymentModal').modal('show');
+        },
         validateForm() {
             this.clearErrors();
-            let isValid = true;
 
-            if (!this.selectedPlan) {
-                this.errors.non_field_errors = 'Please select a plan';
-                isValid = false;
+            if (!this.selectedUserId) {
+                this.errors.selected_user = 'Veuillez selectionner un utilisateur.';
+                return false;
             }
-
-            if (!this.formData.amount) {
-                this.errors.amount = 'Amount is required';
-                isValid = false;
+            if (!this.selectedPlanId) {
+                this.errors.non_field_errors = 'Veuillez selectionner un plan.';
+                return false;
             }
-
-            if (!this.formData.payment_times) {
-                this.errors.amount = 'Payment times is required';
-                isValid = false;
+            if (!this.formData.amount || !this.formData.payment_times) {
+                this.errors.amount = 'Montant et nombre de fois obligatoires.';
+                this.errors.non_field_errors = this.errors.amount;
+                return false;
             }
-
-            // Regular plan validation
-            if (this.selectedPlan && this.selectedPlan.savings_type === 'regular') {
-                if (parseInt(this.formData.amount) !== this.selectedPlan.amount) {
-                    this.errors.amount = `Amount must be ${this.selectedPlan.amount} SUC for regular savings`;
-                    isValid = false;
+            if (this.isDueDayMode && Number(this.formData.payment_times) !== 1) {
+                this.errors.non_field_errors = 'Le paiement d un jour du doit contenir exactement 1 jour.';
+                return false;
+            }
+            if (this.isDueDayMode && !this.currentDueAmount) {
+                this.errors.non_field_errors = 'Aucun jour du disponible pour ce plan.';
+                return false;
+            }
+            if (!this.isDueDayMode && !this.hasRechargeDays) {
+                this.errors.non_field_errors = 'Aucun jour a recharger n est disponible pour ce plan.';
+                return false;
+            }
+            if (this.selectedPlan.savings_type === 'irregular') {
+                const expectedIrregularAmount = this.isDueDayMode ? this.currentDueAmount : this.currentRechargeAmount;
+                const expectedIrregularDay = this.isDueDayMode ? this.currentDueDay : this.currentRechargeDay;
+                if (Number(this.formData.amount) !== Number(expectedIrregularAmount)) {
+                    this.errors.non_field_errors = `Pour le jour ${expectedIrregularDay}, le montant attendu est ${expectedIrregularAmount} SUC.`;
+                    return false;
+                }
+                if (!this.isDueDayMode && Number(this.formData.payment_times) > Number(this.selectedPlan.pending_days_count || 0)) {
+                    this.errors.non_field_errors = `Le nombre de jours a recharger depasse les jours disponibles (${this.selectedPlan.pending_days_count || 0}).`;
+                    return false;
                 }
             }
-            
-            // Irregular plan validation - NEW CODE
-            else if (this.selectedPlan && this.selectedPlan.savings_type === 'irregular') {
-                const expected = this.getExpectedAmountForNextDeposit();
-                if (expected && parseInt(this.formData.amount) !== expected.amount) {
-                    this.errors.amount = `For day ${expected.day}, expected amount is ${expected.amount} SUC`;
-                    isValid = false;
-                }
+            if (this.totalDepositAmount > Number(this.selectedPlan.remaining_amount)) {
+                this.errors.non_field_errors = `${this.isDueDayMode ? 'Le paiement du jour du' : 'La recharge'} depasse le reste a payer (${this.selectedPlan.remaining_amount} SUC).`;
+                return false;
             }
-
-            if (this.showFees && parseFloat(this.formData.fees) !== this.calculatedFees) {
-                this.errors.fees = `The required fee is ${this.calculatedFees} SUC`;
-                isValid = false;
+            if (!this.selectedPlan.is_active && !this.bookPaymentValidated) {
+                this.errors.non_field_errors = `Ce plan n'est pas encore actif. Le carnet de ${this.selectedPlan.book_price} SUC doit etre paye avant cette operation.`;
+                return false;
             }
-
-            // Check if total deposit exceeds remaining amount
-            if (this.selectedPlan && this.totalDepositAmount > this.selectedPlan.remaining_amount) {
-                this.errors.amount = `Total deposit (${this.totalDepositAmount} SUC) exceeds remaining amount (${this.selectedPlan.remaining_amount} SUC)`;
-                isValid = false;
-            }
-
-            return isValid;
+            return true;
         },
-        
-      async submitForm() {
-    if (!this.validateForm()) {
-        return;
-    }
-    
-    this.isSubmitting = true;
-    
-    try {
-        const formData = new FormData();
-        formData.append('plan', this.selectedPlanId);
-        formData.append('amount', this.formData.amount);
-        formData.append('payment_times', this.formData.payment_times);
-        if (this.formData.fees) {
-            formData.append('fees', this.formData.fees);
-        }
-        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        async submitToServer() {
+            this.isSubmitting = true;
 
-        const response = await fetch('', {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
-        });
-        
-        const data = await response.json();
-        console.log('Response:', data);
-        
-        if (response.ok) {
-            if (data.success) {
-                // Success - redirect
-                window.location.href = "{% url 'agent_transactions' %}";
-            } else {
-                // Server says not successful
-                this.errors.non_field_errors = data.error || 'Operation failed';
-            }
-        } else {
-            // Handle different error formats
-            if (data.error) {
-                // Simple error message
-                this.errors.non_field_errors = data.error;
-            } else if (data.errors) {
-                // Multiple field errors
-                this.errors = { ...this.errors, ...data.errors };
-            } else {
-                // Generic error
-                this.errors.non_field_errors = `Error ${response.status}: ${response.statusText}`;
-            }
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        this.errors.non_field_errors = 'Failed to submit form. Please try again.';
-    } finally {
-        this.isSubmitting = false;
-    }
-},
-        async loadAvailablePlans() {
             try {
-                const response = await fetch('{% url "api_available_plans" %}', {
+                const formData = new FormData();
+                formData.append('selected_user', this.selectedUserId);
+                formData.append('plan', this.selectedPlanId);
+                formData.append('payment_mode', this.formData.payment_mode);
+                formData.append('amount', this.formData.amount);
+                formData.append('payment_times', this.formData.payment_times);
+                if (this.formData.fees) {
+                    formData.append('fees', this.formData.fees);
+                }
+                formData.append('csrfmiddlewaretoken', this.getCSRFToken());
+
+                const response = await fetch('', {
+                    method: 'POST',
+                    body: formData,
                     headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': this.getCSRFToken()
+                    },
+                    credentials: 'same-origin'
                 });
-                
-                if (response.ok) {
-                    this.availablePlans = await response.json();
+
+                const rawBody = await response.text();
+                let data = {};
+                try {
+                    data = rawBody ? JSON.parse(rawBody) : {};
+                } catch (parseError) {
+                    data = { error: rawBody || `Erreur ${response.status}` };
+                }
+
+                if (response.ok && data.success) {
+                    window.location.href = "{% url 'agent_transactions' %}";
+                    return;
+                }
+
+                if (data.errors) {
+                    this.errors = { ...this.errors, ...data.errors };
+                } else {
+                    this.errors.non_field_errors = data.error || 'Operation echouee.';
                 }
             } catch (error) {
-                console.error('Error loading plans:', error);
+                this.errors.non_field_errors = 'Echec lors de la soumission du formulaire.';
+            } finally {
+                this.isSubmitting = false;
+            }
+        },
+        submitForm() {
+            if (!this.validateForm()) {
+                return;
+            }
+
+            this.submitToServer();
+        },
+        async confirmBookPayment() {
+            if (!this.selectedPlan) {
+                return;
+            }
+            this.isSubmitting = true;
+            try {
+                const formData = new FormData();
+                formData.append('selected_user', this.selectedUserId);
+                formData.append('plan', this.selectedPlanId);
+                formData.append('csrfmiddlewaretoken', this.getCSRFToken());
+
+                const response = await fetch('{% url "pay_plan_book" %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': this.getCSRFToken()
+                    },
+                    credentials: 'same-origin'
+                });
+
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    this.errors.non_field_errors = data.error || 'Paiement du carnet impossible.';
+                    return;
+                }
+
+                this.formData.fees = this.selectedPlan.book_price;
+                this.selectedPlan.book_fee_paid = true;
+                this.selectedPlan.is_active = true;
+                this.updateBookActivationCount(data.agent_book_activations_count);
+                window.jQuery('#bookPaymentModal').modal('hide');
+            } catch (error) {
+                this.errors.non_field_errors = 'Echec lors du paiement du carnet.';
+            } finally {
+                this.isSubmitting = false;
             }
         }
     },
     async mounted() {
-        await this.loadAvailablePlans();
+        await this.loadUsers();
     }
 }).mount('#deposit-app');
 </script>

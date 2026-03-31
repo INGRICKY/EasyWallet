@@ -1,5 +1,6 @@
 {% extends 'agent/base.html' %}
 {% load static %}
+{% load access_control %}
 {% block content %}
 
         <!--  SIDEBAR - END -->
@@ -18,6 +19,14 @@
                 </div>
                 
                 <div class="clearfix"></div>
+
+                {% if request.user.agent_info.agent_code %}
+                <div class="col-xl-12">
+                    <div class="alert alert-info">
+                        <strong>Votre code agent :</strong> {{ request.user.agent_info.agent_code }}
+                    </div>
+                </div>
+                {% endif %}
 
                 <div class="col-xl-12">
                     <section class="box" style="background-color: unset">
@@ -44,6 +53,7 @@
                                     </a>
                                 </div> {% endcomment %}
                                
+                                {% if accessible_sections|has_section:"agent_space" %}
                                 <div class="col-lg-4 col-md-6 col-12">
                                     <a href="{% url 'deposit_create' %}">
                                         <div class="r4_counter db_box">
@@ -55,18 +65,21 @@
                                         </div>
                                     </a>
                                 </div>
+                                {% endif %}
 
+                                {% if accessible_sections|has_section:"notifications" %}
                                 <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'withdrawal_create' %}">
+                                    <a href="{% url 'agent_notifications' %}">
                                         <div class="r4_counter db_box">
                                             <i class='float-left fa fa-money icon-md icon-rounded icon-success'></i>
                                             <div class="stats">
-                                                <h4><strong>Retrait pour un utilisateur</strong></h4>
-                                                <span>Cliquer pour retrait pour un utilisateur</span>
+                                                <h4><strong>Valider les retraits</strong></h4>
+                                                <span>Consulter les demandes envoyees par les utilisateurs</span>
                                             </div>
                                         </div>
                                     </a>
                                 </div>
+                                {% endif %}
                                 
                                 {% comment %} <button type="button"class="btn btn-primary btn-corner" data-toggle="modal" href="#ultraModal-{{t.pk}}" > {{user.profile.type}} Devenir Agent</button>
                                 {% endif %} {% endcomment %}

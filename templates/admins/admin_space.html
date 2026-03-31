@@ -1,5 +1,6 @@
 {% extends 'admins/base.html' %}
 {% load static %}
+{% load access_control %}
 {% block content %}
 
         <!--  SIDEBAR - END -->
@@ -33,6 +34,7 @@
                             <div class="row">
 
 
+                                {% if accessible_sections|has_section:"admin_pockets" %}
                                 <div class="col-lg-4 col-md-6 col-12">
                                     <a href="{% url 'fund_pocket' %}">
                                         <div class="r4_counter db_box">
@@ -44,6 +46,77 @@
                                         </div>
                                     </a>
                                 </div>
+                                {% endif %}
+
+                                {% if accessible_sections|has_section:"admin_reports" %}
+                                <div class="col-lg-4 col-md-6 col-12">
+                                    <a href="{% url 'report_list' %}">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-line-chart icon-md icon-rounded icon-primary'></i>
+                                            <div class="stats">
+                                                <h4><strong>Rapports financiers</strong></h4>
+                                                <span>Analyser soldes et volumes</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% endif %}
+
+                                {% if accessible_sections|has_section:"admin_settings" %}
+                                <div class="col-lg-4 col-md-6 col-12">
+                                    <a href="{% url 'site_settings' %}">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-cogs icon-md icon-rounded icon-warning'></i>
+                                            <div class="stats">
+                                                <h4><strong>Parametres du site</strong></h4>
+                                                <span>Roles, theme, langues et PDF</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% endif %}
+
+                                {% if accessible_sections|has_section:"admin_users" %}
+                                <div class="col-lg-4 col-md-6 col-12">
+                                    <a href="{% url 'user_list' %}">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-users icon-md icon-rounded icon-info'></i>
+                                            <div class="stats">
+                                                <h4><strong>Utilisateurs</strong></h4>
+                                                <span>{{ total_users }} utilisateurs inscrits</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% endif %}
+
+                                {% if accessible_sections|has_section:"admin_agents" %}
+                                <div class="col-lg-4 col-md-6 col-12">
+                                    <a href="{% url 'agent_list' %}">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-briefcase icon-md icon-rounded icon-purple'></i>
+                                            <div class="stats">
+                                                <h4><strong>Agents</strong></h4>
+                                                <span>{{ total_agents }} agents actifs</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% endif %}
+
+                                {% if accessible_sections|has_section:"chat" %}
+                                <div class="col-lg-4 col-md-6 col-12">
+                                    <a href="{% url 'chat' %}">
+                                        <div class="r4_counter db_box">
+                                            <i class='float-left fa fa-comments icon-md icon-rounded icon-accent'></i>
+                                            <div class="stats">
+                                                <h4><strong>Messagerie</strong></h4>
+                                                <span>Ouvrir le chat instantane</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% endif %}
 
                                 <!-- <div class="col-lg-4 col-md-6 col-12">
                                     <a href="{% url 'withdrawal_create' %}">

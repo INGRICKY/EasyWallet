@@ -52,7 +52,7 @@
                                             <thead>
                                                 <tr>
                                                     <th>#</th>
-                                                    <th>Transaction Id</th>
+                                                    <th>Code transaction</th>
                                                     <th>Type</th>
                                                     <th>Status</th>
                                                     <th>Montant</th>
@@ -64,11 +64,11 @@
                                                 {% for t in transactions %}
                                                 <tr>
                                                     <th scope="row">{{t.pk}}</th>
-                                                    <td>{{t.order_id}}</td>
+                                                    <td>{{ t.transaction_code|default:t.order_id }}</td>
                                                     <td>{{t.type}}</td>
                                                     <td>{{t.status}}</td>
                                                     {% if t.meta_data.deposit_dict %}
-                                                    <td>{{t.meta_data.deposit_dict.amount}} SUC</td>
+                                                    <td>{{ t.meta_data.deposit_dict.batch_total_amount|default:t.meta_data.deposit_dict.amount }} SUC</td>
                                                     {% else %}
                                                     <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
                                                     {% endif %}

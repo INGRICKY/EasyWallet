@@ -1,0 +1,25 @@
+{% extends 'agent/base.html' %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <h1 class="title">Informations agent</h1>
+            <div class="app-grid cols-3">
+                <div class="app-card">
+                    <strong>Code agent</strong>
+                    <p>{{ agent_info.agent_code|default:"Non disponible" }}</p>
+                </div>
+                <div class="app-card">
+                    <strong>Statut</strong>
+                    <p>{{ agent_info.get_status_display }}</p>
+                </div>
+                <div class="app-card">
+                    <strong>Date de creation</strong>
+                    <p>{{ agent_info.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

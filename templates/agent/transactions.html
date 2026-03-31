@@ -1,301 +1,140 @@
 {% extends 'agent/base.html' %}
-{% load static %}
+{% load site_text %}
 
 {% block content %}
-
-    
-   
-
-       
-        <!--  SIDEBAR - END -->
-        <!-- START CONTENT -->
-        <section id="main-content" class=" ">
-            <section class="wrapper main-wrapper" style=''>
-
-                <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
-                    <div class="page-title">
-
-                        <div class="float-left">
-                            <h1 class="title">Transactions</h1>                            </div>
-
-                        <div class="float-right d-none">
-                            <ol class="breadcrumb">
-                                <li>
-                                    <a href="index.html"><i class="fa fa-home"></i>Home</a>
-                                </li>
-                                <li>
-                                    <a href="layout-default.html">Layouts</a>
-                                </li>
-                                <li class="active">
-                                    <strong>Default Layout</strong>
-                                </li>
-                            </ol>
-                        </div>
-
-                    </div>
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h1 class="title" style="margin: 0;">{% t "transactions" "Transactions" %}</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">{% t "agent_space" "Espace agent" %}</p>
                 </div>
-                <div class="clearfix"></div>
+            </div>
 
-                <div class="col-xl-12">
-                    <section class="box ">
-                        <header class="panel_header">
-                            <h2 class="title float-left">Responsive Table</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                                <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
-                                <i class="box_close fa fa-times"></i>
-                            </div>
-                        </header>
-                        <div class="content-body">    <div class="row">
-                                <div class="col-lg-12 col-md-12 col-12">
-                                    <div class="table-responsive">
-                                        <table class="table table-bordered">
-                                            <thead>
-                                                <tr>
-                                                    <th>#</th>
-                                                    <th>Transaction Id</th>
-                                                    <th>Type</th>
-                                                    <th>Status</th>
-                                                    <th>Montant</th>
-                                                    <th>Date de creation</th>
-                                                
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {% for t in transactions %}
-                                                <tr>
-                                                    <th scope="row">{{t.pk}}</th>
-                                                    <td>{{t.order_id}}</td>
-                                                    <td>{{t.type}}</td>
-                                                    <td>{{t.status}}</td>
-                                                    {% if t.meta_data.deposit_dict %}
-                                                    <td>
-                                                        {% with amount=t.meta_data.deposit_dict.amount|default:0 payment_times=t.meta_data.deposit_dict.payment_times|default:1 %}
-                                                            {% widthratio amount 1 payment_times %} SUC
-                                                        {% endwith %}
-                                                    </td>
-                                                    {% else %}
-                                                    <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
-                                                    {% endif %}
-                                                    <td>{{t.created_at}}</td>
-                                                    
-                                                </tr>
-                                                {% endfor %}
-                                              
-                                            </tbody>
-                                        </table>
+            <form method="get" class="filter-grid" style="margin-bottom: 18px;">
+                <div class="field-group">
+                    <label for="search">{% t "search" "Recherche" %}</label>
+                    <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email">
+                </div>
+                <div class="field-group">
+                    <label for="transaction_type">{% t "type" "Type" %}</label>
+                    <select id="transaction_type" name="transaction_type" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value, label in transaction_types %}
+                        <option value="{{ value }}" {% if request.GET.transaction_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="status">{% t "status" "Statut" %}</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value, label in statuses %}
+                        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="start_date">{% t "date" "Date" %} debut</label>
+                    <input id="start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="end_date">{% t "date" "Date" %} fin</label>
+                    <input id="end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                </div>
+                <div class="app-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'agent_transactions' %}" class="btn btn-outline-secondary">{% t "reset_display" "Reinitialiser l'affichage" %}</a>
+                </div>
+            </form>
+
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>{% t "type" "Type" %}</th>
+                            <th>{% t "sender" "Expediteur" %}</th>
+                            <th>{% t "recipient" "Recepteur" %}</th>
+                            <th>{% t "amount" "Montant" %}</th>
+                            <th>{% t "status" "Statut" %}</th>
+                            <th>{% t "date" "Date" %}</th>
+                            <th>{% t "history" "Historique" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td>{{ transaction.transaction_code|default:transaction.order_id }}</td>
+                            <td>{{ transaction.get_type_display }}</td>
+                            <td>{{ transaction.sender_display }}</td>
+                            <td>{{ transaction.recipient_display }}</td>
+                            <td>{{ transaction.amount_label }}</td>
+                            <td>{{ transaction.get_status_display }}</td>
+                            <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#agentHistoryModal{{ transaction.id }}">
+                                    {% t "view_history" "Voir l'historique" %}
+                                </button>
+                            </td>
+                        </tr>
+                        <div class="modal fade" id="agentHistoryModal{{ transaction.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+                            <div class="modal-dialog modal-lg" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h4 class="modal-title">{{ transaction.transaction_code|default:transaction.order_id }}</h4>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>{% t "sender" "Expediteur" %}:</strong> {{ transaction.sender_display }}</p>
+                                        <p><strong>{% t "recipient" "Recepteur" %}:</strong> {{ transaction.recipient_display }}</p>
+                                        <p><strong>{% t "amount" "Montant" %}:</strong> {{ transaction.amount_label }}</p>
+                                        {% for entry in transaction.history_entries %}
+                                        <div class="history-timeline__item">
+                                            <strong>{{ entry.label }}</strong>
+                                            <div>{{ entry.details|default:"-" }}</div>
+                                            <small>{{ entry.actor }} · {{ entry.status }} · {{ entry.display_at }}</small>
+                                        </div>
+                                        {% endfor %}
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </section>
-                </div>
-
-
-            </section>
-        </section>
-        <!-- END CONTENT -->
-        <div class="page-chatapi hideit">
-
-            <div class="search-bar">
-                <input type="text" placeholder="Search" class="form-control">
+                        {% empty %}
+                        <tr>
+                            <td colspan="8">Aucune transaction.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-
-            <div class="chat-wrapper">
-                <h4 class="group-head">Groups</h4>
-                <ul class="group-list list-unstyled">
-                    <li class="group-row">
-                        <div class="group-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Work</a></h4>
-                        </div>
-                    </li>
-                    <li class="group-row">
-                        <div class="group-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Friends</a></h4>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">Favourites</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_1' data-user-id='1'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clarine Vassar</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_2' data-user-id='2'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Brooks Latshaw</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_3' data-user-id='3'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clementina Brodeur</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">More Contacts</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_4' data-user-id='4'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Carri Busey</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_5' data-user-id='5'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Melissa Dock</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_6' data-user-id='6'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Verdell Rea</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_7' data-user-id='7'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Linette Lheureux</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_8' data-user-id='8'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Araceli Boatright</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_9' data-user-id='9'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clay Peskin</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_10' data-user-id='10'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Loni Tindall</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_11' data-user-id='11'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Tanisha Kimbro</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_12' data-user-id='12'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Jovita Tisdale</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
-            </div>
-
         </div>
+    </section>
+</section>
 
+<style>
+.history-timeline__item {
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(var(--brand-primary-rgb), 0.06);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 10px;
+}
 
-        <div class="chatapi-windows ">
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
 
-
-        </div>   
-     </div>
- 
-
-
-
-
-
-
-
+@media (max-width: 992px) {
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 {% endblock %}

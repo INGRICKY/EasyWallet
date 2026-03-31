@@ -1,92 +1,80 @@
 {% extends 'admins/base.html' %}
 {% load static %}
-{% block extra_css %}
-<style>
-.styled-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 25px 0;
-    font-size: 0.9em;
-    min-width: 400px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
-    border-radius: 5px;
-    overflow: hidden;
-}
-
-.styled-table thead tr {
-    background-color: rgba(123, 74, 141, 1.0);
-    color: #ffffff;
-    text-align: left;
-    font-weight: bold;
-}
-
-.styled-table th,
-.styled-table td {
-    padding: 12px 15px;
-}
-
-.styled-table tbody tr {
-    border-bottom: 1px solid #dddddd;
-}
-
-.styled-table tbody tr:nth-of-type(even) {
-    background-color: #f3f3f3;
-}
-
-.styled-table tbody tr:last-of-type {
-    border-bottom: 2px solidrgb(212, 138, 239);
-}
-
-.styled-table tbody tr:hover {
-    background-color: #e0f7fa;
-    color:rgb(151, 94, 151);
-    font-weight: bold;
-}
-
-/* Caption styling */
-.styled-table caption {
-    font-size: 1.2em;
-    margin-bottom: 10px;
-    font-weight: bold;
-    color: #333;
-}
-</style>
-{% endblock %}
-
 
 {% block content %}
-<section id="main-content" class=" ">
-    <section class="wrapper main-wrapper" style=''>
-<table class="styled-table">
-    <caption>User Information</caption>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Telephone</th>
-            <th>Nif or Cin </th>
-             <th>Join Date</th>
-        </tr>
-    </thead>
-    <tbody>
-         {% for user in users %}
-        <tr>
-            <td>{{ user.id }} </td>
-            <td>{{ user.first_name }} {{ user.last_name }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.telephone }}</td>
-            <td>{{ user.nif_or_cin }}</td>
-            <td>{{ user.date_joined|date:"Y-m-d" }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="5">Aucun utilisateur trouvé.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<section id="main-content">
+    <section class="wrapper main-wrapper">
+        <div class="app-panel">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h1 class="title" style="margin: 0;">Utilisateurs</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">Cliquez sur la photo d'un utilisateur pour ouvrir son profil et ses statistiques.</p>
+                </div>
+                <span class="app-pill">{{ users|length }} comptes</span>
+            </div>
+
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>Profil</th>
+                            <th>Contact</th>
+                            <th>Role</th>
+                            <th>Statut</th>
+                            <th>Telephone</th>
+                            <th>NIF/CIN</th>
+                            <th>Inscription</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for current_user in users %}
+                        <tr>
+                            <td>
+                                <a class="avatar-link" href="{% url 'admin_user_detail' current_user.id %}">
+                                    {% if current_user.identity_photo %}
+                                    <img src="{{ current_user.identity_photo.url }}" alt="{{ current_user.get_full_name|default:current_user.email }}">
+                                    {% else %}
+                                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ current_user.get_full_name|default:current_user.email }}">
+                                    {% endif %}
+                                    <span>Voir profil</span>
+                                </a>
+                            </td>
+                            <td>
+                                <strong>{{ current_user.first_name }} {{ current_user.last_name }}</strong><br>
+                                <small class="app-muted">{{ current_user.email }}</small>
+                            </td>
+                            <td>{{ current_user.profile.type|default:"USER" }}</td>
+                            <td>
+                                {% if current_user.profile.is_blocked %}
+                                <span class="app-pill app-pill--danger">Bloque</span>
+                                {% else %}
+                                <span class="app-pill app-pill--success">Actif</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ current_user.telephone }}</td>
+                            <td>{{ current_user.nif_or_cin }}</td>
+                            <td>{{ current_user.date_joined|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7">Aucun utilisateur trouve.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </section>
-    
-</section>
+<style>
+.app-pill--danger {
+    background: rgba(220, 53, 69, 0.15);
+    color: #b42318;
+}
+
+.app-pill--success {
+    background: rgba(25, 135, 84, 0.15);
+    color: #0f7b43;
+}
+</style>
 {% endblock %}

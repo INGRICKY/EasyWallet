@@ -19,6 +19,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from django.conf.urls.i18n import i18n_patterns
+from config import error_views
 
 admin.autodiscover()
 
@@ -33,4 +34,13 @@ urlpatterns = i18n_patterns(
     path('admin/', admin.site.urls),
 )
 
+urlpatterns += [
+    path('i18n/', include('django.conf.urls.i18n')),
+]
+
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler400 = "config.error_views.bad_request"
+handler403 = "config.error_views.permission_denied"
+handler404 = "config.error_views.page_not_found"
+handler500 = "config.error_views.server_error"

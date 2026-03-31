@@ -1,0 +1,239 @@
+{% extends 'admins/base.html' %}
+
+{% block extra_css %}
+<style>
+.page-card {
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.page-title {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #2b2b2b;
+}
+
+.page-subtitle {
+    margin: 0 0 24px;
+    color: #6b7280;
+}
+
+.grid-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.field-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.field-group .helptext {
+    display: block;
+    margin-top: 6px;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.field-group ul.errorlist {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: #c0392b;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding-top: 30px;
+}
+
+.action-row {
+    margin-top: 20px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-primary-custom,
+.btn-secondary-custom {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    text-decoration: none;
+    display: inline-block;
+    font-weight: 600;
+}
+
+.btn-primary-custom {
+    background: #7b4a8d;
+    color: #fff;
+}
+
+.btn-secondary-custom {
+    background: #e5e7eb;
+    color: #1f2937;
+}
+
+.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.styled-table thead tr {
+    background: #7b4a8d;
+    color: #fff;
+}
+
+.styled-table th,
+.styled-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: top;
+}
+
+.styled-table tbody tr:nth-child(even) {
+    background: #f9fafb;
+}
+
+.badge-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.badge-active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper">
+        <div class="page-card">
+            <h1 class="page-title">Gestion des plans</h1>
+            <p class="page-subtitle">
+                {% if plan_to_edit %}
+                Modifier le plan selectionne.
+                {% else %}
+                Ajouter une nouvelle configuration de plan.
+                {% endif %}
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                {% if plan_to_edit %}
+                <input type="hidden" name="plan_id" value="{{ plan_to_edit.id }}">
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                <div class="field-group">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="grid-form">
+                    {% for field in form %}
+                        {% if field.name == "is_active" %}
+                        <div class="checkbox-row">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        </div>
+                        {% else %}
+                        <div class="field-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}{{ field.errors }}{% endif %}
+                            {% if field.help_text %}
+                            <small class="helptext">{{ field.help_text }}</small>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="action-row">
+                    <button type="submit" class="btn-primary-custom">
+                        {% if plan_to_edit %}Mettre a jour{% else %}Enregistrer{% endif %}
+                    </button>
+                    {% if plan_to_edit %}
+                    <a href="{% url 'manage_plan_configurations' %}" class="btn-secondary-custom">Annuler</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="page-card">
+            <h2 class="page-title" style="font-size: 22px;">Plans existants</h2>
+            <div style="overflow-x: auto;">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Epargne</th>
+                            <th>Montant</th>
+                            <th>Carnet</th>
+                            <th>Duree</th>
+                            <th>Agent %</th>
+                            <th>Admin %</th>
+                            <th>Payroll</th>
+                            <th>Taux SUC</th>
+                            <th>Statut</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plan in plans %}
+                        <tr>
+                            <td>{{ plan.plan_type }}</td>
+                            <td>{{ plan.get_savings_type_display }}</td>
+                            <td>{{ plan.amount }}</td>
+                            <td>{{ plan.book_price }}</td>
+                            <td>{{ plan.duration_days }} jours</td>
+                            <td>{{ plan.agent_gain_percentage }}</td>
+                            <td>{{ plan.admin_gain_percentage }}</td>
+                            <td>
+                                Agent: A {{ plan.agent_activation_payroll_percentage }}% | D {{ plan.agent_deposit_payroll_percentage }}% | R {{ plan.agent_withdrawal_payroll_percentage }}% | V {{ plan.agent_transfer_payroll_percentage }}%<br>
+                                Admin: A {{ plan.admin_activation_payroll_percentage }}% | D {{ plan.admin_deposit_payroll_percentage }}% | R {{ plan.admin_withdrawal_payroll_percentage }}% | V {{ plan.admin_transfer_payroll_percentage }}%
+                            </td>
+                            <td>{{ plan.suc_to_gourde_rate }}</td>
+                            <td>
+                                {% if plan.is_active %}
+                                <span class="badge-status badge-active">Actif</span>
+                                {% else %}
+                                <span class="badge-status badge-inactive">Inactif</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="?edit={{ plan.id }}">Modifier</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11">Aucune configuration de plan disponible.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

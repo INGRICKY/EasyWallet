@@ -1,5 +1,6 @@
 {% extends 'admins/base.html' %}
 {% load static %}
+{% load access_control %}
 {% block extra_css %}
 <style>
 .styled-table {
@@ -14,7 +15,7 @@
 }
 
 .styled-table thead tr {
-    background-color: rgba(123, 74, 141, 1.0);
+    background-color: var(--brand-secondary);
     color: #ffffff;
     text-align: left;
     font-weight: bold;
@@ -34,12 +35,12 @@
 }
 
 .styled-table tbody tr:last-of-type {
-    border-bottom: 2px solidrgb(212, 138, 239);
+    border-bottom: 2px solid rgba(var(--brand-primary-rgb), 0.5);
 }
 
 .styled-table tbody tr:hover {
-    background-color: #e0f7fa;
-    color:rgb(151, 94, 151);
+    background-color: rgba(var(--brand-primary-rgb), 0.08);
+    color: var(--brand-secondary);
     font-weight: bold;
 }
 
@@ -52,7 +53,7 @@
 }
 
 .create-btn {
-    background-color: rgba(123, 74, 141, 1.0);
+    background-color: var(--brand-primary);
     color: white;
     padding: 10px 15px;
     border: none;
@@ -65,15 +66,17 @@
 }
 
 .create-btn:hover {
-    background-color: rgba(103, 54, 121, 1.0);
+    background-color: var(--brand-secondary);
 }
 </style>
 {% endblock %}
 
 {% block content %}
 <section id="main-content" class=" ">
-    <section class="wrapper main-wrapper" style=''>
+    <section class="wrapper main-wrapper app-page-shell" style=''>
+        {% if accessible_sections|has_section:"admin_pockets" %}
         <a href="{% url 'create_pocket' %}" class="create-btn">Créer un nouveau Pocket</a>
+        {% endif %}
         
         <table class="styled-table">
             <caption>Pocket Information</caption>

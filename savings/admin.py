@@ -23,25 +23,62 @@ class SavingPlansAdmin(admin.ModelAdmin):
     list_display = (
         'id',
         'user',
+        'plan_configuration',
+        'plan_type',
         'savings_type',
         'period',
         'amount',
+        'book_price',
+        'agent_gain_percentage',
+        'admin_gain_percentage',
+        'suc_to_gourde_rate',
         'created_at',
         'end_at',
         'start_at',
         'is_active',
+        'is_end',
+        'balance',
     )
     list_filter = (
         'user',
+        'plan_configuration',
         'created_at',
         'end_at',
         'start_at',
         'is_active',
+        'is_end',
         'id',
+        'plan_type',
         'savings_type',
         'period',
         'amount',
     )
+    date_hierarchy = 'created_at'
+
+
+class PlanConfigurationAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'id',
+        'plan_type',
+        'savings_type',
+        'amount',
+        'book_price',
+        'duration_days',
+        'agent_gain_percentage',
+        'admin_gain_percentage',
+        'suc_to_gourde_rate',
+        'is_active',
+        'created_at',
+        'updated_at',
+    )
+    list_filter = (
+        'savings_type',
+        'is_active',
+        'created_at',
+        'updated_at',
+    )
+    search_fields = ('plan_type',)
     date_hierarchy = 'created_at'
 
 
@@ -140,11 +177,14 @@ class UserFeeAdmin(admin.ModelAdmin):
 
 
 def _register(model, admin_class):
+    if model in admin.site._registry:
+        admin.site.unregister(model)
     admin.site.register(model, admin_class)
 
 
 _register(models.PocketAdmin, PocketAdminAdmin)
 _register(models.Pocket, PocketAdmin)
+_register(models.PlanConfiguration, PlanConfigurationAdmin)
 _register(models.SavingPlans, SavingPlansAdmin)
 _register(models.Deposit, DepositAdmin)
 _register(models.Withdrawal, WithdrawalAdmin)

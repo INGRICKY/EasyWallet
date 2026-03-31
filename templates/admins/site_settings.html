@@ -1,0 +1,593 @@
+{% extends 'admins/base.html' %}
+{% load site_text %}
+{% load access_control %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper">
+        <div class="banner-grid">
+            <div class="app-card">
+                <h1 style="margin-top: 0;">{% t "site_settings" "Parametres du site" %}</h1>
+                <p class="app-muted">Marque, langue active, documents publics, couleurs globales et regles generales.</p>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="site_settings">
+                    <div class="grid-form">
+                        {% for field in site_form %}
+                        <div class="field-group">
+                            <label for="{{ field.id_for_label }}">
+                                {% if field.name == "site_name" %}{% t "site_name" field.label %}
+                                {% elif field.name == "support_email" %}{% t "support_email" field.label %}
+                                {% elif field.name == "primary_color" %}{% t "primary_color" field.label %}
+                                {% elif field.name == "secondary_color" %}{% t "secondary_color" field.label %}
+                                {% elif field.name == "heading_text_color" %}{% t "heading_text_color" field.label %}
+                                {% elif field.name == "body_text_color" %}{% t "body_text_color" field.label %}
+                                {% elif field.name == "muted_text_color" %}{% t "muted_text_color" field.label %}
+                                {% elif field.name == "sidebar_background_color" %}{% t "sidebar_background_color" field.label %}
+                                {% elif field.name == "sidebar_text_color" %}{% t "sidebar_text_color" field.label %}
+                                {% elif field.name == "appearance_mode" %}{% t "appearance_mode" field.label %}
+                                {% elif field.name == "default_language" %}{% t "default_language" field.label %}
+                                {% elif field.name == "withdrawals_allowed_after_days" %}{% t "withdrawals_delay" field.label %}
+                                {% elif field.name == "help_document" %}{% t "help_document" field.label %}
+                                {% elif field.name == "policy_document" %}{% t "policy_document" field.label %}
+                                {% else %}{{ field.label }}{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.errors %}{{ field.errors }}{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="app-actions" style="margin-top: 18px;">
+                        <button type="submit" class="btn btn-primary">{% t "save_changes" "Enregistrer" %}</button>
+                        {% if accessible_sections|has_section:"documents" %}
+                        <a href="{% url 'site_documents' %}" class="btn btn-outline-secondary">{% t "documents" "Documents" %}</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+
+            <div class="app-card">
+                <h2 style="margin-top: 0;">{% t "role_control" "Controle des roles" %}</h2>
+                <p class="app-muted">
+                    {% if can_manage_roles %}
+                    Le superadmin peut changer les roles metier.
+                    {% else %}
+                    Consultation seule pour les roles.
+                    {% endif %}
+                </p>
+
+                <div class="role-filters">
+                    <label class="field-group role-filter-field">
+                        <span>Recherche</span>
+                        <input type="search" class="form-control" placeholder="Nom ou email" data-role-filter-search>
+                    </label>
+                    <label class="field-group role-filter-field">
+                        <span>{% t "role" "Role" %}</span>
+                        <select class="form-control" data-role-filter-type>
+                            <option value="">Tous les roles</option>
+                            <option value="SUPERADMIN">Superadmin</option>
+                            <option value="ADMIN">Admin</option>
+                            <option value="AGENT">Agent</option>
+                            <option value="USER">Utilisateur</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="role-filter-meta">
+                    <span class="app-muted" data-role-filter-count>{{ users|length }} utilisateur{{ users|length|pluralize }} affiche{{ users|length|pluralize }}</span>
+                </div>
+
+                <div class="app-table-wrap app-table-wrap--scroll" data-role-table-wrap>
+                    <table class="app-table">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>{% t "role" "Role" %}</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for current_user in users %}
+                            <tr
+                                data-role-item
+                                data-search="{{ current_user.get_full_name|default:current_user.email|lower }} {{ current_user.email|lower }}"
+                                data-role="{{ current_user.profile.type|default:'USER' }}"
+                            >
+                                <td>{{ current_user.get_full_name|default:current_user.email }}<br><small class="app-muted">{{ current_user.email }}</small></td>
+                                <td>{{ current_user.profile.type|default:"USER" }}</td>
+                                <td>
+                                    <form method="post" class="app-actions">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="assign_role">
+                                        <input type="hidden" name="user_id" value="{{ current_user.id }}">
+                                        <select name="profile_type" class="form-control" {% if not can_manage_roles %}disabled{% endif %}>
+                                            {% for value, label in role_form.fields.profile_type.choices %}
+                                            <option value="{{ value }}" {% if current_user.profile.type == value %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <button type="submit" class="btn btn-outline-primary" {% if not can_manage_roles %}disabled{% endif %}>Mettre a jour</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">Aucun utilisateur disponible.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="role-empty-state app-muted" data-role-empty hidden>
+                    Aucun utilisateur ne correspond aux filtres actifs.
+                </div>
+            </div>
+
+            <div class="app-card app-card--wide">
+                <h2 style="margin-top: 0;">{% t "access_rights" "Droits d'acces" %}</h2>
+                <p class="app-muted">
+                    L'admin peut bloquer ou debloquer un utilisateur et cocher exactement les sections visibles dans son espace de travail.
+                </p>
+
+                <div class="access-filters" data-access-filters>
+                    <label class="field-group access-filter-field">
+                        <span>Recherche</span>
+                        <input type="search" class="form-control" placeholder="Nom ou email" data-access-filter-search>
+                    </label>
+                    <label class="field-group access-filter-field">
+                        <span>{% t "role" "Role" %}</span>
+                        <select class="form-control" data-access-filter-role>
+                            <option value="">Tous les roles</option>
+                            <option value="SUPERADMIN">Superadmin</option>
+                            <option value="ADMIN">Admin</option>
+                            <option value="AGENT">Agent</option>
+                            <option value="USER">Utilisateur</option>
+                        </select>
+                    </label>
+                    <label class="field-group access-filter-field">
+                        <span>{% t "status" "Statut" %}</span>
+                        <select class="form-control" data-access-filter-status>
+                            <option value="">Tous les statuts</option>
+                            <option value="active">{% t "active" "Actif" %}</option>
+                            <option value="blocked">{% t "blocked" "Bloque" %}</option>
+                        </select>
+                    </label>
+                    <label class="field-group access-filter-field">
+                        <span>Type d'acces</span>
+                        <select class="form-control" data-access-filter-mode>
+                            <option value="">Tous les acces</option>
+                            <option value="custom">Personnalise</option>
+                            <option value="default">Par defaut</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div class="access-filter-meta">
+                    <span class="app-muted" data-access-filter-count>{{ users|length }} utilisateur{{ users|length|pluralize }} affiche{{ users|length|pluralize }}</span>
+                </div>
+
+                <div class="access-list-scroll">
+                    <div class="access-accordion-list" data-access-accordion-list>
+                        {% for current_user in users %}
+                        <details
+                            class="access-accordion"
+                            {% if forloop.first %}open{% endif %}
+                            data-access-item
+                            data-search="{{ current_user.get_full_name|default:current_user.email|lower }} {{ current_user.email|lower }}"
+                            data-role="{{ current_user.profile.type|default:'USER' }}"
+                            data-status="{% if current_user.profile.is_blocked %}blocked{% else %}active{% endif %}"
+                            data-mode="{% if current_user.profile.uses_custom_access %}custom{% else %}default{% endif %}"
+                        >
+                            <summary class="access-accordion__summary">
+                                <div class="access-accordion__identity">
+                                    <strong>{{ current_user.get_full_name|default:current_user.email }}</strong>
+                                    <small class="app-muted">{{ current_user.email }}</small>
+                                </div>
+                                <div class="access-accordion__badges">
+                                    <span class="app-pill">{{ current_user.profile.get_type_display|default:current_user.profile.type|default:"Utilisateur" }}</span>
+                                    {% if current_user.profile.is_blocked %}
+                                    <span class="app-pill app-pill--danger">{% t "blocked" "Bloque" %}</span>
+                                    {% else %}
+                                    <span class="app-pill app-pill--success">{% t "active" "Actif" %}</span>
+                                    {% endif %}
+                                    {% if current_user.profile.uses_custom_access %}
+                                    <span class="app-pill app-pill--warning">{% t "custom_access" "Acces personnalise" %}</span>
+                                    {% else %}
+                                    <span class="app-pill app-pill--neutral">{% t "default_access" "Acces par defaut" %}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="access-accordion__meta">
+                                    <span>{{ current_user.profile.effective_access_sections|length }} section{{ current_user.profile.effective_access_sections|length|pluralize }}</span>
+                                </div>
+                            </summary>
+
+                            <div class="access-accordion__content">
+                                <form method="post" class="access-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="update_access">
+                                    <input type="hidden" name="user_id" value="{{ current_user.id }}">
+
+                                    <div class="access-section-header">
+                                        <label class="access-toggle">
+                                            <input type="checkbox" name="is_blocked" {% if current_user.profile.is_blocked %}checked{% endif %} {% if not can_manage_access or current_user == request.user %}disabled{% endif %}>
+                                            <span>{% t "blocked" "Bloque" %}</span>
+                                        </label>
+                                        <div class="app-muted">
+                                            {% if current_user.profile.uses_custom_access %}
+                                            {% t "custom_access" "Acces personnalise" %}
+                                            {% else %}
+                                            {% t "default_access" "Acces par defaut" %}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="access-choice-grid">
+                                        {% for value, label in access_form.fields.access_sections.choices %}
+                                        <label class="access-choice">
+                                            <input type="checkbox" name="access_sections" value="{{ value }}" {% if value in current_user.profile.effective_access_sections %}checked{% endif %} {% if not can_manage_access or current_user == request.user %}disabled{% endif %}>
+                                            <span>{{ label }}</span>
+                                        </label>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div class="app-actions access-actions">
+                                        <button type="submit" class="btn btn-primary btn-sm" {% if not can_manage_access or current_user == request.user %}disabled{% endif %}>{% t "update_access" "Mettre a jour les acces" %}</button>
+                                    </div>
+                                </form>
+
+                                <form method="post" class="access-reset-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="reset_access">
+                                    <input type="hidden" name="user_id" value="{{ current_user.id }}">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm" {% if not can_manage_access or current_user == request.user %}disabled{% endif %}>
+                                        {% t "restore_defaults" "Restaurer les acces par defaut" %}
+                                    </button>
+                                </form>
+                            </div>
+                        </details>
+                        {% empty %}
+                        <div class="app-muted">Aucun utilisateur disponible.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="access-empty-state app-muted" data-access-empty hidden>
+                    Aucun utilisateur ne correspond aux filtres actifs.
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+
+<style>
+.app-card--wide {
+    grid-column: 1 / -1;
+}
+
+.access-form {
+    min-width: 280px;
+    flex: 1;
+}
+
+.access-toggle {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.app-pill--danger {
+    background: rgba(220, 53, 69, 0.15);
+    color: #b42318;
+}
+
+.app-pill--success {
+    background: rgba(25, 135, 84, 0.15);
+    color: #0f7b43;
+}
+
+.app-pill--warning {
+    background: rgba(245, 158, 11, 0.16);
+    color: #9a6700;
+}
+
+.app-pill--neutral {
+    background: rgba(15, 23, 42, 0.08);
+    color: #334155;
+}
+
+.access-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 20px 0 12px;
+    padding: 16px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(248, 250, 252, 0.95), rgba(255, 255, 255, 0.98));
+}
+
+.role-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(180px, 0.8fr);
+    gap: 14px;
+    margin: 18px 0 12px;
+}
+
+.role-filter-field {
+    margin-bottom: 0;
+}
+
+.role-filter-meta {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+.app-table-wrap--scroll {
+    max-height: 520px;
+    overflow-y: auto;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 18px;
+}
+
+.app-table-wrap--scroll .app-table thead th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 1;
+}
+
+.role-empty-state {
+    margin-top: 12px;
+    padding: 18px;
+    text-align: center;
+    border: 1px dashed rgba(15, 23, 42, 0.18);
+    border-radius: 18px;
+    background: rgba(248, 250, 252, 0.8);
+}
+
+.access-filter-field {
+    margin-bottom: 0;
+}
+
+.access-filter-meta {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 14px;
+}
+
+.access-accordion-list {
+    display: grid;
+    gap: 14px;
+}
+
+.access-list-scroll {
+    max-height: 720px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.access-accordion {
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+.access-accordion__summary {
+    list-style: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 18px 20px;
+    cursor: pointer;
+}
+
+.access-accordion__summary::-webkit-details-marker {
+    display: none;
+}
+
+.access-accordion__identity,
+.access-accordion__badges,
+.access-accordion__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.access-accordion__identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.access-accordion__meta {
+    justify-content: flex-end;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.access-accordion__content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 0 20px 20px;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(248, 250, 252, 0.7);
+}
+
+.access-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0 12px;
+}
+
+.access-actions,
+.access-reset-form {
+    margin-top: 14px;
+}
+
+.access-reset-form {
+    align-self: flex-start;
+    padding-top: 16px;
+}
+
+.access-empty-state {
+    margin-top: 12px;
+    padding: 18px;
+    text-align: center;
+    border: 1px dashed rgba(15, 23, 42, 0.18);
+    border-radius: 18px;
+    background: rgba(248, 250, 252, 0.8);
+}
+
+@media (max-width: 900px) {
+    .role-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .access-accordion__summary {
+        grid-template-columns: 1fr;
+    }
+
+    .access-accordion__meta {
+        justify-content: flex-start;
+    }
+
+    .access-accordion__content {
+        padding: 0 16px 16px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const roleItems = Array.from(document.querySelectorAll('[data-role-item]'));
+    const roleSearchInput = document.querySelector('[data-role-filter-search]');
+    const roleTypeSelect = document.querySelector('[data-role-filter-type]');
+    const roleCountNode = document.querySelector('[data-role-filter-count]');
+    const roleEmptyState = document.querySelector('[data-role-empty]');
+    const roleTableWrap = document.querySelector('[data-role-table-wrap]');
+
+    function updateRoleCount(visibleCount) {
+        if (!roleCountNode) {
+            return;
+        }
+
+        roleCountNode.textContent = visibleCount > 1
+            ? visibleCount + ' utilisateurs affiches'
+            : visibleCount + ' utilisateur affiche';
+    }
+
+    function applyRoleFilters() {
+        if (!roleItems.length) {
+            return;
+        }
+
+        const searchValue = (roleSearchInput && roleSearchInput.value ? roleSearchInput.value : '').trim().toLowerCase();
+        const roleValue = roleTypeSelect ? roleTypeSelect.value : '';
+        let visibleCount = 0;
+
+        roleItems.forEach(function (item) {
+            const matchesSearch = !searchValue || (item.dataset.search || '').indexOf(searchValue) !== -1;
+            const matchesRole = !roleValue || item.dataset.role === roleValue;
+            const isVisible = matchesSearch && matchesRole;
+
+            item.hidden = !isVisible;
+            if (isVisible) {
+                visibleCount += 1;
+            }
+        });
+
+        if (roleEmptyState) {
+            roleEmptyState.hidden = visibleCount !== 0;
+        }
+
+        if (roleTableWrap) {
+            roleTableWrap.hidden = visibleCount === 0;
+        }
+
+        updateRoleCount(visibleCount);
+    }
+
+    [roleSearchInput, roleTypeSelect].forEach(function (control) {
+        if (!control) {
+            return;
+        }
+
+        control.addEventListener('input', applyRoleFilters);
+        control.addEventListener('change', applyRoleFilters);
+    });
+
+    applyRoleFilters();
+
+    const items = Array.from(document.querySelectorAll('[data-access-item]'));
+    if (!items.length) {
+        return;
+    }
+
+    const searchInput = document.querySelector('[data-access-filter-search]');
+    const roleSelect = document.querySelector('[data-access-filter-role]');
+    const statusSelect = document.querySelector('[data-access-filter-status]');
+    const modeSelect = document.querySelector('[data-access-filter-mode]');
+    const countNode = document.querySelector('[data-access-filter-count]');
+    const emptyState = document.querySelector('[data-access-empty]');
+
+    function updateCount(visibleCount) {
+        if (!countNode) {
+            return;
+        }
+
+        countNode.textContent = visibleCount > 1
+            ? visibleCount + ' utilisateurs affiches'
+            : visibleCount + ' utilisateur affiche';
+    }
+
+    function applyFilters() {
+        const searchValue = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        const roleValue = roleSelect ? roleSelect.value : '';
+        const statusValue = statusSelect ? statusSelect.value : '';
+        const modeValue = modeSelect ? modeSelect.value : '';
+        let visibleCount = 0;
+
+        items.forEach(function (item) {
+            const matchesSearch = !searchValue || (item.dataset.search || '').indexOf(searchValue) !== -1;
+            const matchesRole = !roleValue || item.dataset.role === roleValue;
+            const matchesStatus = !statusValue || item.dataset.status === statusValue;
+            const matchesMode = !modeValue || item.dataset.mode === modeValue;
+            const isVisible = matchesSearch && matchesRole && matchesStatus && matchesMode;
+
+            item.hidden = !isVisible;
+            if (isVisible) {
+                visibleCount += 1;
+            }
+        });
+
+        if (emptyState) {
+            emptyState.hidden = visibleCount !== 0;
+        }
+
+        updateCount(visibleCount);
+    }
+
+    [searchInput, roleSelect, statusSelect, modeSelect].forEach(function (control) {
+        if (!control) {
+            return;
+        }
+
+        control.addEventListener('input', applyFilters);
+        control.addEventListener('change', applyFilters);
+    });
+
+    applyFilters();
+});
+</script>
+{% endblock %}

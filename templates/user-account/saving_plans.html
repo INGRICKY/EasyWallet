@@ -1,26 +1,24 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load crispy_forms_tags %}
-{% block content %}
 
-<!-- START CONTENT -->
+{% block content %}
 <section id="main-content" class=" ">
     <section class="wrapper main-wrapper" style=''>
-
         <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
             <div class="page-title">
                 <div class="float-left">
-                    <h1 class="title"> Plan Epargne</h1>  
+                    <h1 class="title">Plan Epargne</h1>
                 </div>
             </div>
         </div>
-        
+
         <div class="clearfix"></div>
 
         <div class="col-xl-12 col-lg-12 col-12 col-md-12">
             <section class="box ">
                 <header class="panel_header">
-                    <h2 class="title float-left">Creer un Plan</h2>
+                    <h2 class="title float-left">Choisir un plan disponible</h2>
                     <div class="actions panel_actions float-right">
                         <i class="box_toggle fa fa-chevron-down"></i>
                         <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
@@ -29,95 +27,109 @@
                 </header>
 
                 <div class="content-body">
-                    <div class="row">
-                        <div class="col-lg-8 col-md-9 col-10">
-                            <div id="saving-plan-app">
-                                <form @submit.prevent="submitForm">
-                                    {% csrf_token %}
-                                    
-                                    <!-- Savings Type Field -->
-                                    <div class="form-group">
-                                        <label for="savings_type" class="requiredField">
-                                            Savings type<span class="asteriskField">*</span>
-                                        </label>
-                                        <select 
-                                            name="savings_type" 
-                                            id="savings_type" 
-                                            class="form-control" 
-                                            v-model="formData.savings_type"
-                                            required
-                                        >
-                                            <option value="">---------</option>
-                                            <option value="regular">Regular Savings</option>
-                                            <option value="irregular" disabled title="Currently unavailable">Irregular Savings</option>
-                                        </select>
-                                    </div>
-
-                                    <!-- Period Field -->
-                                    <div class="form-group">
-                                        <label for="period" class="requiredField">
-                                            Period<span class="asteriskField">*</span>
-                                        </label>
-                                        <select 
-                                            name="period" 
-                                            id="period" 
-                                            class="form-control" 
-                                            v-model="formData.period"
-                                            :disabled="formData.savings_type === 'regular'"
-                                            required
-                                        >
-                                            <option value="">---------</option>
-                                            <option value="30">30 days</option>
-                                            <option value="100">100 days</option>
-                                            <option value="110" v-if="formData.savings_type === 'regular'">110 days</option>
-                                        </select>
-                                        <small class="text-muted" v-if="formData.savings_type === 'regular'">
-                                            Regular savings require 110 days period
-                                        </small>
-                                    </div>
-
-                                    <!-- Amount Field -->
-                                    <div class="form-group">
-                                        <label for="amount" class="requiredField">
-                                            Amount<span class="asteriskField">*</span>
-                                        </label>
-                                        <select 
-                                            name="amount" 
-                                            id="amount" 
-                                            class="form-control" 
-                                            v-model="formData.amount"
-                                            required
-                                        >
-                                            <option value="">---------</option>
-                                            <option v-for="option in amountOptions" :value="option.value" :key="option.value">
-                                                [[ option.label ]]
-                                            </option>
-                                        </select>
-                                        <small class="text-danger" v-if="errors.amount">
-                                            [[ errors.amount ]]
-                                        </small>
-                                        <small class="text-danger" v-if="errors.non_field_errors">
-                                            [[ errors.non_field_errors ]]
-                                        </small>
-                                    </div>
-                            
-                                    <button type="submit" class="btn btn-primary btn-block" :disabled="isSubmitting">
-                                        [[ isSubmitting ? 'Processing...' : 'Envoyer' ]]
-                                    </button>
-                                </form>
+                    <div id="saving-plan-app">
+                        <div class="row mb-4">
+                            <div class="col-md-4 col-12 mb-3">
+                                <label for="search_plan"><strong>Recherche</strong></label>
+                                <input id="search_plan" type="text" class="form-control" v-model="filters.search" placeholder="Type, montant, duree...">
+                            </div>
+                            <div class="col-md-3 col-12 mb-3">
+                                <label for="filter_type"><strong>Type d'epargne</strong></label>
+                                <select id="filter_type" class="form-control" v-model="filters.savings_type">
+                                    <option value="">Tous</option>
+                                    <option value="regular">Regular</option>
+                                    <option value="irregular">Irregular</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 col-12 mb-3">
+                                <label for="filter_duration"><strong>Duree</strong></label>
+                                <select id="filter_duration" class="form-control" v-model="filters.duration_days">
+                                    <option value="">Toutes</option>
+                                    <option v-for="duration in durationOptions" :key="duration" :value="String(duration)">
+                                        [[ duration ]] jours
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 col-12 mb-3 d-flex align-items-end">
+                                <button type="button" class="btn btn-light btn-block" @click="resetFilters">Reinitialiser</button>
                             </div>
                         </div>
+
+                        <div class="table-responsive" v-if="availablePlans.length">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Choix</th>
+                                        <th>Plan</th>
+                                        <th>Type</th>
+                                        <th>Montant</th>
+                                        <th>Carnet</th>
+                                        <th>Duree</th>
+                                        <th>Gain agent</th>
+                                        <th>Gain admin</th>
+                                        <th>Taux</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="plan in filteredPlans" :key="plan.id" :class="{ 'table-primary': isSelected(plan) }">
+                                        <td>
+                                            <button type="button" class="btn btn-sm" :class="isSelected(plan) ? 'btn-primary' : 'btn-outline-primary'" @click="selectPlan(plan)">
+                                                [[ isSelected(plan) ? 'Selectionne' : 'Choisir' ]]
+                                            </button>
+                                        </td>
+                                        <td>[[ plan.plan_type ]]</td>
+                                        <td>[[ plan.savings_type_display ]]</td>
+                                        <td>[[ plan.amount ]] SUC</td>
+                                        <td>[[ plan.book_price ]] SUC</td>
+                                        <td>[[ plan.duration_days ]] jours</td>
+                                        <td>[[ plan.agent_gain_percentage ]]%</td>
+                                        <td>[[ plan.admin_gain_percentage ]]%</td>
+                                        <td>1 SUC = [[ plan.suc_to_gourde_rate ]] gourdes</td>
+                                    </tr>
+                                    <tr v-if="!filteredPlans.length">
+                                        <td colspan="9" class="text-center">Aucun plan ne correspond aux filtres.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="alert alert-warning" v-else>
+                            Aucun plan actif n'est disponible dans la base de donnees.
+                        </div>
+
+                        <form @submit.prevent="submitForm" class="mt-4">
+                            {% csrf_token %}
+                            <input type="hidden" name="plan_configuration" :value="formData.plan_configuration">
+
+                            <div class="alert alert-info" v-if="selectedPlan">
+                                <p><strong>Plan selectionne :</strong> [[ selectedPlan.plan_type ]]</p>
+                                <p><strong>Type :</strong> [[ selectedPlan.savings_type_display ]]</p>
+                                <p><strong>Montant journalier :</strong> [[ selectedPlan.amount ]] SUC</p>
+                                <p><strong>Duree :</strong> [[ selectedPlan.duration_days ]] jours</p>
+                                <p><strong>Prix du carnet :</strong> [[ selectedPlan.book_price ]] SUC</p>
+                            </div>
+
+                            <small class="text-danger d-block mb-2" v-if="errors.plan_configuration">
+                                [[ errors.plan_configuration ]]
+                            </small>
+                            <small class="text-danger d-block mb-3" v-if="errors.non_field_errors">
+                                [[ errors.non_field_errors ]]
+                            </small>
+
+                            <button type="submit" class="btn btn-primary btn-block" :disabled="isSubmitting || !availablePlans.length">
+                                [[ isSubmitting ? 'Processing...' : 'Envoyer' ]]
+                            </button>
+                        </form>
                     </div>
                 </div>
             </section>
         </div>
-
     </section>
 </section>
 
-<!-- Include Vue.js -->
-<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+{{ plan_configurations_data|json_script:"plan-configurations-data" }}
 
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script>
 const { createApp } = Vue;
 
@@ -126,117 +138,56 @@ createApp({
     data() {
         return {
             isSubmitting: false,
+            availablePlans: JSON.parse(document.getElementById('plan-configurations-data').textContent),
             formData: {
+                plan_configuration: ''
+            },
+            filters: {
+                search: '',
                 savings_type: '',
-                period: '',
-                amount: ''
+                duration_days: ''
             },
             errors: {
-                savings_type: '',
-                period: '',
-                amount: '',
+                plan_configuration: '',
                 non_field_errors: ''
             }
-        }
+        };
     },
     computed: {
-        amountOptions() {
-            // Reset amount when dependencies change
-            this.formData.amount = '';
-            this.clearErrors();
-            
-            if (this.formData.savings_type === 'regular') {
-                // Regular plan: 5$-10$-20$-30$-50$-100$-200$ (with minimum 25$)
-                return [
-                    { value: 5, label: '$5' },
-                    { value: 10, label: '$10' },
-                    { value: 20, label: '$20' },
-                    { value: 30, label: '$30' },
-                    { value: 50, label: '$50' },
-                    { value: 100, label: '$100' },
-                    { value: 200, label: '$200' },
-                ];
-            }
-            else if (this.formData.savings_type === 'irregular') {
-                if (this.formData.period === '100') {
-                    // Irregular plan for 100 days: 1$-2$-4$-5$-6$-8$-10$
-                    return [
-                        { value: 1, label: '$1' },
-                        { value: 2, label: '$2' },
-                        { value: 4, label: '$4' },
-                        { value: 5, label: '$5' },
-                        { value: 6, label: '$6' },
-                        { value: 8, label: '$8' },
-                        { value: 10, label: '$10' }
-                    ];
-                }
-                else if (this.formData.period === '30') {
-                    // Irregular plan for 30 days: 10$-20$-30$
-                    return [
-                        { value: 10, label: '$10' },
-                        { value: 20, label: '$20' },
-                        { value: 30, label: '$30' }
-                    ];
-                }
-            }
-            
-            return [];
-        }
-    },
-    watch: {
-        'formData.savings_type'(newVal) {
-            if (newVal === 'regular') {
-                this.formData.period = '110'; // Auto-set period for regular savings
-            }
-            this.clearErrors();
+        durationOptions() {
+            return [...new Set(this.availablePlans.map((plan) => plan.duration_days))].sort((a, b) => a - b);
         },
-        'formData.amount'() {
-            this.clearErrors();
+        filteredPlans() {
+            const search = this.filters.search.trim().toLowerCase();
+            return this.availablePlans.filter((plan) => {
+                const matchesSearch = !search || [
+                    plan.plan_type,
+                    plan.savings_type_display,
+                    String(plan.amount),
+                    String(plan.duration_days),
+                    String(plan.book_price)
+                ].join(' ').toLowerCase().includes(search);
+
+                const matchesType = !this.filters.savings_type || plan.savings_type === this.filters.savings_type;
+                const matchesDuration = !this.filters.duration_days || String(plan.duration_days) === String(this.filters.duration_days);
+
+                return matchesSearch && matchesType && matchesDuration;
+            });
         },
-        'formData.period'() {
-            this.clearErrors();
+        selectedPlan() {
+            return this.availablePlans.find(
+                (plan) => String(plan.id) === String(this.formData.plan_configuration)
+            ) || null;
         }
     },
     methods: {
         getCSRFToken() {
-            // Multiple fallback methods to get CSRF token
-            const tokenSelectors = [
-                '[name=csrfmiddlewaretoken]',
-                '[name=csrftoken]',
-                'input[name="csrfmiddlewaretoken"]',
-                'input[name="csrftoken"]',
-                '[name="csrf-token"]'
-            ];
-            
-            // Try each selector
-            for (const selector of tokenSelectors) {
-                const element = document.querySelector(selector);
-                if (element && element.value) {
-                    return element.value;
-                }
+            const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+            if (input && input.value) {
+                return input.value;
             }
-            
-            // Check meta tags
-            const metaToken = document.querySelector('meta[name="csrf-token"]');
-            if (metaToken && metaToken.getAttribute('content')) {
-                return metaToken.getAttribute('content');
-            }
-            
-            // Check for global variable
-            if (window.CSRF_TOKEN) {
-                return window.CSRF_TOKEN;
-            }
-            
-            // Fallback to cookie method
-            const cookieToken = this.getCookie('csrftoken');
-            if (cookieToken) {
-                return cookieToken;
-            }
-            
-            console.warn('CSRF token not found using any method');
-            return '';
+            return this.getCookie('csrftoken');
         },
-        
         getCookie(name) {
             let cookieValue = null;
             if (document.cookie && document.cookie !== '') {
@@ -251,109 +202,69 @@ createApp({
             }
             return cookieValue;
         },
-        
+        isSelected(plan) {
+            return String(plan.id) === String(this.formData.plan_configuration);
+        },
+        selectPlan(plan) {
+            this.formData.plan_configuration = String(plan.id);
+            this.clearErrors();
+        },
+        resetFilters() {
+            this.filters.search = '';
+            this.filters.savings_type = '';
+            this.filters.duration_days = '';
+        },
         clearErrors() {
             this.errors = {
-                savings_type: '',
-                period: '',
-                amount: '',
+                plan_configuration: '',
                 non_field_errors: ''
             };
         },
-        
         validateForm() {
             this.clearErrors();
-            let isValid = true;
-
-            if (!this.formData.savings_type) {
-                this.errors.savings_type = 'Savings type is required';
-                isValid = false;
+            if (!this.formData.plan_configuration) {
+                this.errors.plan_configuration = 'Veuillez choisir un plan dans le tableau.';
+                return false;
             }
-
-            if (!this.formData.period) {
-                this.errors.period = 'Period is required';
-                isValid = false;
-            }
-
-            if (!this.formData.amount) {
-                this.errors.amount = 'Amount is required';
-                isValid = false;
-            }
-
-            return isValid;
+            return true;
         },
-        
         async submitForm() {
             if (!this.validateForm()) {
                 return;
             }
-            
-            this.isSubmitting = true;
-            
-            try {
-                const csrfToken = this.getCSRFToken();
-                if (!csrfToken) {
-                    throw new Error('CSRF token not found. Please refresh the page and try again.');
-                }
 
+            this.isSubmitting = true;
+
+            try {
                 const response = await fetch('', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRFToken': csrfToken
+                        'X-CSRFToken': this.getCSRFToken()
                     },
                     body: JSON.stringify(this.formData)
                 });
-                
-                // Check if response is OK before parsing JSON
-                if (!response.ok) {
-                    // Try to get error message from response
-                    let errorData;
-                    try {
-                        errorData = await response.json();
-                    } catch (e) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    throw errorData;
-                }
-                
+
                 const data = await response.json();
-                
-                if (data.success) {
-                    // Use Django template URL or fallback
-                    const redirectUrl = "{% url 'home' %}" || '/en/home/';
-                    window.location.href = redirectUrl;
-                } else {
-                    // Handle form errors from backend
+
+                if (!response.ok || !data.success) {
                     if (data.errors) {
                         this.errors = { ...this.errors, ...data.errors };
-                    } else if (data.error) {
-                        this.errors.non_field_errors = data.error;
                     } else {
-                        this.errors.non_field_errors = 'Something went wrong. Please try again.';
+                        this.errors.non_field_errors = data.error || 'Une erreur est survenue.';
                     }
+                    return;
                 }
+
+                window.location.href = "{% url 'home' %}";
             } catch (error) {
-                console.error('Error:', error);
-                if (error.errors) {
-                    this.errors = { ...this.errors, ...error.errors };
-                } else if (error.error) {
-                    this.errors.non_field_errors = error.error;
-                } else {
-                    this.errors.non_field_errors = error.message || 'An error occurred while submitting the form';
-                }
+                this.errors.non_field_errors = 'Une erreur est survenue lors de la soumission.';
             } finally {
                 this.isSubmitting = false;
             }
         }
-    },
-    mounted() {
-        console.log('Vue app mounted');
-        // Log CSRF token for debugging (remove in production)
-        console.log('CSRF Token:', this.getCSRFToken());
     }
 }).mount('#saving-plan-app');
 </script>
-
 {% endblock %}

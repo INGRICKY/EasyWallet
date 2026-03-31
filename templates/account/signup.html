@@ -16,7 +16,7 @@
 
 <p>{% blocktrans %}Already have an account? Then please <a class="orange" href="{{ login_url }}">sign in</a>.{% endblocktrans %}</p>
 
-<form class="signup col-12 business pb-2" id="signup_form" method="post" action="{% url 'account_signup' %}">
+<form class="signup col-12 business pb-2" id="signup_form" method="post" action="{% url 'account_signup' %}" enctype="multipart/form-data">
   {% csrf_token %}
   <div class="row">
     <div class="form-group col-md-6 mb-0">
@@ -30,6 +30,8 @@
   {{form.email|as_crispy_field}}
   {{form.telephone|as_crispy_field}}
   {{form.nif_or_cin|as_crispy_field}}
+  {{form.identity_photo|as_crispy_field}}
+  {{form.id_document_photo|as_crispy_field}}
   {{form.secret_code|as_crispy_field}}
 
   {{form.password1|as_crispy_field}}
