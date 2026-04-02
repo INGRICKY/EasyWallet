@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 from pathlib import Path
 import os
 import sys
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import get_language
@@ -43,7 +44,10 @@ DEBUG = _env_bool("DEBUG", default=True)
 PRODUCTION = _env_bool("PRODUCTION", default=False)
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY") or get_random_secret_key()
+_secret_key = os.environ.get("SECRET_KEY")
+if PRODUCTION and not _secret_key:
+    raise ImproperlyConfigured("SECRET_KEY doit etre defini en production.")
+SECRET_KEY = _secret_key or get_random_secret_key()
 
 ALLOWED_HOSTS = [
     'localhost',
@@ -71,7 +75,8 @@ CSRF_TRUSTED_ORIGINS=[
 #     'https://*.ngrok-free.app',
 # ]
 CSRF_COOKIE_HTTPONLY = True
-CSRF_COOKIE_SAMESITE = "Strict"
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_FAILURE_VIEW = "config.error_views.csrf_failure"
 if PRODUCTION:
     CSRF_COOKIE_DOMAIN = ".sucash.devfundme.online"
@@ -401,7 +406,7 @@ ACCOUNT_FORMS = {
 ACCOUNT_DEFAULT_HTTP_PROTOCOL='https'
 
 SOCIALACCOUNT_LOGIN_ON_GET = True 
-ACCOUNT_LOGOUT_ON_GET = True
+ACCOUNT_LOGOUT_ON_GET = False
 
 LOGIN_REDIRECT_URL="/"
 LOGIN_URL = '/accounts/login/'
@@ -444,8 +449,8 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.1/howto/static-files/
 
-STATIC_URL = 'static/'
-STATIC_ROOT = './static'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     BASE_DIR / "config/static",
 ]
