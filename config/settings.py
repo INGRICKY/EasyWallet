@@ -52,8 +52,8 @@ SECRET_KEY = _secret_key or get_random_secret_key()
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
-    '192.168.43.135',
-    'squinty-clara-pseudolobar.ngrok-free.app',
+    #'192.168.43.135',
+    #'squinty-clara-pseudolobar.ngrok-free.app',
     'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'sucash.devfundme.online',
 ]
@@ -64,8 +64,8 @@ ALLOWED_HOSTS = [
 
 CORS_ALLOW_ALL_ORIGINS = True
 CSRF_TRUSTED_ORIGINS=[
-    'https://*.ngrok-free.dev',
-    'https://*.ngrok-free.app',
+    #'https://*.ngrok-free.dev',
+    #'https://*.ngrok-free.app',
     'https://app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'https://www.app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'https://sucash.devfundme.online'
