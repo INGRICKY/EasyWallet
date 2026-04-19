@@ -441,19 +441,19 @@
                                                     <p>{{ banner.description|truncatechars:110 }}</p>
                                                 {% endif %}
                                             </div>
-                                            <a href="{% url 'account_login' %}?next=/home" class="portal-card user">
+                                            <a href="{% url 'account_login' %}?next={% url 'home' %}" class="portal-card user">
                                                 <div class="portal-icon"><i class="fa fa-user"></i></div>
                                                 <h4>{% t "user_space" "Espace utilisateur" %}</h4>
                                                 <span>{% t "user_space_desc" "Consultez vos plans, vos transactions et votre activite d'epargne." %}</span>
                                             </a>
 
-                                            <a href="{% url 'account_login' %}?next=/agent" class="portal-card agent">
+                                            <a href="{% url 'account_login' %}?next={% url 'agent_space' %}" class="portal-card agent">
                                                 <div class="portal-icon"><i class="fa fa-briefcase"></i></div>
                                                 <h4>{% t "agent_space" "Espace agent" %}</h4>
                                                 <span>{% t "agent_space_desc" "Recharge, retraits, activations de carnets et suivi des clients." %}</span>
                                             </a>
 
-                                            <a href="{% url 'account_login' %}?next=/accounts/admin-space" class="portal-card admin">
+                                            <a href="{% url 'account_login' %}?next={% url 'admin_space' %}" class="portal-card admin">
                                                 <div class="portal-icon"><i class="fa fa-shield"></i></div>
                                                 <h4>{% t "admin_space" "Espace admin" %}</h4>
                                                 <span>{% t "admin_space_desc" "Pilotez les bannieres, les plans, les agents et les operations globales." %}</span>
@@ -486,19 +486,19 @@
                                 <h2>{% t "quick_login" "Connexion rapide" %}</h2>
                                 <p>{% t "choose_portal" "Choisissez votre portail et accedez a votre espace en quelques secondes." %}</p>
                             </div>
-                            <a href="{% url 'account_login' %}?next=/home" class="portal-card user">
+                            <a href="{% url 'account_login' %}?next={% url 'home' %}" class="portal-card user">
                                 <div class="portal-icon"><i class="fa fa-user"></i></div>
                                 <h4>{% t "user_space" "Espace utilisateur" %}</h4>
                                 <span>{% t "user_space_desc" "Consultez vos plans, vos transactions et votre activite d'epargne." %}</span>
                             </a>
 
-                            <a href="{% url 'account_login' %}?next=/agent" class="portal-card agent">
+                            <a href="{% url 'account_login' %}?next={% url 'agent_space' %}" class="portal-card agent">
                                 <div class="portal-icon"><i class="fa fa-briefcase"></i></div>
                                 <h4>{% t "agent_space" "Espace agent" %}</h4>
                                 <span>{% t "agent_space_desc" "Recharge, retraits, activations de carnets et suivi des clients." %}</span>
                             </a>
 
-                            <a href="{% url 'account_login' %}?next=/accounts/admin-space" class="portal-card admin">
+                            <a href="{% url 'account_login' %}?next={% url 'admin_space' %}" class="portal-card admin">
                                 <div class="portal-icon"><i class="fa fa-shield"></i></div>
                                 <h4>{% t "admin_space" "Espace admin" %}</h4>
                                 <span>{% t "admin_space_desc" "Pilotez les bannieres, les plans, les agents et les operations globales." %}</span>

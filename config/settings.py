@@ -62,7 +62,10 @@ ALLOWED_HOSTS = [
 
 
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = _env_bool(
+    "CORS_ALLOW_ALL_ORIGINS",
+    default=(DEBUG and not PRODUCTION),
+)
 CSRF_TRUSTED_ORIGINS=[
     #'https://*.ngrok-free.dev',
     #'https://*.ngrok-free.app',
@@ -106,7 +109,7 @@ INSTALLED_APPS = [
     'config.templatetags',
     'crispy_forms',
     'crispy_bootstrap5',
-    'comment',
+    'config.comment_compat.SuCashCommentConfig',
     'django_ckeditor_5',
     'allauth',
     'allauth.account',
@@ -401,14 +404,15 @@ ACCOUNT_FORMS = {
     'signup': 'accounts.forms.CustomSignupForm',
     'user_token': 'allauth.account.forms.UserTokenForm',
 }
+ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
 
 
 ACCOUNT_DEFAULT_HTTP_PROTOCOL='https'
 
-SOCIALACCOUNT_LOGIN_ON_GET = True 
+SOCIALACCOUNT_LOGIN_ON_GET = False
 ACCOUNT_LOGOUT_ON_GET = False
 
-LOGIN_REDIRECT_URL="/"
+LOGIN_REDIRECT_URL="/home/"
 LOGIN_URL = '/accounts/login/'
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
@@ -476,7 +480,10 @@ if PRODUCTION:
 #     "MAILJET_SECRET_KEY":os.getenv('MAILJET_SECRET_KEY','17bd4d39407fb21719b674f187d591c2'),
 # }
 
-DEFAULT_FROM_EMAIL = ""
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL",
+    "no-reply@sucash.devfundme.online",
+)
 
 
 customColorPalette = [
