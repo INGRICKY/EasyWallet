@@ -242,6 +242,8 @@ class UserTypeMiddleware:
 
                     break
         else:
-            request.session['login_error'] = None
+            route_name = getattr(getattr(request, "resolver_match", None), "view_name", "")
+            if route_name != "account_login":
+                request.session.pop("login_error", None)
 
         return self.get_response(request)

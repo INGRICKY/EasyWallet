@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 from pathlib import Path
 import os
 import sys
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import get_language
@@ -43,13 +44,16 @@ DEBUG = _env_bool("DEBUG", default=True)
 PRODUCTION = _env_bool("PRODUCTION", default=False)
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY") or get_random_secret_key()
+_secret_key = os.environ.get("SECRET_KEY")
+if PRODUCTION and not _secret_key:
+    raise ImproperlyConfigured("SECRET_KEY doit etre defini en production.")
+SECRET_KEY = _secret_key or get_random_secret_key()
 
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
-    '192.168.43.135',
-    'squinty-clara-pseudolobar.ngrok-free.app',
+    #'192.168.43.135',
+    #'squinty-clara-pseudolobar.ngrok-free.app',
     'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'sucash.devfundme.online',
 ]
@@ -58,10 +62,13 @@ ALLOWED_HOSTS = [
 
 
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = _env_bool(
+    "CORS_ALLOW_ALL_ORIGINS",
+    default=(DEBUG and not PRODUCTION),
+)
 CSRF_TRUSTED_ORIGINS=[
-    'https://*.ngrok-free.dev',
-    'https://*.ngrok-free.app',
+    #'https://*.ngrok-free.dev',
+    #'https://*.ngrok-free.app',
     'https://app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'https://www.app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'https://sucash.devfundme.online'
@@ -71,7 +78,8 @@ CSRF_TRUSTED_ORIGINS=[
 #     'https://*.ngrok-free.app',
 # ]
 CSRF_COOKIE_HTTPONLY = True
-CSRF_COOKIE_SAMESITE = "Strict"
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_FAILURE_VIEW = "config.error_views.csrf_failure"
 if PRODUCTION:
     CSRF_COOKIE_DOMAIN = ".sucash.devfundme.online"
@@ -101,7 +109,7 @@ INSTALLED_APPS = [
     'config.templatetags',
     'crispy_forms',
     'crispy_bootstrap5',
-    'comment',
+    'config.comment_compat.SuCashCommentConfig',
     'django_ckeditor_5',
     'allauth',
     'allauth.account',
@@ -396,14 +404,15 @@ ACCOUNT_FORMS = {
     'signup': 'accounts.forms.CustomSignupForm',
     'user_token': 'allauth.account.forms.UserTokenForm',
 }
+ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
 
 
 ACCOUNT_DEFAULT_HTTP_PROTOCOL='https'
 
-SOCIALACCOUNT_LOGIN_ON_GET = True 
-ACCOUNT_LOGOUT_ON_GET = True
+SOCIALACCOUNT_LOGIN_ON_GET = False
+ACCOUNT_LOGOUT_ON_GET = False
 
-LOGIN_REDIRECT_URL="/"
+LOGIN_REDIRECT_URL="/home/"
 LOGIN_URL = '/accounts/login/'
 # Internationalization
 # https://docs.djangoproject.com/en/4.1/topics/i18n/
@@ -444,8 +453,8 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.1/howto/static-files/
 
-STATIC_URL = 'static/'
-STATIC_ROOT = './static'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     BASE_DIR / "config/static",
 ]
@@ -471,7 +480,10 @@ if PRODUCTION:
 #     "MAILJET_SECRET_KEY":os.getenv('MAILJET_SECRET_KEY','17bd4d39407fb21719b674f187d591c2'),
 # }
 
-DEFAULT_FROM_EMAIL = ""
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL",
+    "no-reply@sucash.devfundme.online",
+)
 
 
 customColorPalette = [
