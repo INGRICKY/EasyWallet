@@ -25,18 +25,18 @@ admin.autodiscover()
 
 from  django.contrib.sitemaps.views import sitemap
 
-urlpatterns = i18n_patterns(
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('i18n/', include('django.conf.urls.i18n')),
+]
+
+urlpatterns += i18n_patterns(
     path('',include('pages.urls') ),
     path('accounts/',include('accounts.urls') ),
     path('agent/',include('agent.urls')),
     path('admins/',include('admins.urls')),
     path('savings/',include('savings.urls') ),
-    path('admin/', admin.site.urls),
 )
-
-urlpatterns += [
-    path('i18n/', include('django.conf.urls.i18n')),
-]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
