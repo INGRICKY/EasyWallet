@@ -1,6 +1,4 @@
 from allauth.account.adapter import DefaultAccountAdapter
-from django.conf import settings
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.urls import reverse
 
 from .models import ProfileType
@@ -26,14 +24,6 @@ class CustomAccountAdapter(DefaultAccountAdapter):
     }
 
     def get_login_redirect_url(self, request):
-        next_url = request.POST.get("next") or request.GET.get("next")
-        allowed_hosts = {request.get_host()} | set(settings.ALLOWED_HOSTS)
-        if next_url and url_has_allowed_host_and_scheme(
-            next_url,
-            allowed_hosts=allowed_hosts,
-        ):
-            return next_url
-
         user = getattr(request, "user", None)
         if not user or not user.is_authenticated:
             return reverse("home")
@@ -47,10 +37,4 @@ class CustomAccountAdapter(DefaultAccountAdapter):
             return reverse("admin_space")
         if profile_type == ProfileType.AGENT:
             return reverse("agent_space")
-
-        for section in getattr(profile, "effective_access_sections", []):
-            route_name = self.section_route_map.get(section)
-            if route_name:
-                return reverse(route_name)
-
         return reverse("home")

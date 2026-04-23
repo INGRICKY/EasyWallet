@@ -23,7 +23,7 @@ class LoginRedirectAdapterTests(TestCase):
         user.profile.save(update_fields=["type"])
         return user
 
-    def test_next_parameter_has_priority(self):
+    def test_next_parameter_is_ignored(self):
         user = self._create_user("next@example.com")
         request = self.factory.get("/accounts/login/", {"next": reverse("notifications")})
         request.user = user
@@ -31,7 +31,7 @@ class LoginRedirectAdapterTests(TestCase):
 
         redirect_url = self.adapter.get_login_redirect_url(request)
 
-        self.assertEqual(redirect_url, reverse("notifications"))
+        self.assertEqual(redirect_url, reverse("home"))
 
     def test_agent_redirects_to_agent_space_without_next(self):
         user = self._create_user("agent@example.com", profile_type=ProfileType.AGENT)

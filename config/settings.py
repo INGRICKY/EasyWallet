@@ -254,8 +254,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    "accounts.middleware.UserTypeMiddleware",
-    # Add the account middleware:
+    # Custom account middleware removed to simplify authentication flow
     "allauth.account.middleware.AccountMiddleware",
 ]
 
