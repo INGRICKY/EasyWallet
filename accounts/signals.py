@@ -8,10 +8,23 @@ from .models import Profile, ProfileType, User
 
 @receiver(post_save, sender=User)
 def ensure_user_profile(sender, instance, created, **kwargs):
-    Profile.objects.get_or_create(
+    # Determine the profile type based on user staff/superuser status
+    if instance.is_superuser:
+        profile_type = ProfileType.SUPERADMIN
+    elif instance.is_staff:
+        profile_type = ProfileType.ADMIN
+    else:
+        profile_type = ProfileType.USER
+    
+    profile, created = Profile.objects.get_or_create(
         user=instance,
-        defaults={"type": ProfileType.USER},
+        defaults={"type": profile_type},
     )
+    
+    # Update profile type if the user's status changed
+    if not created and profile.type != profile_type:
+        profile.type = profile_type
+        profile.save(update_fields=["type"])
 
 
 @receiver(post_save, sender=User)
