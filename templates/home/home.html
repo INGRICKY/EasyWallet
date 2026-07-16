@@ -5,20 +5,22 @@
 {% block content %}
 <style>
     :root {
-        --home-navy: #0d2a4d;
-        --home-blue: #165dbe;
-        --home-cyan: #2bb7b3;
-        --home-gold: #f4b544;
-        --home-ice: #eef5fb;
-        --home-card: rgba(255, 255, 255, 0.88);
-        --home-text: #16324f;
+        --home-black: #060705;
+        --home-ink: #11120f;
+        --home-charcoal: #1a1b16;
+        --home-gold: #d8a933;
+        --home-gold-soft: #f2d77c;
+        --home-ivory: #f8fafc;
+        --home-card: rgba(10, 11, 9, 0.74);
+        --home-text: #f8fafc;
     }
 
     body {
         overflow-x: hidden;
         background:
-            radial-gradient(circle at top right, rgba(66, 192, 188, 0.22), transparent 90%),
-            linear-gradient(180deg, #f7fbff 0%, #ecf4fb 48%, #f8fafc 100%);
+            radial-gradient(circle at 72% 20%, rgba(216, 169, 51, 0.24), transparent 28%),
+            radial-gradient(circle at 16% 80%, rgba(216, 169, 51, 0.12), transparent 24%),
+            linear-gradient(135deg, #040503 0%, #11120f 48%, #1a1b16 100%);
         color: var(--home-text);
     }
 
@@ -34,8 +36,8 @@
         position: absolute;
         inset: 0;
         background:
-            linear-gradient(130deg, rgba(255,255,255,0.1), transparent 40%),
-            radial-gradient(circle at 85% 15%, rgba(244, 181, 68, 0.22), transparent 22%);
+            linear-gradient(130deg, rgba(255,255,255,0.06), transparent 40%),
+            radial-gradient(circle at 85% 15%, rgba(216, 169, 51, 0.22), transparent 22%);
         pointer-events: none;
     }
 
@@ -54,7 +56,7 @@
         inset: 0;
         z-index: 1;
         background:
-            linear-gradient(135deg, rgba(7, 25, 46, 0.78) 0%, rgba(10, 37, 68, 0.64) 0%, rgba(11, 41, 71, 0.4) 10%);
+            linear-gradient(135deg, rgba(4, 5, 3, 0.9) 0%, rgba(17, 18, 15, 0.72) 48%, rgba(216, 169, 51, 0.14) 100%);
         pointer-events: none;
     }
 
@@ -85,12 +87,12 @@
         display: flex;
         flex-direction: column;
         gap: 22px;
-        background: rgba(255, 255, 255, 0.14);
+        background: var(--home-card);
         backdrop-filter: blur(12px);
-        border: 1px solid rgba(255,255,255,0.18);
-        border-radius: 26px;
+        border: 1px solid rgba(216, 169, 51, 0.32);
+        border-radius: 18px;
         padding: 18px;
-        box-shadow: 0 18px 36px rgba(15, 23, 42, 0.2);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
         position: relative;
         z-index: 5;
         max-height: calc(100vh - 40px); /* 🔥 limite hauteur */
@@ -116,26 +118,28 @@
         align-items: center;
         gap: 10px;
         margin-bottom: 0px;
-        padding: 0px 12px;
+        padding: 6px 12px;
         border-radius: 999px;
-        background: rgba(243, 241, 241, 0.5);
+        background: rgba(216, 169, 51, 0.12);
+        border: 1px solid rgba(216, 169, 51, 0.28);
     }
 
     .hero-login-brand img {
-        width: 34px;
-        height: 34px;
+        width: 38px;
+        height: 38px;
         object-fit: contain;
         border-radius: 8px;
-        background: rgba(255, 255, 255, 0.92);
-        padding: 4px;
+        background: #060705;
+        padding: 0;
     }
 
     .hero-login-brand span {
         font-size: 12px;
         letter-spacing: 0.12em;
-        line-height: 0.1;
+        line-height: 1;
         text-transform: uppercase;
-        color: #fff;
+        color: var(--home-gold-soft);
+        font-weight: 800;
     }
 
     .hero-login-header h2 {
@@ -156,15 +160,15 @@
 
     .portal-card {
         display: block;
-        background: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
         backdrop-filter: blur(10px);
-        border-radius: 20px;
+        border-radius: 12px;
         height: 110px;
         padding: 5px;
         text-decoration: none;
         color: #fff;
-        border: 1px solid rgba(255,255,255,0.18);
-        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+        border: 1px solid rgba(216, 169, 51, 0.22);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
         transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
         position: relative;
         z-index: 6;
@@ -174,8 +178,8 @@
     .portal-card:hover {
         transform: translateY(-2px);
         text-decoration: none;
-        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.18);
-        background: rgba(255, 255, 255, 0.18);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+        background: rgba(216, 169, 51, 0.14);
     }
 
     .portal-card .portal-icon {
@@ -190,18 +194,18 @@
     }
 
     .portal-card.user .portal-icon {
-        background: rgba(22, 93, 190, 0.12);
-        color: var(--home-blue);
+        background: rgba(216, 169, 51, 0.14);
+        color: var(--home-gold-soft);
     }
 
     .portal-card.agent .portal-icon {
-        background: rgba(43, 183, 179, 0.14);
-        color: #117f7b;
+        background: rgba(216, 169, 51, 0.14);
+        color: var(--home-gold-soft);
     }
 
     .portal-card.admin .portal-icon {
-        background: rgba(244, 181, 68, 0.18);
-        color: #9b6400;
+        background: rgba(216, 169, 51, 0.18);
+        color: var(--home-gold-soft);
     }
 
     .portal-icon {
@@ -218,7 +222,7 @@
     }
 
     .portal-card span {
-        color: rgba(255,255,255,0.8);
+        color: rgba(248,250,252,0.78);
         font-size: 12px;
         padding: 0px;
         margin: 0px;
@@ -237,11 +241,11 @@
         height: 12px;
         border-radius: 50%;
         border: none;
-        background-color: rgba(255,255,255,0.4);
+        background-color: rgba(216, 169, 51, 0.36);
     }
 
     .carousel-indicators .active {
-        background-color: #fff;
+        background-color: var(--home-gold);
     }
 
     .carousel-control-prev,
@@ -272,9 +276,9 @@
         inset: 0;
         z-index: 0;
         background:
-            radial-gradient(circle at 18% 22%, rgba(43, 183, 179, 0.28), transparent 24%),
-            radial-gradient(circle at 82% 18%, rgba(244, 181, 68, 0.2), transparent 20%),
-            linear-gradient(135deg, #0a2748 0%, #114b8f 48%, #0d7f88 100%);
+            radial-gradient(circle at 20% 18%, rgba(216, 169, 51, 0.18), transparent 25%),
+            radial-gradient(circle at 82% 18%, rgba(242, 215, 124, 0.16), transparent 20%),
+            linear-gradient(135deg, #040503 0%, #11120f 52%, #1a1b16 100%);
         pointer-events: none;
     }
 
@@ -311,16 +315,16 @@
         .hero-bg-overlay {
             background:
                 linear-gradient(180deg,
-                    rgba(7, 25, 46, 0.55) 0%,
-                    rgba(10, 37, 68, 0.45) 50%,
-                    rgba(11, 41, 71, 0.35) 100%);
+                    rgba(4, 5, 3, 0.78) 0%,
+                    rgba(17, 18, 15, 0.62) 55%,
+                    rgba(216, 169, 51, 0.16) 100%);
         }
 
         /* EFFET BRILLANT RÉDUIT */
         .hero-panel::before {
             background:
                 linear-gradient(130deg, rgba(255,255,255,0.05), transparent 40%),
-                radial-gradient(circle at 85% 15%, rgba(244, 181, 68, 0.12), transparent 22%);
+                radial-gradient(circle at 85% 15%, rgba(216, 169, 51, 0.12), transparent 22%);
         }
 
         /* SLIDE AJUSTÉ */
@@ -431,7 +435,7 @@
                                         <div class="hero-login-grid">
                                             <div class="hero-login-header">
                                                 <div class="hero-login-brand">
-                                                    <img src="{% static 'assets/images/logo-easywallet.jpg' %}" alt="EasyWallet Logo">
+                                                    <img src="{% static 'assets/images/TF_icon.png' %}" alt="EasyWallet Logo">
                                                     <span>EASY WALLET</span>
                                                 </div>
                                                 <h2>{{ banner.title }}</h2>
@@ -480,7 +484,7 @@
                         <div class="hero-login-grid">
                             <div class="hero-login-header">
                                 <div class="hero-login-brand">
-                                    <img src="{% static 'assets/images/logo-easywallet.jpg' %}" alt="EasyWallet Logo">
+                                    <img src="{% static 'assets/images/TF_icon.png' %}" alt="EasyWallet Logo">
                                     <span>EASY WALLET</span>
                                 </div>
                                 <h2>{% t "quick_login" "Connexion rapide" %}</h2>

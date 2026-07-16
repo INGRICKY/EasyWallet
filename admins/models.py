@@ -32,17 +32,17 @@ class SiteSettings(models.Model):
     support_email = models.EmailField(blank=True)
     logo = models.ImageField(upload_to="site/", blank=True, null=True)
     hero_image = models.ImageField(upload_to="site/", blank=True, null=True)
-    primary_color = models.CharField(max_length=20, default="#1fb5ac")
-    secondary_color = models.CharField(max_length=20, default="#17384f")
-    heading_text_color = models.CharField(max_length=20, default="#17384f")
-    body_text_color = models.CharField(max_length=20, default="#2f3c4d")
-    muted_text_color = models.CharField(max_length=20, default="#5f6b7a")
-    sidebar_background_color = models.CharField(max_length=20, default="#17384f")
-    sidebar_text_color = models.CharField(max_length=20, default="#e5eefb")
+    primary_color = models.CharField(max_length=20, default="#d8a933")
+    secondary_color = models.CharField(max_length=20, default="#11120f")
+    heading_text_color = models.CharField(max_length=20, default="#f8fafc")
+    body_text_color = models.CharField(max_length=20, default="#e5e7eb")
+    muted_text_color = models.CharField(max_length=20, default="#a7adba")
+    sidebar_background_color = models.CharField(max_length=20, default="#070806")
+    sidebar_text_color = models.CharField(max_length=20, default="#f8fafc")
     appearance_mode = models.CharField(
         max_length=10,
         choices=AppearanceMode.choices,
-        default=AppearanceMode.LIGHT,
+        default=AppearanceMode.DARK,
     )
     withdrawals_allowed_after_days = models.PositiveIntegerField(default=1)
     help_document = models.FileField(upload_to="site/docs/", blank=True, null=True)

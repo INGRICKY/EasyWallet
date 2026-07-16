@@ -1,21 +1,21 @@
 {% load theme_utils %}
 <style>
     :root {
-        --brand-primary: {{ theme_palette.primary_color|default:"#1fb5ac" }};
-        --brand-primary-rgb: {{ theme_palette.primary_color|default:"#1fb5ac"|hex_to_rgb:"31, 181, 172" }};
-        --brand-secondary: {{ theme_palette.secondary_color|default:"#17384f" }};
-        --brand-secondary-rgb: {{ theme_palette.secondary_color|default:"#17384f"|hex_to_rgb:"23, 56, 79" }};
+        --brand-primary: {{ theme_palette.primary_color|default:"#d8a933" }};
+        --brand-primary-rgb: {{ theme_palette.primary_color|default:"#d8a933"|hex_to_rgb:"216, 169, 51" }};
+        --brand-secondary: {{ theme_palette.secondary_color|default:"#11120f" }};
+        --brand-secondary-rgb: {{ theme_palette.secondary_color|default:"#11120f"|hex_to_rgb:"17, 18, 15" }};
         --primary-color: var(--brand-primary);
         --primary-rgb: var(--brand-primary-rgb);
         --purple-color: var(--brand-secondary);
         --purple-rgb: var(--brand-secondary-rgb);
-        --heading-color: {{ theme_palette.heading_text_color|default:"#17384f" }};
-        --body-text-color: {{ theme_palette.body_text_color|default:"#2f3c4d" }};
-        --muted-text-color: {{ theme_palette.muted_text_color|default:"#5f6b7a" }};
+        --heading-color: {{ theme_palette.heading_text_color|default:"#f8fafc" }};
+        --body-text-color: {{ theme_palette.body_text_color|default:"#e5e7eb" }};
+        --muted-text-color: {{ theme_palette.muted_text_color|default:"#a7adba" }};
         --text-main: var(--body-text-color);
         --text-muted: var(--muted-text-color);
-        --sidebar-bg: {{ theme_palette.sidebar_background_color|default:"#17384f" }};
-        --sidebar-text: {{ theme_palette.sidebar_text_color|default:"#e5eefb" }};
+        --sidebar-bg: {{ theme_palette.sidebar_background_color|default:"#070806" }};
+        --sidebar-text: {{ theme_palette.sidebar_text_color|default:"#f8fafc" }};
         --surface-bg: {% if resolved_appearance_mode == 'dark' %}#060705{% else %}#f7f4eb{% endif %};
         --surface-card: {% if resolved_appearance_mode == 'dark' %}#11120f{% else %}#ffffff{% endif %};
         --border-soft: {% if resolved_appearance_mode == 'dark' %}rgba(216, 169, 51, 0.18){% else %}rgba(26, 27, 22, 0.1){% endif %};
@@ -23,7 +23,9 @@
 
     html,
     body {
-        background: var(--surface-bg);
+        background:
+            radial-gradient(circle at top right, rgba(var(--brand-primary-rgb), 0.08), transparent 26%),
+            var(--surface-bg);
         color: var(--body-text-color);
     }
 
@@ -127,7 +129,7 @@
     .bg-primary {
         background-color: var(--brand-primary) !important;
         border-color: var(--brand-primary) !important;
-        color: #ffffff !important;
+        color: #11120f !important;
     }
 
     .btn-primary:hover,
@@ -145,13 +147,33 @@
     .btn-outline-primary:focus {
         background-color: var(--brand-primary);
         border-color: var(--brand-primary);
-        color: #ffffff;
+        color: #11120f;
     }
 
     .page-sidebar,
     .app-sidebar {
         background: var(--sidebar-bg) !important;
         border-right: 1px solid var(--border-soft);
+    }
+
+    .page-topbar,
+    .app-topbar {
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+    }
+
+    .app-brand img,
+    .profile-image img,
+    .user-avatar {
+        border: 1px solid rgba(var(--brand-primary-rgb), 0.35);
+        background: #060705;
+        object-fit: cover;
+    }
+
+    .app-brand__text strong,
+    .app-icon-link i,
+    .sidebar-toggle-btn i,
+    .app-back-btn i {
+        color: var(--brand-primary) !important;
     }
 
     .page-sidebar .profile-details h3 a,
@@ -169,6 +191,7 @@
     .page-sidebar .wraplist li.active a {
         background: rgba(var(--brand-primary-rgb), 0.18);
         color: {% if resolved_appearance_mode == 'dark' %}#ffffff{% else %}#171813{% endif %} !important;
+        border-left: 3px solid var(--brand-primary);
     }
 
     .page-sidebar .project-info {
@@ -179,10 +202,27 @@
     .wallet-card,
     .wallet-card-link .wallet-card,
     .balance-chip {
-        background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+        background: linear-gradient(135deg, #d8a933 0%, #8f6818 48%, #11120f 100%);
         color: #ffffff !important;
         border-radius: 16px;
         box-shadow: 0 14px 30px rgba(var(--brand-primary-rgb), 0.18);
+    }
+
+    .app-panel,
+    .panel,
+    .panel-body,
+    .tile-progress,
+    .r4_counter {
+        background: var(--surface-card) !important;
+        border-color: var(--border-soft) !important;
+        color: var(--body-text-color) !important;
+    }
+
+    .progress-bar,
+    .label-primary,
+    .badge-primary {
+        background-color: var(--brand-primary) !important;
+        color: #11120f !important;
     }
 
     .wallet-card span,
