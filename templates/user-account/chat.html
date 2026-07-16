@@ -154,7 +154,7 @@
                             {% if contact.identity_photo %}
                             <img src="{{ contact.identity_photo.url }}" alt="{{ contact.get_full_name|default:contact.email }}" class="user-avatar">
                             {% else %}
-                            <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ contact.get_full_name|default:contact.email }}" class="user-avatar">
+                            <img src="{% static 'assets/images/TF_icon.png' %}" alt="{{ contact.get_full_name|default:contact.email }}" class="user-avatar">
                             {% endif %}
                             <div style="min-width: 0;">
                                 <strong>{{ contact.get_full_name|default:contact.email }}</strong><br>
@@ -177,7 +177,7 @@
                             {% if selected_user.identity_photo %}
                             <img src="{{ selected_user.identity_photo.url }}" alt="{{ selected_user.get_full_name|default:selected_user.email }}" class="user-avatar">
                             {% else %}
-                            <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ selected_user.get_full_name|default:selected_user.email }}" class="user-avatar">
+                            <img src="{% static 'assets/images/TF_icon.png' %}" alt="{{ selected_user.get_full_name|default:selected_user.email }}" class="user-avatar">
                             {% endif %}
                             <div>
                                 <strong>{{ selected_user.get_full_name|default:selected_user.email }}</strong><br>

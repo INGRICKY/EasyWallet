@@ -20,7 +20,7 @@
                         <tr>
                             <td>{{ pocket.id }}</td>
                             <td>{{ pocket.user.get_full_name|default:pocket.user.email }}</td>
-                            <td>{{ pocket.amount }} SUC</td>
+                            <td>{{ pocket.amount }} HTG</td>
                             <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
                         </tr>
                         {% empty %}

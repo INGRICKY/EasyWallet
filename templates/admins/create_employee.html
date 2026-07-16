@@ -1,0 +1,68 @@
+{% extends 'admins/base.html' %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h1 class="title" style="margin: 0;">Nouvel employe</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">Creez un compte employe actif avec son poste et son payroll.</p>
+                </div>
+                <a href="{% url 'agent_list' %}" class="btn btn-outline-secondary">Retour aux employes</a>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="grid-form">
+                {% csrf_token %}
+                <div class="field-group">
+                    <label for="first_name">Prenom</label>
+                    <input id="first_name" name="first_name" class="form-control" value="{{ form_data.first_name }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="last_name">Nom</label>
+                    <input id="last_name" name="last_name" class="form-control" value="{{ form_data.last_name }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" name="email" class="form-control" value="{{ form_data.email }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="telephone">Telephone</label>
+                    <input id="telephone" name="telephone" class="form-control" value="{{ form_data.telephone }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="nif_or_cin">NIF/CIN</label>
+                    <input id="nif_or_cin" name="nif_or_cin" class="form-control" value="{{ form_data.nif_or_cin }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="employee_status">Statut employe</label>
+                    <select id="employee_status" name="employee_status" class="form-control" required>
+                        {% for value, label in employee_status_choices %}
+                        <option value="{{ value }}" {% if form_data.employee_status == value or not form_data.employee_status and value == default_employee_status %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="password">Mot de passe</label>
+                    <input id="password" name="password" class="form-control" placeholder="Laisser vide pour generer automatiquement">
+                </div>
+                <div class="field-group">
+                    <label for="employee_payroll_amount">Payroll HTG</label>
+                    <input id="employee_payroll_amount" type="number" name="employee_payroll_amount" class="form-control" min="0" step="0.01" value="{{ form_data.employee_payroll_amount|default:'0' }}">
+                </div>
+                <div class="field-group">
+                    <label for="identity_photo">Photo d'identite</label>
+                    <input id="identity_photo" type="file" name="identity_photo" class="form-control" accept="image/*">
+                </div>
+                <div class="field-group">
+                    <label for="id_document_photo">Piece d'identification</label>
+                    <input id="id_document_photo" type="file" name="id_document_photo" class="form-control" accept="image/*">
+                </div>
+                <div class="app-actions profile-card--wide">
+                    <button type="submit" class="btn btn-primary">Creer l'employe</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</section>
+{% endblock %}

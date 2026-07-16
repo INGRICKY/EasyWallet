@@ -1,6 +1,5 @@
 {% extends 'agent/base.html' %}
 {% load static %}
-{% load site_text %}
 
 {% block content %}
 <section id="main-content">
@@ -12,17 +11,66 @@
                     <p class="app-muted" style="margin: 6px 0 0;">Suivi des demandes, validations et retraits en attente.</p>
                 </div>
                 {% if my_pocket %}
-                <span class="app-pill">Credit agent disponible: {{ my_pocket.amount|floatformat:2 }} SUC</span>
+                <span class="app-pill">Credit agent disponible: {{ my_pocket.amount|floatformat:2 }} HTG</span>
                 {% endif %}
             </div>
 
-            {% if messages %}
-            <div>
-                {% for message in messages %}
-                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-                {% endfor %}
+        </div>
+
+        <div class="app-panel" style="margin-bottom: 18px;">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 16px;">
+                <div>
+                    <h2 style="margin: 0;">Flux systeme</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Toutes les transactions recentes du systeme.</p>
+                </div>
+                <span class="app-pill">{{ system_transactions|length }} evenement{{ system_transactions|length|pluralize }}</span>
             </div>
-            {% endif %}
+            <form method="get" class="filter-grid" style="margin-bottom: 18px;">
+                <div class="field-group">
+                    <label for="system_search">Recherche</label>
+                    <input id="system_search" type="text" name="system_search" value="{{ agent_list_filters.system_search }}" class="form-control" placeholder="Code, utilisateur, email">
+                </div>
+                <div class="field-group">
+                    <label for="system_start_date">Date debut</label>
+                    <input id="system_start_date" type="date" name="system_start_date" value="{{ agent_list_filters.system_start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="system_end_date">Date fin</label>
+                    <input id="system_end_date" type="date" name="system_end_date" value="{{ agent_list_filters.system_end_date }}" class="form-control">
+                </div>
+                <div class="app-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'agent_notifications' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Utilisateur</th>
+                            <th>Type</th>
+                            <th>Statut</th>
+                            <th>Montant</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in system_transactions %}
+                        <tr>
+                            <td>{{ t.transaction_code|default:t.order_id }}</td>
+                            <td>{{ t.user.get_full_name|default:t.user.email }}</td>
+                            <td>{{ t.get_type_display }}</td>
+                            <td>{{ t.get_status_display }}</td>
+                            <td>{{ t.amount_label }}</td>
+                            <td>{{ t.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6">Aucun evenement systeme.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         {% if withdrawal_transactions %}
@@ -74,7 +122,7 @@
                             <td>{{ t.transaction_code|default:t.order_id }}</td>
                             <td>{{ t.get_type_display }}</td>
                             <td>{{ t.get_status_display }}</td>
-                            <td>{{ t.meta_data.withdrawal_dict.amount|default:"A definir" }} SUC</td>
+                            <td>{{ t.meta_data.withdrawal_dict.amount|default:"A definir" }} HTG</td>
                             <td>{{ t.created_at|date:"Y-m-d H:i" }}</td>
                             <td>
                                 <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#agentWithdrawalSelectionModal-{{ t.pk }}">
@@ -104,7 +152,7 @@
                                                 <select class="form-control withdrawal-plan-select" name="plan" required data-transaction-id="{{ t.pk }}">
                                                     <option value="">---------</option>
                                                     {% for plan in request.user.savings_plans.all %}
-                                                    <option value="{{ plan.id }}">{{ plan.plan_type|default:"Plan" }} - {{ plan.amount }} SUC / {{ plan.period }} jours</option>
+                                                    <option value="{{ plan.id }}">{{ plan.plan_type|default:"Plan" }} - {{ plan.amount }} HTG / {{ plan.period }} jours</option>
                                                     {% endfor %}
                                                 </select>
                                             </div>
@@ -113,7 +161,7 @@
                                             </div>
                                             <div class="alert alert-info">
                                                 <strong>Total a retirer :</strong>
-                                                <span class="withdrawal-total" data-transaction-id="{{ t.pk }}">0</span> SUC
+                                                <span class="withdrawal-total" data-transaction-id="{{ t.pk }}">0</span> HTG
                                             </div>
                                         </div>
                                         <div class="modal-footer">
@@ -183,7 +231,7 @@
                             <td>{{ t.transaction_code|default:t.order_id }}</td>
                             <td>{{ t.meta_data.withdrawal_dict.plan_label|default:"Carnet choisi" }}</td>
                             <td>{{ t.meta_data.withdrawal_dict.selected_days|join:", " }}</td>
-                            <td>{{ t.meta_data.withdrawal_dict.amount }} SUC</td>
+                            <td>{{ t.meta_data.withdrawal_dict.amount }} HTG</td>
                             <td>{{ t.get_status_display }}</td>
                             <td>{{ t.updated_at|date:"Y-m-d H:i" }}</td>
                         </tr>
@@ -246,7 +294,7 @@
                             <td>{{ t.meta_data.withdrawal_dict.user }}</td>
                             <td>{{ t.meta_data.withdrawal_dict.plan_label|default:"Plan non choisi" }}</td>
                             <td>{{ t.meta_data.withdrawal_dict.selected_days|join:", " }}</td>
-                            <td>{{ t.meta_data.withdrawal_dict.amount }} SUC</td>
+                            <td>{{ t.meta_data.withdrawal_dict.amount }} HTG</td>
                             <td>{{ t.created_at|date:"Y-m-d H:i" }}</td>
                             <td>
                                 <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#agentWithdrawalModal-{{ t.pk }}">
@@ -266,10 +314,17 @@
                                     <div class="modal-body">
                                         <p><strong>Plan :</strong> {{ t.meta_data.withdrawal_dict.plan_label }}</p>
                                         <p><strong>Jours choisis :</strong> {{ t.meta_data.withdrawal_dict.selected_days|join:", " }}</p>
-                                        <p><strong>Montant total :</strong> {{ t.meta_data.withdrawal_dict.amount }} SUC</p>
+                                        <p><strong>Montant total :</strong> {{ t.meta_data.withdrawal_dict.amount }} HTG</p>
+                                        <div class="form-group">
+                                            <label for="withdrawal-mode-{{ t.pk }}"><strong>Mode de retrait</strong></label>
+                                            <select id="withdrawal-mode-{{ t.pk }}" name="withdrawal_mode" class="form-control" form="agent-withdrawal-form-{{ t.pk }}" required>
+                                                <option value="direct">Retrait direct</option>
+                                                <option value="due">Pret / jour du</option>
+                                            </select>
+                                        </div>
                                     </div>
                                     <div class="modal-footer">
-                                        <form method="post">
+                                        <form method="post" id="agent-withdrawal-form-{{ t.pk }}">
                                             {% csrf_token %}
                                             <input type="hidden" name="transaction_id" value="{{ t.pk }}">
                                             <button type="submit" class="btn btn-success">Confirmer le retrait</button>
@@ -345,7 +400,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 data.days.forEach(function (item) {
                     html += '<div class="col-md-4 col-12 mb-2"><label class="d-block border rounded p-2">' +
                         '<input type="checkbox" name="selected_days" value="' + item.day + '" data-amount="' + (item.amount || item.expected_amount || 0) + '">' +
-                        ' Jour ' + item.day + ' - ' + (item.amount || item.expected_amount || 0) + ' SUC</label></div>';
+                        ' Jour ' + item.day + ' - ' + (item.amount || item.expected_amount || 0) + ' HTG</label></div>';
                 });
                 html += '</div></div>';
                 container.innerHTML = html;

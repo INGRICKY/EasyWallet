@@ -18,6 +18,7 @@ urlpatterns = [
     # SavingPlans URLs
     path('saving-plans/', views.saving_plans_list, name='saving_plans_list'),
     path('saving-plans/create/', views.saving_plans_create, name='saving_plans_create'),
+    path('saving-plans/<int:pk>/passbook/', views.saving_plan_passbook, name='saving_plan_passbook'),
     path('saving-plans/update/<int:pk>/', views.saving_plans_update, name='saving_plans_update'),
     path('saving-plans/delete/<int:pk>/', views.saving_plans_delete, name='saving_plans_delete'),
     
@@ -49,4 +50,3 @@ urlpatterns = [
     path('plans/<int:plan_id>/withdrawable-days/', views.api_withdrawable_days, name='api_withdrawable_days'),
     path('agents/lookup/', views.api_agent_lookup, name='api_agent_lookup'),
 ]
-

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE|default:'fr' }}">
+<html lang="fr">
 {% load static %}
 <head>
     <!-- 
@@ -10,16 +10,16 @@
     -->
     <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
     <meta charset="utf-8" />
-    <title>{{ site_settings.site_name|default:"SuCash" }} | Admin</title>
+    <title>{{ site_settings.site_name|default:"EasyWallet" }} | Admin</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta content="" name="description" />
     <meta content="" name="author" />
 
-    <link rel="shortcut icon" href="assets/images/favicon.png" type="image/x-icon" />    <!-- Favicon -->
-    <link rel="apple-touch-icon-precomposed" href="assets/images/apple-touch-icon-57-precomposed.png">	<!-- For iPhone -->
-    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="assets/images/apple-touch-icon-114-precomposed.png">    <!-- For iPhone 4 Retina display -->
-    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="assets/images/apple-touch-icon-72-precomposed.png">    <!-- For iPad -->
-    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="assets/images/apple-touch-icon-144-precomposed.png">    <!-- For iPad Retina display -->
+    <link rel="shortcut icon" href="{% static 'assets/images/TF_icon.png' %}" type="image/png" />
+    <link rel="apple-touch-icon-precomposed" href="{% static 'assets/images/TF_icon.png' %}">
+    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="{% static 'assets/images/TF_icon.png' %}">
+    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="{% static 'assets/images/TF_icon.png' %}">
+    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="{% static 'assets/images/TF_icon.png' %}">
     {% comment %} <link href="https://netdna.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css" rel="stylesheet">
      {% endcomment %}
 
@@ -44,6 +44,7 @@
     <!-- CORE CSS TEMPLATE - START -->
     <link href="{% static "assets/css/style.css" %}" rel="stylesheet" type="text/css"/>
     <link href="{% static "assets/css/responsive.css" %}" rel="stylesheet" type="text/css"/>
+    <link href="{% static "assets/css/print.css" %}" rel="stylesheet" type="text/css"/>
     <!-- CORE CSS TEMPLATE - END -->
     {% include "partials/_theme_styles.html" %}
     {% block extra_css %}{% endblock %}
@@ -98,4 +99,3 @@
         <!-- Sidebar Graph - END --> 
 
 </body>
-

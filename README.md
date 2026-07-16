@@ -1,1 +1,1 @@
-# SuCash
+# EasyWallet

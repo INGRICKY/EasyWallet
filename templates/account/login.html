@@ -1,58 +1,355 @@
 {% extends "account/base.html" %}
-
-{% load i18n %}
+{% load static %}
 {% load account socialaccount %}
 {% load crispy_forms_tags %}
 
-{% block head_title %}{% trans "Sign In" %}{% endblock %}
+{% block head_title %}Connexion{% endblock %}
 
-{% block content %}
-<!-- Add this error message section at the top -->
-{% if request.session.login_error %}
-<div class="alert alert-danger alert-dismissible fade show" role="alert">
-  {{ request.session.login_error }}
-  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-    <span aria-hidden="true">&times;</span>
-  </button>
-  {% comment %} Clear the error after showing it {% endcomment %}
-  {% with request.session.login_error as error %}{% endwith %}
-</div>
-{% endif %}
+{% block extra_css %}
+<style>
+    :root {
+        --login-black: #060705;
+        --login-panel: rgba(17, 18, 15, 0.92);
+        --login-gold: #d8a933;
+        --login-gold-soft: #ffe08a;
+        --login-border: rgba(255, 255, 255, 0.12);
+        --login-text: #f8fafc;
+        --login-muted: rgba(248, 250, 252, 0.66);
+    }
 
-<h3>{% trans "Sign In" %}</h3>
+    body {
+        min-height: 100vh;
+        background: var(--login-black);
+    }
 
-{% get_providers as socialaccount_providers %}
+    #global-loader,
+    .main > .col-12.pt-5 {
+        display: none;
+    }
 
-{% if socialaccount_providers %}
-<p class="col-md-4 col-12">{% blocktrans with site.name as site_name %}Sign in with a third party accounts. Or, <a href="{{ signup_url }}">sign up</a>
-for a {{ site_name }} account and sign in below:{% endblocktrans %}</p>
+    .main > .body.mt-5 {
+        margin-top: 0 !important;
+        min-height: 100vh;
+    }
 
-<div class="socialaccount_ballot col-md-4 col-12 ">
+    .main {
+        min-height: 100vh;
+    }
 
-  <ul class="socialaccount_providers list-group list-group-flush p-0">
-    {% include "socialaccount/snippets/provider_list.html" with process="login" %}
-  </ul>
+    .login-page {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 520px);
+        color: var(--login-text);
+        background:
+            radial-gradient(circle at 24% 24%, rgba(216, 169, 51, 0.22), transparent 28%),
+            linear-gradient(135deg, #030403 0%, #12130f 48%, #070806 100%);
+    }
 
-  <div class="row p-3">
-    <hr class="col mt-2" />
-    <span class="login-or text-center col-2"><i>{% trans 'Or' %}</i></span>
-    <hr class="col mt-2" />
-  </div>
-  
-</div>
+    .login-brand-panel {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(32px, 6vw, 72px);
+        overflow: hidden;
+    }
 
-{% include "socialaccount/snippets/login_extra.html" %}
+    .login-brand-panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        background-size: 46px 46px;
+        mask-image: linear-gradient(90deg, black 0%, transparent 94%);
+    }
 
-{% else %}
-<p>{% blocktrans %}If you have not created an account yet, then please
-<a href="{{ signup_url }}">sign up</a> first.{% endblocktrans %}</p>
-{% endif %}
+    .login-brand-inner {
+        position: relative;
+        z-index: 1;
+        width: min(440px, 100%);
+    }
 
-<form class="login business col-12 mt-5 " method="POST" action="{% url 'account_login' %}">
-  {% csrf_token %}
-  {{ form|crispy }}
-  <a class="button secondaryAction orange small_" href="{% url 'account_reset_password' %}">{% trans "Forgot Password?" %}</a><br>
-  <button class="primaryAction btn btn-success" id="button-allauth" type="submit">{% trans "Sign In" %}</button>
-</form>  
+    .login-brand-logo {
+        width: min(260px, 72vw);
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 26px 56px rgba(216, 169, 51, 0.2));
+    }
 
+    .login-brand-inner h1 {
+        margin: 28px 0 12px;
+        font-size: clamp(34px, 6vw, 64px);
+        font-weight: 800;
+        line-height: 0.98;
+        letter-spacing: 0;
+    }
+
+    .login-brand-inner p {
+        max-width: 420px;
+        margin: 0;
+        color: var(--login-muted);
+        font-size: clamp(15px, 1.8vw, 17px);
+        line-height: 1.7;
+    }
+
+    .login-form-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(18px, 4vw, 48px);
+        background: rgba(0, 0, 0, 0.32);
+        backdrop-filter: blur(18px);
+    }
+
+    .login-card-pro {
+        width: min(100%, 430px);
+        padding: clamp(24px, 4vw, 38px);
+        border: 1px solid var(--login-border);
+        border-radius: 8px;
+        background: var(--login-panel);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+    }
+
+    .login-card-logo {
+        width: 92px;
+        height: 92px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 22px;
+        border: 1px solid rgba(216, 169, 51, 0.28);
+        border-radius: 8px;
+        background: #050604;
+    }
+
+    .login-card-logo img {
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+    }
+
+    .login-heading {
+        margin-bottom: 24px;
+    }
+
+    .login-heading h2 {
+        margin: 0 0 8px;
+        color: #fff;
+        font-size: clamp(26px, 4vw, 34px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: 0;
+    }
+
+    .login-heading p,
+    .login-card-pro p {
+        color: var(--login-muted);
+        line-height: 1.6;
+    }
+
+    .login-card-pro a {
+        color: var(--login-gold-soft);
+        font-weight: 700;
+    }
+
+    .login-card-pro label {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .login-card-pro .form-control {
+        min-height: 48px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        box-shadow: none;
+    }
+
+    .login-card-pro .form-control:focus {
+        border-color: rgba(216, 169, 51, 0.76);
+        background: rgba(255, 255, 255, 0.11);
+        box-shadow: 0 0 0 3px rgba(216, 169, 51, 0.14);
+    }
+
+    .login-card-pro .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.38);
+    }
+
+    .login-card-pro .form-check-label {
+        color: var(--login-muted);
+        font-weight: 600;
+    }
+
+    .login-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 18px;
+    }
+
+    .login-submit {
+        min-height: 48px;
+        min-width: 150px;
+        border: 0;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--login-gold), var(--login-gold-soft));
+        color: #11120f;
+        font-weight: 800;
+        box-shadow: 0 16px 32px rgba(216, 169, 51, 0.2);
+    }
+
+    .login-submit:hover,
+    .login-submit:focus {
+        color: #11120f;
+        transform: translateY(-1px);
+        box-shadow: 0 20px 36px rgba(216, 169, 51, 0.28);
+    }
+
+    .forgot-link {
+        font-size: 13px;
+        text-align: right;
+    }
+
+    .login-alert {
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+
+    .socialaccount_providers {
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+        .login-page {
+            grid-template-columns: 1fr;
+        }
+
+        .login-brand-panel {
+            min-height: 36vh;
+            padding-bottom: 18px;
+            text-align: center;
+        }
+
+        .login-brand-logo {
+            margin-inline: auto;
+        }
+
+        .login-brand-inner p {
+            margin-inline: auto;
+        }
+
+        .login-form-panel {
+            align-items: flex-start;
+            padding-top: 0;
+            background: transparent;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .login-brand-panel {
+            min-height: auto;
+            padding: 28px 18px 14px;
+        }
+
+        .login-brand-logo {
+            width: 148px;
+        }
+
+        .login-brand-inner h1 {
+            margin-top: 18px;
+            font-size: 32px;
+        }
+
+        .login-form-panel {
+            padding: 12px 14px 24px;
+        }
+
+        .login-card-pro {
+            padding: 22px 18px;
+        }
+
+        .login-actions {
+            align-items: stretch;
+            flex-direction: column-reverse;
+        }
+
+        .forgot-link {
+            text-align: left;
+        }
+
+        .login-submit {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<main class="login-page">
+    <section class="login-brand-panel" aria-label="EasyWallet">
+        <div class="login-brand-inner">
+            <img class="login-brand-logo" src="{% static 'assets/images/TF_logo.png' %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
+            <h1>{{ site_settings.site_name|default:"EasyWallet" }}</h1>
+            <p>Connectez pour une experience claire et securisee.</p>
+            <spam>¨Dévéloppée par Technology Fun Association¨</spam>
+        </div>
+    </section>
+
+    <section class="login-form-panel" aria-label="Formulaire de connexion">
+        <div class="login-card-pro">
+            <div class="login-card-logo">
+                <img src="{% static 'assets/images/TF_icon.png' %}" alt="">
+            </div>
+
+            {% if request.session.login_error %}
+            <div class="alert alert-danger alert-dismissible fade show login-alert" role="alert">
+                {{ request.session.login_error }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Fermer">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                {% with request.session.login_error as error %}{% endwith %}
+            </div>
+            {% endif %}
+
+            <div class="login-heading">
+                <h2>Connexion</h2>
+                <p>Entrez vos identifiants pour continuer.</p>
+            </div>
+
+            {% get_providers as socialaccount_providers %}
+
+            {% if socialaccount_providers %}
+            <p>Connectez-vous avec un compte tiers, ou utilisez vos identifiants {{ site_settings.site_name|default:"EasyWallet" }}.</p>
+            <div class="socialaccount_ballot">
+                <ul class="socialaccount_providers list-group list-group-flush p-0">
+                    {% include "socialaccount/snippets/provider_list.html" with process="login" %}
+                </ul>
+                <div class="row p-3">
+                    <hr class="col mt-2" />
+                    <span class="login-or text-center col-2"><i>Ou</i></span>
+                    <hr class="col mt-2" />
+                </div>
+            </div>
+            {% include "socialaccount/snippets/login_extra.html" %}
+            {% else %}
+            <p>Vous n'avez pas encore de compte ? <a href="{{ signup_url }}">Inscrivez-vous</a>.</p>
+            {% endif %}
+
+            <form class="login business" method="POST" action="{% url 'account_login' %}">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <div class="login-actions">
+                    <a class="forgot-link" href="{% url 'account_reset_password' %}">Mot de passe oublie ?</a>
+                    <button class="primaryAction btn login-submit" id="button-allauth" type="submit">Connexion</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
 {% endblock %}

@@ -1,5 +1,4 @@
 {% load static %}
-{% load site_text %}
 
 <div class="page-sidebar app-sidebar">
     <div class="page-sidebar-wrapper" id="main-menu-wrapper">
@@ -9,13 +8,19 @@
                     {% if user.identity_photo %}
                     <img src="{{ user.identity_photo.url }}" class="img-fluid rounded-circle" alt="Photo d'identite">
                     {% else %}
-                    <img src="{% static 'assets/images/logo-suc.jpg' %}" class="img-fluid rounded-circle" alt="Photo par defaut">
+                    <img src="{% static 'assets/images/TF_icon.png' %}" class="img-fluid rounded-circle" alt="Photo par defaut">
                     {% endif %}
                 </a>
             </div>
             <div class="profile-details col-8">
                 <h3><a href="{% url 'profile' %}">{{ user.first_name }} {{ user.last_name }}</a></h3>
-                <p class="profile-title">{{ user.profile.type }}</p>
+                <p class="profile-title">
+                    {% if user.profile.employee_status %}
+                        {{ user.profile.get_employee_status_display }}
+                    {% else %}
+                        {{ user.profile.type }}
+                    {% endif %}
+                </p>
             </div>
         </div>
 
@@ -24,18 +29,18 @@
             <li>
                 <a href="{% url 'admin_space' %}" class="wallet-card-link">
                     <div class="wallet-card p-3">
-                        <span>{% t "admin_space" "Espace admin" %}</span>
-                        <strong>{{ admin_pocket_amount }} SUC</strong>
+                        <span>Espace admin</span>
+                        <strong>{{ admin_pocket_amount }} HTG</strong>
                     </div>
                 </a>
             </li>
             {% endif %}
 
-            {% if 'admin_agents' in accessible_sections %}
+            {% if 'subscriptions' in accessible_sections %}
             <li>
-                <a href="{% url 'agent_list' %}">
-                    <i class="fa fa-user-o"></i>
-                    <span class="title">{% t "agents" "Agents" %}</span>
+                <a href="{% url 'subscriptions' %}">
+                    <i class="fa fa-credit-card"></i>
+                    <span class="title">Abonnement</span>
                 </a>
             </li>
             {% endif %}
@@ -44,7 +49,34 @@
             <li>
                 <a href="{% url 'user_list' %}">
                     <i class="fa fa-users"></i>
-                    <span class="title">{% t "users" "Utilisateurs" %}</span>
+                    <span class="title">Utilisateurs</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if 'admin_agents' in accessible_sections %}
+            <li>
+                <a href="{% url 'agent_list' %}">
+                    <i class="fa fa-user-o"></i>
+                    <span class="title">Employes</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if 'employee_payroll' in accessible_sections %}
+            <li>
+                <a href="{% url 'employee_payroll' %}">
+                    <i class="fa fa-money"></i>
+                    <span class="title">Payroll employe</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if 'admin_clients' in accessible_sections %}
+            <li>
+                <a href="{% url 'client_list' %}">
+                    <i class="fa fa-address-book-o"></i>
+                    <span class="title">Clients</span>
                 </a>
             </li>
             {% endif %}
@@ -53,7 +85,7 @@
             <li>
                 <a href="{% url 'pocket_list' %}">
                     <i class="fa fa-archive"></i>
-                    <span class="title">{% t "pockets" "Pockets" %}</span>
+                    <span class="title">Pockets</span>
                 </a>
             </li>
             {% endif %}
@@ -62,7 +94,7 @@
             <li>
                 <a href="{% url 'transaction_list' %}">
                     <i class="fa fa-list"></i>
-                    <span class="title">{% t "transactions" "Transactions" %}</span>
+                    <span class="title">Transactions</span>
                 </a>
             </li>
             {% endif %}
@@ -71,7 +103,7 @@
             <li>
                 <a href="{% url 'report_list' %}">
                     <i class="fa fa-line-chart"></i>
-                    <span class="title">{% t "financial_report" "Rapport financier" %}</span>
+                    <span class="title">Rapport financier</span>
                 </a>
             </li>
             {% endif %}
@@ -80,7 +112,7 @@
             <li>
                 <a href="{% url 'manage_plan_configurations' %}">
                     <i class="fa fa-sliders"></i>
-                    <span class="title">{% t "plan_settings" "Parametre plans" %}</span>
+                    <span class="title">Parametre plans</span>
                 </a>
             </li>
             {% endif %}
@@ -89,13 +121,13 @@
             <li>
                 <a href="{% url 'manage_home_banners' %}">
                     <i class="fa fa-picture-o"></i>
-                    <span class="title">{% t "home_banners" "Bannieres home" %}</span>
+                    <span class="title">Bannieres home</span>
                 </a>
             </li>
             <li>
                 <a href="{% url 'site_settings' %}">
                     <i class="fa fa-cogs"></i>
-                    <span class="title">{% t "settings" "Parametres" %}</span>
+                    <span class="title">Parametres</span>
                 </a>
             </li>
             {% endif %}
@@ -104,7 +136,7 @@
             <li>
                 <a href="{% url 'chat' %}">
                     <i class="fa fa-comments"></i>
-                    <span class="title">{% t "chat" "Chat instantane" %}</span>
+                    <span class="title">Chat instantane</span>
                     {% if chat_unread_count %}
                     <span class="badge badge-orange">{{ chat_unread_count }}</span>
                     {% endif %}
@@ -116,7 +148,7 @@
             <li>
                 <a href="{% url 'site_documents' %}">
                     <i class="fa fa-file-pdf-o"></i>
-                    <span class="title">{% t "documents" "Documents" %}</span>
+                    <span class="title">Documents</span>
                 </a>
             </li>
             {% endif %}
@@ -125,7 +157,7 @@
             <li>
                 <a href="{% url 'admin_notifications' %}">
                     <i class="fa fa-exclamation-circle"></i>
-                    <span class="title">{% t "notifications" "Notifications" %}</span>
+                    <span class="title">Notifications</span>
                 </a>
             </li>
             {% endif %}
@@ -134,7 +166,7 @@
             <li>
                 <a href="{% url 'home' %}">
                     <i class="fa fa-user-circle"></i>
-                    <span class="title">{% t "home_account" "Mon compte utilisateur" %}</span>
+                    <span class="title">Mon compte utilisateur</span>
                 </a>
             </li>
             {% endif %}
@@ -145,7 +177,7 @@
         <div class="block1">
             <div class="data">
                 <a href="{% url 'account_logout' %}">
-                    <span class="title">{% t "logout" "Deconnexion" %}</span>
+                    <span class="title">Deconnexion</span>
                 </a>
             </div>
         </div>

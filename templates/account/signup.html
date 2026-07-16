@@ -1,46 +1,361 @@
 {% extends "account/base.html" %}
-
-{% load i18n %}
-
+{% load static %}
 {% load crispy_forms_tags %}
 
-{% block head_title %}{% trans "Signup" %}{% endblock %}
+{% block head_title %}Inscription{% endblock %}
 
-{% block content %}
+{% block extra_css %}
 <style>
-  .form-text {
-    color:white;
-  }
+    :root {
+        --signup-black: #060705;
+        --signup-panel: rgba(17, 18, 15, 0.94);
+        --signup-gold: #d8a933;
+        --signup-gold-soft: #ffe08a;
+        --signup-border: rgba(255, 255, 255, 0.12);
+        --signup-text: #f8fafc;
+        --signup-muted: rgba(248, 250, 252, 0.66);
+    }
+
+    body {
+        min-height: 100vh;
+        background: var(--signup-black);
+    }
+
+    #global-loader,
+    .main > .col-12.pt-5 {
+        display: none;
+    }
+
+    .main,
+    .main > .body.mt-5 {
+        min-height: 100vh;
+    }
+
+    .main > .body.mt-5 {
+        margin-top: 0 !important;
+    }
+
+    .signup-page {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: grid;
+        grid-template-columns: minmax(300px, 0.82fr) minmax(420px, 1.18fr);
+        color: var(--signup-text);
+        background:
+            radial-gradient(circle at 18% 18%, rgba(216, 169, 51, 0.2), transparent 28%),
+            linear-gradient(135deg, #030403 0%, #12130f 50%, #070806 100%);
+    }
+
+    .signup-brand-panel {
+        position: sticky;
+        top: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(28px, 5vw, 68px);
+        overflow: hidden;
+    }
+
+    .signup-brand-panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        background-size: 46px 46px;
+        mask-image: linear-gradient(90deg, black 0%, transparent 94%);
+    }
+
+    .signup-brand-inner {
+        position: relative;
+        z-index: 1;
+        width: min(420px, 100%);
+    }
+
+    .signup-brand-logo {
+        width: min(250px, 70vw);
+        height: auto;
+        display: block;
+        filter: drop-shadow(0 26px 56px rgba(216, 169, 51, 0.2));
+    }
+
+    .signup-brand-inner h1 {
+        margin: 28px 0 12px;
+        font-size: clamp(34px, 6vw, 58px);
+        font-weight: 800;
+        line-height: 0.98;
+        letter-spacing: 0;
+    }
+
+    .signup-brand-inner p {
+        max-width: 420px;
+        margin: 0;
+        color: var(--signup-muted);
+        font-size: 16px;
+        line-height: 1.7;
+    }
+
+    .signup-form-panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(18px, 4vw, 52px);
+        background: rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(18px);
+    }
+
+    .signup-card-pro {
+        width: min(100%, 760px);
+        padding: clamp(24px, 4vw, 38px);
+        border: 1px solid var(--signup-border);
+        border-radius: 8px;
+        background: var(--signup-panel);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+    }
+
+    .signup-card-logo {
+        width: 86px;
+        height: 86px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 20px;
+        border: 1px solid rgba(216, 169, 51, 0.28);
+        border-radius: 8px;
+        background: #050604;
+    }
+
+    .signup-card-logo img {
+        width: 68px;
+        height: 68px;
+        object-fit: contain;
+    }
+
+    .signup-heading {
+        margin-bottom: 24px;
+    }
+
+    .signup-heading h2 {
+        margin: 0 0 8px;
+        color: #fff;
+        font-size: clamp(26px, 4vw, 34px);
+        font-weight: 800;
+        line-height: 1.08;
+        letter-spacing: 0;
+    }
+
+    .signup-heading p,
+    .signup-card-pro p,
+    .signup-card-pro .form-text,
+    .signup-card-pro small {
+        color: var(--signup-muted) !important;
+        line-height: 1.6;
+    }
+
+    .signup-card-pro a {
+        color: var(--signup-gold-soft);
+        font-weight: 700;
+    }
+
+    .signup-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 18px;
+    }
+
+    .signup-span-2 {
+        grid-column: 1 / -1;
+    }
+
+    .signup-card-pro label {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .signup-card-pro .form-control,
+    .signup-card-pro .form-select {
+        min-height: 48px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        box-shadow: none;
+    }
+
+    .signup-card-pro input[type="file"].form-control {
+        min-height: 48px;
+        padding: 10px 12px;
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    .signup-card-pro input[type="file"]::file-selector-button {
+        margin-right: 12px;
+        border: 0;
+        border-radius: 6px;
+        background: rgba(216, 169, 51, 0.18);
+        color: var(--signup-gold-soft);
+        font-weight: 800;
+    }
+
+    .signup-card-pro .form-control:focus,
+    .signup-card-pro .form-select:focus {
+        border-color: rgba(216, 169, 51, 0.76);
+        background: rgba(255, 255, 255, 0.11);
+        box-shadow: 0 0 0 3px rgba(216, 169, 51, 0.14);
+    }
+
+    .signup-card-pro .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.38);
+    }
+
+    .signup-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 18px;
+    }
+
+    .signup-submit {
+        min-height: 50px;
+        min-width: 180px;
+        border: 0;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--signup-gold), var(--signup-gold-soft));
+        color: #11120f;
+        font-weight: 800;
+        box-shadow: 0 16px 32px rgba(216, 169, 51, 0.2);
+    }
+
+    .signup-submit:hover,
+    .signup-submit:focus {
+        color: #11120f;
+        transform: translateY(-1px);
+        box-shadow: 0 20px 36px rgba(216, 169, 51, 0.28);
+    }
+
+    @media (max-width: 980px) {
+        .signup-page {
+            grid-template-columns: 1fr;
+        }
+
+        .signup-brand-panel {
+            position: relative;
+            min-height: auto;
+            padding: 28px 20px 14px;
+            text-align: center;
+        }
+
+        .signup-brand-logo {
+            width: 156px;
+            margin-inline: auto;
+        }
+
+        .signup-brand-inner h1 {
+            margin-top: 18px;
+            font-size: 34px;
+        }
+
+        .signup-brand-inner p {
+            margin-inline: auto;
+        }
+
+        .signup-form-panel {
+            align-items: flex-start;
+            padding-top: 12px;
+            background: transparent;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .signup-form-panel {
+            padding: 12px 14px 24px;
+        }
+
+        .signup-card-pro {
+            padding: 22px 18px;
+        }
+
+        .signup-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .signup-submit {
+            width: 100%;
+        }
+    }
 </style>
-<h1>{% trans "Sign Up" %}</h1>
+{% endblock %}
 
-<p>{% blocktrans %}Already have an account? Then please <a class="orange" href="{{ login_url }}">sign in</a>.{% endblocktrans %}</p>
+{% block body %}
+<main class="signup-page">
+    <section class="signup-brand-panel" aria-label="EasyWallet">
+        <div class="signup-brand-inner">
+            <img class="signup-brand-logo" src="{% static 'assets/images/TF_logo.png' %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
+            <h1>{{ site_settings.site_name|default:"EasyWallet" }}</h1>
+            <p>Creez votre compte et preparez votre espace financier personnel en quelques etapes.</p>
+            <spam>¨Dévéloppée par Technology Fun Association¨</spam>
+        </div>
+    </section>
 
-<form class="signup col-12 business pb-2" id="signup_form" method="post" action="{% url 'account_signup' %}" enctype="multipart/form-data">
-  {% csrf_token %}
-  <div class="row">
-    <div class="form-group col-md-6 mb-0">
-      {{ form.first_name|as_crispy_field }}
-    </div>
-    <div class="form-group col-md-6 mb-0">
-      {{ form.last_name|as_crispy_field }}
-    </div>
-  </div>
+    <section class="signup-form-panel" aria-label="Formulaire d'inscription">
+        <div class="signup-card-pro">
+            <div class="signup-card-logo">
+                <img src="{% static 'assets/images/TF_icon.png' %}" alt="">
+            </div>
 
-  {{form.email|as_crispy_field}}
-  {{form.telephone|as_crispy_field}}
-  {{form.nif_or_cin|as_crispy_field}}
-  {{form.identity_photo|as_crispy_field}}
-  {{form.id_document_photo|as_crispy_field}}
-  {{form.secret_code|as_crispy_field}}
+            <div class="signup-heading">
+                <h2>Inscription</h2>
+                <p>Vous avez deja un compte ? <a href="{{ login_url }}">Connectez-vous</a>.</p>
+            </div>
 
-  {{form.password1|as_crispy_field}}
-  {{form.password2|as_crispy_field}}
+            <form class="signup business" id="signup_form" method="post" action="{% url 'account_signup' %}" enctype="multipart/form-data">
+                {% csrf_token %}
 
-  {% if redirect_field_value %}
-  <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
-  {% endif %}
-  <button class="btn btn-success" id="button-allauth" type="submit">{% trans "Sign Up" %}</button>
-</form>
+                <div class="signup-grid">
+                    <div>
+                        {{ form.first_name|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.last_name|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.email|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.telephone|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.nif_or_cin|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.secret_code|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.identity_photo|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.id_document_photo|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.password1|as_crispy_field }}
+                    </div>
+                    <div>
+                        {{ form.password2|as_crispy_field }}
+                    </div>
+                </div>
 
+                {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+                {% endif %}
+
+                <div class="signup-actions">
+                    <button class="btn signup-submit" id="button-allauth" type="submit">Inscription</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
 {% endblock %}

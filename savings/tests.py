@@ -222,7 +222,9 @@ class WithdrawalFlowTests(TestCase):
             ).exists()
         )
 
-    def test_generate_payroll_credits_agent_pocket_once(self):
+    def test_generate_payroll_does_not_create_employee_pocket(self):
+        from admins.views import _credit_payroll_to_agent
+
         admin_user = self.create_user("admin-payroll@example.com")
         admin_user.profile.type = ProfileType.ADMIN
         admin_user.profile.save(update_fields=["type"])
@@ -231,7 +233,6 @@ class WithdrawalFlowTests(TestCase):
         agent_user = self.create_user("agent-payroll@example.com")
         agent_user.profile.type = ProfileType.AGENT
         agent_user.profile.save(update_fields=["type"])
-        agent_pocket = Pocket.objects.create(admin_user=admin_user, agent=agent_user, amount=50)
 
         plan_owner = self.create_user("owner-payroll@example.com")
         plan = SavingPlans.objects.create(
@@ -253,29 +254,21 @@ class WithdrawalFlowTests(TestCase):
             payroll_percentage=10,
             payroll_amount=10,
         )
-
-        self.client.force_login(admin_user)
-        response = self.client.post(
-            reverse("agent_list"),
-            {"payroll_agent_id": agent_user.id},
+        payroll = AgentPayroll.objects.create(
+            agent=agent_user,
+            admin_user=admin_user,
+            activation_count=1,
+            amount=10,
         )
 
-        agent_pocket.refresh_from_db()
-        payroll = AgentPayroll.objects.get(agent=agent_user)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(agent_pocket.amount, 60)
-        self.assertTrue(payroll.credited_to_agent)
-
-        response = self.client.post(
-            reverse("agent_list"),
-            {"mark_paid_payroll_id": payroll.id},
-        )
-
-        agent_pocket.refresh_from_db()
+        _credit_payroll_to_agent(payroll, actor_user=admin_user)
         payroll.refresh_from_db()
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(agent_pocket.amount, 60)
-        self.assertEqual(payroll.status, "PAID")
+        self.assertTrue(payroll.credited_to_agent)
+        self.assertFalse(Pocket.objects.filter(agent=agent_user).exists())
+
+        _credit_payroll_to_agent(payroll, actor_user=admin_user)
+        payroll.refresh_from_db()
+        self.assertFalse(Pocket.objects.filter(agent=agent_user).exists())
 
     def test_pay_plan_book_rejects_when_user_balance_is_insufficient(self):
         admin_user = self.create_user("admin-balance@example.com")
@@ -356,10 +349,10 @@ class WithdrawalFlowTests(TestCase):
         ).order_by("recipient_id", "created_at")
         self.assertEqual(messages.count(), 2)
         self.assertIn("Code transaction", messages.first().message)
-        self.assertIn("Montant : 10.00 SUC", messages.first().message)
-        self.assertIn("Reste a recevoir : 10.00 SUC", messages.first().message)
+        self.assertIn("Montant : 10.00 HTG", messages.first().message)
+        self.assertIn("Reste a recevoir : 10.00 HTG", messages.first().message)
 
-    def test_deposit_create_due_day_succeeds_for_due_plan(self):
+    def test_deposit_create_due_day_rejects_withdrawn_day(self):
         admin_user = self.create_user("admin-due@example.com")
         admin_user.profile.type = ProfileType.ADMIN
         admin_user.profile.save(update_fields=["type"])
@@ -432,7 +425,120 @@ class WithdrawalFlowTests(TestCase):
         plan.refresh_from_db()
         pocket.refresh_from_db()
         owner_account.refresh_from_db()
+        self.assertEqual(response.status_code, 400)
+        payload = response.json()
+        self.assertIn("Aucun jour du disponible", payload["error"])
+        self.assertEqual(owner_account.amount, 0)
+        self.assertEqual(pocket.amount, 120)
+        self.assertEqual(plan.balance, 0)
+
+    def test_deposit_create_due_day_succeeds_for_due_withdrawal_mode(self):
+        admin_user = self.create_user("admin-due-mode@example.com")
+        admin_user.profile.type = ProfileType.ADMIN
+        admin_user.profile.save(update_fields=["type"])
+
+        agent_user = self.create_user("agent-due-mode@example.com")
+        agent_user.profile.type = ProfileType.AGENT
+        agent_user.profile.save(update_fields=["type"])
+        pocket = Pocket.objects.create(admin_user=admin_user, agent=agent_user, amount=120)
+
+        plan_owner = self.create_user("owner-due-mode@example.com")
+        owner_account = SavingAccount.objects.create(user=plan_owner, amount=0)
+        plan = SavingPlans.objects.create(
+            user=plan_owner,
+            plan_type="Plan due mode",
+            savings_type="regular",
+            period=30,
+            amount=10,
+            book_price=0,
+            is_active=True,
+            balance=10,
+        )
+
+        deposit = Deposit.objects.create(plan=plan, amount=10, payment_times=1, pocket=pocket)
+        Transaction.objects.create(
+            user=agent_user,
+            sender=agent_user,
+            recipient=plan_owner,
+            meta_data={
+                "deposit_dict": {
+                    **Deposit.to_dict(deposit),
+                    "plan": plan.id,
+                    "target_days": [1],
+                }
+            },
+            type=TansactionType.DEPOSIT,
+            status=Status.COMPLETE,
+        )
+        owner_account.amount = 10
+        owner_account.save(update_fields=["amount"])
+        Transaction.objects.create(
+            user=plan_owner,
+            sender=agent_user,
+            recipient=plan_owner,
+            meta_data={
+                "withdrawal_dict": {
+                    "user": plan_owner.id,
+                    "plan": plan.id,
+                    "selected_days": [1],
+                    "amount": 10,
+                    "withdrawal_mode": "due",
+                }
+            },
+            type=TansactionType.WITHDRAWAL,
+            status=Status.COMPLETE,
+        )
+        owner_account.amount = 0
+        owner_account.save(update_fields=["amount"])
+
+        self.client.force_login(agent_user)
+        response = self.client.post(
+            reverse("deposit_create"),
+            {
+                "selected_user": plan_owner.id,
+                "plan": plan.id,
+                "payment_mode": "due_day",
+                "amount": "10",
+                "payment_times": "1",
+            },
+        )
+
+        plan.refresh_from_db()
+        pocket.refresh_from_db()
+        owner_account.refresh_from_db()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(owner_account.amount, 10)
         self.assertEqual(pocket.amount, 110)
         self.assertEqual(plan.balance, 10)
+
+    def test_admin_can_make_direct_withdrawal_from_client_account(self):
+        admin_user = self.create_user("admin-direct-withdrawal@example.com")
+        admin_user.profile.type = ProfileType.ADMIN
+        admin_user.profile.save(update_fields=["type"])
+
+        client_user = self.create_user("client-direct-withdrawal@example.com")
+        client_user.profile.type = ProfileType.USER
+        client_user.profile.save(update_fields=["type"])
+        account = SavingAccount.objects.create(user=client_user, amount=75)
+
+        from admins.views import _admin_apply_client_account_transaction
+
+        request = self.factory.post(
+            "/admins/user/",
+            {
+                "action": "client_account_transaction",
+                "operation": "debit",
+                "amount": "25",
+                "note": "Retrait cash",
+            },
+        )
+        request.user = admin_user
+        _admin_apply_client_account_transaction(request, client_user)
+
+        account.refresh_from_db()
+        transaction_obj = Transaction.objects.get(
+            type=TansactionType.WITHDRAWAL,
+            meta_data__withdrawal_dict__user=client_user.id,
+        )
+        self.assertEqual(account.amount, 50)
+        self.assertEqual(transaction_obj.meta_data["withdrawal_dict"]["withdrawal_mode"], "direct")

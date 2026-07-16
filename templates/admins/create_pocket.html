@@ -79,9 +79,9 @@
                 {% csrf_token %}
                 
                 <div class="form-group">
-                    <label for="agent">Agent sans pocket:</label>
+                    <label for="agent">Employe sans pocket:</label>
                     <select id="agent" name="agent" required>
-                        <option value="">Sélectionner un agent</option>
+                        <option value="">Selectionner un employe</option>
                         {% for agent in agents %}
                             <option value="{{ agent.user.id }}">
                                 {{ agent.user.get_full_name }} ({{ agent.user.email }})

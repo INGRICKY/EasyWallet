@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="subscription-shell">
+            <div class="subscription-hero">
+                <div class="subscription-brand">
+                    <img src="{% static 'assets/images/TF_icon.png' %}" alt="">
+                    <div>
+                        <h1>Abonnement</h1>
+                        <p class="app-muted">Choisissez le plan TF adapte a votre rythme.</p>
+                    </div>
+                </div>
+                <div class="subscription-summary">
+                    <span>3 options</span>
+                    <strong>20 USD - 200 USD</strong>
+                </div>
+            </div>
+
+            <div class="subscription-grid">
+                {% for plan in subscription_plans %}
+                <article class="subscription-card {% if plan.highlight %}subscription-card--featured{% endif %}">
+                    {% if plan.highlight %}
+                    <span class="subscription-badge">Recommande</span>
+                    {% endif %}
+                    <div class="subscription-card__top">
+                        <h2>{{ plan.name }}</h2>
+                        <p>{{ plan.duration }}</p>
+                    </div>
+                    <div class="subscription-price">
+                        <span>$</span>{{ plan.price }}
+                        <small>USD / {{ plan.period }}</small>
+                    </div>
+                    <ul class="subscription-features">
+                        {% for feature in plan.features %}
+                        <li><i class="fa fa-check"></i><span>{{ feature }}</span></li>
+                        {% endfor %}
+                    </ul>
+                    <button type="button" class="btn {% if plan.highlight %}btn-primary{% else %}btn-outline-primary{% endif %} subscription-action">
+                        Choisir ce plan
+                    </button>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</section>
+
+<style>
+.subscription-shell {
+    padding: 28px;
+}
+
+.subscription-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+    padding: 24px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    background:
+        linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.14), transparent 54%),
+        var(--surface-card);
+}
+
+.subscription-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.subscription-brand img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #070806;
+    border: 1px solid rgba(var(--brand-primary-rgb), 0.28);
+}
+
+.subscription-brand h1 {
+    margin: 0 0 6px;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+}
+
+.subscription-summary {
+    min-width: 180px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    text-align: right;
+    background: rgba(var(--brand-primary-rgb), 0.08);
+}
+
+.subscription-summary span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.subscription-summary strong {
+    display: block;
+    margin-top: 4px;
+}
+
+.subscription-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.subscription-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 24px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    background: var(--surface-card);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.08);
+}
+
+.subscription-card--featured {
+    border-color: rgba(var(--brand-primary-rgb), 0.55);
+    box-shadow: 0 22px 58px rgba(var(--brand-primary-rgb), 0.16);
+}
+
+.subscription-badge {
+    align-self: flex-start;
+    margin-bottom: 14px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(var(--brand-primary-rgb), 0.14);
+    color: var(--brand-primary);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.subscription-card__top h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.subscription-card__top p {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.subscription-price {
+    margin: 22px 0;
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--heading-color);
+}
+
+.subscription-price span {
+    margin-right: 4px;
+    color: var(--brand-primary);
+    font-size: 22px;
+    vertical-align: top;
+}
+
+.subscription-price small {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.subscription-features {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.subscription-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--body-text-color);
+}
+
+.subscription-features i {
+    color: var(--brand-primary);
+    margin-top: 3px;
+}
+
+.subscription-action {
+    margin-top: auto;
+    min-height: 46px;
+    border-radius: 8px;
+    font-weight: 800;
+}
+
+@media (max-width: 1024px) {
+    .subscription-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .subscription-shell {
+        padding: 16px;
+    }
+
+    .subscription-hero,
+    .subscription-brand {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .subscription-summary {
+        width: 100%;
+        text-align: left;
+    }
+}
+</style>
+{% endblock %}

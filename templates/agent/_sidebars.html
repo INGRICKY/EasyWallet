@@ -1,5 +1,4 @@
 {% load static %}
-{% load site_text %}
 
 <div class="page-sidebar app-sidebar">
     <div class="page-sidebar-wrapper" id="main-menu-wrapper">
@@ -9,7 +8,7 @@
                     {% if user.identity_photo %}
                     <img src="{{ user.identity_photo.url }}" class="img-fluid rounded-circle" alt="Photo d'identite">
                     {% else %}
-                    <img src="{% static 'assets/images/logo-suc.jpg' %}" class="img-fluid rounded-circle" alt="Photo par defaut">
+                    <img src="{% static 'assets/images/TF_icon.png' %}" class="img-fluid rounded-circle" alt="Photo par defaut">
                     {% endif %}
                 </a>
             </div>
@@ -24,9 +23,27 @@
             <li>
                 <a href="{% url 'agent_space' %}" class="wallet-card-link">
                     <div class="wallet-card p-3">
-                        <span>{% t "agent_space" "Espace agent" %}</span>
-                        <strong>{{ agent_pocket_amount }} SUC</strong>
+                        <span>Espace agent</span>
+                        <strong>{{ agent_pocket_amount }} HTG</strong>
                     </div>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if 'home' in accessible_sections %}
+            <li>
+                <a href="{% url 'home' %}">
+                    <i class="fa fa-home"></i>
+                    <span class="title">Mon compte utilisateur</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if 'subscriptions' in accessible_sections %}
+            <li>
+                <a href="{% url 'subscriptions' %}">
+                    <i class="fa fa-credit-card"></i>
+                    <span class="title">Abonnement</span>
                 </a>
             </li>
             {% endif %}
@@ -35,7 +52,7 @@
             <li>
                 <a href="{% url 'agent_transactions' %}">
                     <i class="fa fa-file-text"></i>
-                    <span class="title">{% t "transactions" "Transactions" %}</span>
+                    <span class="title">Transactions</span>
                 </a>
             </li>
             {% endif %}
@@ -44,7 +61,7 @@
             <li>
                 <a href="{% url 'agent_space' %}">
                     <i class="fa fa-line-chart"></i>
-                    <span class="title">{% t "profits" "Mes profits" %}</span>
+                    <span class="title">Mes profits</span>
                 </a>
             </li>
             {% endif %}
@@ -53,7 +70,7 @@
             <li>
                 <a href="{% url 'agent_notifications' %}">
                     <i class="fa fa-exclamation-circle"></i>
-                    <span class="title">{% t "notifications" "Notifications" %}</span>
+                    <span class="title">Notifications</span>
                     {% if agent_withdrawal_notifications_count or withdrawal_transactions_count %}
                     <span class="badge badge-orange">{% if agent_withdrawal_notifications_count %}{{ agent_withdrawal_notifications_count }}{% else %}{{ withdrawal_transactions_count }}{% endif %}</span>
                     {% endif %}
@@ -64,18 +81,9 @@
             <li>
                 <a href="{% url 'profile' %}">
                     <i class="fa fa-user-circle"></i>
-                    <span class="title">{% t "account_details" "Detail du compte" %}</span>
+                    <span class="title">Detail du compte</span>
                 </a>
             </li>
-
-            {% if 'home' in accessible_sections %}
-            <li>
-                <a href="{% url 'home' %}">
-                    <i class="fa fa-home"></i>
-                    <span class="title">{% t "home_account" "Mon compte utilisateur" %}</span>
-                </a>
-            </li>
-            {% endif %}
         </ul>
     </div>
 
@@ -83,7 +91,7 @@
         <div class="block1">
             <div class="data">
                 <a href="{% url 'account_logout' %}">
-                    <span class="title">{% t "logout" "Deconnexion" %}</span>
+                    <span class="title">Deconnexion</span>
                 </a>
             </div>
         </div>

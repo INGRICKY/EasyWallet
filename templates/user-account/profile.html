@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% load static %}
-{% load site_text %}
 
 {% block content %}
 <section id="main-content">
@@ -11,25 +10,25 @@
                     {% if user.identity_photo %}
                     <img src="{{ user.identity_photo.url }}" alt="{{ user.get_full_name|default:user.email }}">
                     {% else %}
-                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ user.get_full_name|default:user.email }}">
+                    <img src="{% static 'assets/images/TF_icon.png' %}" alt="{{ user.get_full_name|default:user.email }}">
                     {% endif %}
                 </div>
                 <div class="profile-hero__content">
-                    <h1>{% t "profile_user" "Profil utilisateur" %}</h1>
+                    <h1>Profil utilisateur</h1>
                     <p class="app-muted">{{ profile.get_type_display }}</p>
                     <div class="profile-actions">
-                        <a href="{% url 'edit_profile' %}" class="btn btn-primary">{% t "edit_profile" "Modifier le profil" %}</a>
-                        <a href="{% url 'change_password' %}" class="btn btn-outline-secondary">{% t "change_password" "Changer le mot de passe" %}</a>
+                        <a href="{% url 'edit_profile' %}" class="btn btn-primary">Modifier le profil</a>
+                        <a href="{% url 'change_password' %}" class="btn btn-outline-secondary">Changer le mot de passe</a>
                     </div>
                 </div>
             </div>
 
             <div class="profile-grid">
                 <div class="profile-card">
-                    <h3>{% t "personal_info" "Informations personnelles" %}</h3>
+                    <h3>Informations personnelles</h3>
                     <dl class="profile-meta">
                         <div>
-                            <dt>{% t "full_name" "Nom complet" %}</dt>
+                            <dt>Nom complet</dt>
                             <dd>{{ user.first_name }} {{ user.last_name }}</dd>
                         </div>
                         <div>
@@ -37,7 +36,7 @@
                             <dd>{{ user.email }}</dd>
                         </div>
                         <div>
-                            <dt>{% t "phone" "Telephone" %}</dt>
+                            <dt>Telephone</dt>
                             <dd>{{ user.telephone }}</dd>
                         </div>
                         <div>
@@ -48,63 +47,35 @@
                 </div>
 
                 <div class="profile-card">
-                    <h3>{% t "security" "Securite" %}</h3>
+                    <h3>Securite</h3>
                     <div class="secret-box">
-                        <span class="secret-box__label">{% t "secret_code" "Code secret" %}</span>
+                        <span class="secret-box__label">Code secret</span>
                         <strong id="secretCode">********</strong>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="toggleSecretCode">{% t "show" "Afficher" %}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="toggleSecretCode">Afficher</button>
                     </div>
                 </div>
 
                 <div class="profile-card profile-card--wide">
-                    <h3>{% t "personalization" "Personnalisation" %}</h3>
+                    <h3>Personnalisation</h3>
                     <form method="post" class="grid-form">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="preferences">
                         <div class="field-group">
-                            <label for="{{ preference_form.preferred_language.id_for_label }}">{% t "preferred_language" "Langue preferee" %}</label>
-                            {{ preference_form.preferred_language }}
-                        </div>
-                        <div class="field-group">
-                            <label for="{{ preference_form.preferred_appearance_mode.id_for_label }}">{% t "preferred_theme" "Theme prefere" %}</label>
+                            <label for="{{ preference_form.preferred_appearance_mode.id_for_label }}">Theme prefere</label>
                             {{ preference_form.preferred_appearance_mode }}
                         </div>
                         <div class="field-group">
-                            <label for="{{ preference_form.preferred_primary_color.id_for_label }}">{% t "primary_color" "Couleur principale" %}</label>
-                            {{ preference_form.preferred_primary_color }}
-                        </div>
-                        <div class="field-group">
-                            <label for="{{ preference_form.preferred_secondary_color.id_for_label }}">{% t "secondary_color" "Couleur secondaire" %}</label>
-                            {{ preference_form.preferred_secondary_color }}
-                        </div>
-                        <div class="field-group">
-                            <label for="{{ preference_form.preferred_heading_text_color.id_for_label }}">{% t "heading_text_color" "Couleur des titres" %}</label>
-                            {{ preference_form.preferred_heading_text_color }}
-                        </div>
-                        <div class="field-group">
-                            <label for="{{ preference_form.preferred_body_text_color.id_for_label }}">{% t "body_text_color" "Couleur du texte" %}</label>
-                            {{ preference_form.preferred_body_text_color }}
-                        </div>
-                        <div class="field-group">
-                            <label for="{{ preference_form.preferred_muted_text_color.id_for_label }}">{% t "muted_text_color" "Couleur du texte secondaire" %}</label>
-                            {{ preference_form.preferred_muted_text_color }}
-                        </div>
-                        <div class="field-group">
-                            <label for="{{ preference_form.preferred_sidebar_text_color.id_for_label }}">{% t "menu_text_color" "Couleur du texte du menu" %}</label>
-                            {{ preference_form.preferred_sidebar_text_color }}
-                        </div>
-                        <div class="field-group profile-card--wide">
-                            <small class="app-muted">Laissez un champ vide pour reutiliser la couleur definie au niveau du site.</small>
+                            <small class="app-muted">Deux themes sont disponibles: TF sombre et TF clair.</small>
                         </div>
                         <div class="profile-actions profile-actions--inline">
-                            <button type="submit" class="btn btn-primary">{% t "save_changes" "Enregistrer" %}</button>
+                            <button type="submit" class="btn btn-primary">Enregistrer</button>
                         </div>
                     </form>
 
                     <form method="post" style="margin-top: 14px;">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="reset_preferences">
-                        <button type="submit" class="btn btn-outline-secondary">{% t "reset_display" "Reinitialiser l'affichage" %}</button>
+                        <button type="submit" class="btn btn-outline-secondary">Reinitialiser l'affichage</button>
                     </form>
                 </div>
             </div>

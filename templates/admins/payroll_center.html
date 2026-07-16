@@ -1,0 +1,451 @@
+{% extends 'admins/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.payroll-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.payroll-metric {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px;
+    background: #f8fafc;
+}
+
+.payroll-metric strong {
+    display: block;
+    font-size: 20px;
+    color: #111827;
+}
+
+.payroll-metric span {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.payroll-filter-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 18px;
+}
+
+.employee-payroll-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px;
+    background: #fff;
+}
+
+.employee-payroll-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.employee-payroll-name strong,
+.employee-payroll-name span {
+    display: block;
+}
+
+.employee-payroll-name span,
+.employee-payroll-small {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.employee-payroll-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.employee-payroll-meta div {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.employee-payroll-meta strong {
+    display: block;
+}
+
+.payroll-report-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.payroll-report-table th,
+.payroll-report-table td {
+    border: 1px solid #e5e7eb;
+    padding: 10px;
+    text-align: left;
+}
+
+.payroll-report-table th {
+    background: #f8fafc;
+}
+
+@media (max-width: 992px) {
+    .payroll-filter-grid,
+    .employee-payroll-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-payroll-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section id="main-content" class=" ">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h1 class="title" style="margin: 0;">Payroll employe</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">Generation globale, personnalisee et rapport complet des payrolls.</p>
+                </div>
+                <div class="app-actions">
+                    <a href="{% url 'agent_list' %}" class="btn btn-outline-secondary">Employes</a>
+                    <span class="app-pill">{{ employees|length }} employe{{ employees|length|pluralize }}</span>
+                </div>
+            </div>
+
+            <div class="payroll-grid">
+                <div class="payroll-metric">
+                    <strong>{{ pending_total|floatformat:2 }} HTG</strong>
+                    <span>Montant disponible a generer</span>
+                </div>
+                <div class="payroll-metric">
+                    <strong>{{ report_total_amount|floatformat:2 }} HTG</strong>
+                    <span>Total payroll genere</span>
+                </div>
+                <div class="payroll-metric">
+                    <strong>{{ report_paid_amount|floatformat:2 }} HTG</strong>
+                    <span>Total marque paye</span>
+                </div>
+                <div class="payroll-metric">
+                    <strong>{{ report_generated_count }}</strong>
+                    <span>Payrolls dans le rapport</span>
+                </div>
+            </div>
+
+            <form method="get" class="payroll-filter-grid">
+                <div class="field-group">
+                    <label for="search">Recherche</label>
+                    <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Nom, email, poste">
+                </div>
+                <div class="field-group">
+                    <label for="poste">Poste</label>
+                    <select id="poste" name="poste" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value, label in employee_status_choices %}
+                        <option value="{{ value }}" {% if request.GET.poste == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="start_date">Rapport debut</label>
+                    <input id="start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="end_date">Rapport fin</label>
+                    <input id="end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                </div>
+                <div class="app-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'employee_payroll' %}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="app-panel" style="margin-top: 18px;">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h2 class="title" style="margin: 0;">Payroll global</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Selectionnez certains employes ou traitez tous les employes affiches.</p>
+                </div>
+                <button type="submit" class="btn btn-success" form="bulk-payroll-form">Generer global</button>
+            </div>
+
+            <form method="post" id="bulk-payroll-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate_bulk_payroll">
+                <div class="app-actions" style="margin-bottom: 14px;">
+                    <label class="mb-0">
+                        <input type="radio" name="selected_mode" value="selected" checked>
+                        Employes coches
+                    </label>
+                    <label class="mb-0">
+                        <input type="radio" name="selected_mode" value="all">
+                        Tous les employes filtres
+                    </label>
+                </div>
+
+                <div class="row">
+                    {% for employee in employees %}
+                    <div class="col-lg-6 mb-3">
+                        <div class="employee-payroll-card">
+                            <div class="employee-payroll-card-header">
+                                <label class="employee-payroll-name mb-0">
+                                    <input type="checkbox" name="employee_ids" value="{{ employee.id }}">
+                                    <strong>{{ employee.first_name }} {{ employee.last_name }}</strong>
+                                    <span>{{ employee.email }}</span>
+                                </label>
+                                <span class="app-pill">{{ employee.profile.get_employee_status_display|default:"Caissier(ere)" }}</span>
+                            </div>
+
+                            <div class="employee-payroll-meta">
+                                <div>
+                                    <span class="employee-payroll-small">Payroll fixe</span>
+                                    <strong>{{ employee.employee_payroll_amount|floatformat:2 }} HTG</strong>
+                                </div>
+                                <div>
+                                    <span class="employee-payroll-small">Lignes attente</span>
+                                    <strong>{{ employee.pending_payroll_entries_count }}</strong>
+                                </div>
+                                <div>
+                                    <span class="employee-payroll-small">Disponible</span>
+                                    <strong>{{ employee.payroll_available_amount|floatformat:2 }} HTG</strong>
+                                </div>
+                            </div>
+
+                            <div class="app-actions">
+                                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#personalPayrollModal-{{ employee.id }}">
+                                    Payroll personnalise
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#payrollHistoryModal-{{ employee.id }}">
+                                    Detail
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="text-muted">Aucun employe disponible pour ce filtre.</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </form>
+        </div>
+
+        <div class="app-panel" style="margin-top: 18px;">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h2 class="title" style="margin: 0;">Rapport payroll complet</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Derniers payrolls generes avec poste, carnet, statut et comptable responsable.</p>
+                </div>
+                <span class="app-pill">{{ report_paid_count }} paye{{ report_paid_count|pluralize }}</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="payroll-report-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date</th>
+                            <th>Employe</th>
+                            <th>Poste</th>
+                            <th>Carnet</th>
+                            <th>Lignes</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Responsable</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payroll in payroll_rows %}
+                        <tr>
+                            <td>{{ payroll.id }}</td>
+                            <td>{{ payroll.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>{{ payroll.agent.get_full_name|default:payroll.agent.email }}</td>
+                            <td>{{ payroll.employee_poste_label|default:"-" }}</td>
+                            <td>{% if payroll.payroll_plan_id %}#{{ payroll.payroll_plan_id }}{% else %}-{% endif %}</td>
+                            <td>{{ payroll.activation_count }}</td>
+                            <td>{{ payroll.amount|floatformat:2 }} HTG</td>
+                            <td>{{ payroll.get_status_display }}</td>
+                            <td>{% if payroll.admin_user %}{{ payroll.admin_user.get_full_name|default:payroll.admin_user.email }}{% else %}-{% endif %}</td>
+                            <td>
+                                {% if payroll.status != "PAID" %}
+                                <form method="post" class="m-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_payroll_paid">
+                                    <input type="hidden" name="payroll_id" value="{{ payroll.id }}">
+                                    <button type="submit" class="btn btn-sm btn-primary">Marquer paye</button>
+                                </form>
+                                {% else %}
+                                <span class="app-pill">Paye</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10">Aucun payroll dans ce rapport.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% for employee in employees %}
+        <div class="modal fade" id="personalPayrollModal-{{ employee.id }}" tabindex="-1" role="dialog" aria-labelledby="personalPayrollLabel-{{ employee.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="generate_personal_payroll">
+                        <input type="hidden" name="employee_id" value="{{ employee.id }}">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="personalPayrollLabel-{{ employee.id }}">
+                                Payroll professionnel - {{ employee.first_name }} {{ employee.last_name }}
+                            </h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="payroll-grid">
+                                <div class="payroll-metric">
+                                    <strong>{{ employee.profile.get_employee_status_display|default:"Caissier(ere)" }}</strong>
+                                    <span>Poste</span>
+                                </div>
+                                <div class="payroll-metric">
+                                    <strong>{{ employee.payroll_available_amount|floatformat:2 }} HTG</strong>
+                                    <span>Montant propose</span>
+                                </div>
+                                <div class="payroll-metric">
+                                    <strong>{{ employee.pending_payroll_entries_count }}</strong>
+                                    <span>Lignes en attente</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="payroll-plan-{{ employee.id }}">Carnet d'encaissement</label>
+                                <select id="payroll-plan-{{ employee.id }}" name="payroll_plan_id" class="form-control" required>
+                                    <option value="">Choisir un carnet</option>
+                                    {% for plan in employee.admin_saving_plans %}
+                                    <option value="{{ plan.pk }}">#{{ plan.pk }} - {{ plan.plan_type|default:plan.get_savings_type_display }} - {{ plan.balance|floatformat:2 }} HTG</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="custom-amount-{{ employee.id }}">Montant personnalise HTG</label>
+                                <input id="custom-amount-{{ employee.id }}" type="number" name="custom_amount" class="form-control" min="0.01" step="0.01" placeholder="{{ employee.payroll_available_amount|floatformat:2 }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="note-{{ employee.id }}">Note payroll</label>
+                                <input id="note-{{ employee.id }}" type="text" name="note" class="form-control" placeholder="Ex: Payroll mensuel, ajustement, prime">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="fixed-payroll-{{ employee.id }}">Modifier payroll fixe</label>
+                                <div class="input-group">
+                                    <input id="fixed-payroll-{{ employee.id }}" type="number" name="employee_payroll_amount" class="form-control" min="0" step="0.01" value="{{ employee.employee_payroll_amount|floatformat:2 }}" form="update-payroll-form-{{ employee.id }}">
+                                    <div class="input-group-append">
+                                        <button type="submit" class="btn btn-outline-primary" form="update-payroll-form-{{ employee.id }}">Enregistrer</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="payroll-report-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Evenement</th>
+                                            <th>Nombre</th>
+                                            <th>Montant</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for stat in employee.pending_payroll_event_stats %}
+                                        <tr>
+                                            <td>{{ stat.label }}</td>
+                                            <td>{{ stat.count }}</td>
+                                            <td>{{ stat.amount }} HTG</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                            <button type="submit" class="btn btn-success" {% if not employee.admin_saving_plans %}disabled{% endif %}>Generer ce payroll</button>
+                        </div>
+                    </form>
+                    <form method="post" id="update-payroll-form-{{ employee.id }}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_employee_payroll">
+                        <input type="hidden" name="employee_id" value="{{ employee.id }}">
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="payrollHistoryModal-{{ employee.id }}" tabindex="-1" role="dialog" aria-labelledby="payrollHistoryLabel-{{ employee.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="payrollHistoryLabel-{{ employee.id }}">Detail payroll - {{ employee.first_name }} {{ employee.last_name }}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="payroll-report-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Date</th>
+                                        <th>Montant</th>
+                                        <th>Statut</th>
+                                        <th>Lignes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payroll in employee.payrolls.all %}
+                                    <tr>
+                                        <td>{{ payroll.id }}</td>
+                                        <td>{{ payroll.created_at|date:"d/m/Y H:i" }}</td>
+                                        <td>{{ payroll.amount|floatformat:2 }} HTG</td>
+                                        <td>{{ payroll.get_status_display }}</td>
+                                        <td>{{ payroll.activation_count }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5">Aucun payroll genere pour cet employe.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+</section>
+{% endblock %}

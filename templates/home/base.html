@@ -1,7 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE|default:'fr' }}">
+<html lang="fr">
 {% load static %}
-{% load site_text %}
 <head>
     <!-- 
      * @Package: Ultra Admin - Responsive Theme
@@ -11,16 +10,16 @@
     -->
     <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
     <meta charset="utf-8" />
-    <title>{{ site_settings.site_name|default:"SuCash" }}</title>
+    <title>{{ site_settings.site_name|default:"EasyWallet" }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta content="" name="description" />
     <meta content="" name="author" />
 
-    <link rel="shortcut icon" href="{% static 'assets/images/favicon.png' %}" type="image/x-icon" />    <!-- Favicon -->
-    <link rel="apple-touch-icon-precomposed" href="{% static 'assets/images/apple-touch-icon-57-precomposed.png' %}">	<!-- For iPhone -->
-    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="{% static 'assets/images/apple-touch-icon-114-precomposed.png' %}">    <!-- For iPhone 4 Retina display -->
-    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="{% static 'assets/images/apple-touch-icon-72-precomposed.png' %}">    <!-- For iPad -->
-    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="{% static 'assets/images/apple-touch-icon-144-precomposed.png' %}">    <!-- For iPad Retina display -->
+    <link rel="shortcut icon" href="{% static 'assets/images/TF_icon.png' %}" type="image/png" />
+    <link rel="apple-touch-icon-precomposed" href="{% static 'assets/images/TF_icon.png' %}">
+    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="{% static 'assets/images/TF_icon.png' %}">
+    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="{% static 'assets/images/TF_icon.png' %}">
+    <link rel="apple-touch-icon-precomposed" sizes="144x144" href="{% static 'assets/images/TF_icon.png' %}">
 
 
 
@@ -42,6 +41,7 @@
     <!-- CORE CSS TEMPLATE - START -->
     <link href="{% static "assets/css/style.css" %}" rel="stylesheet" type="text/css"/>
     <link href="{% static "assets/css/responsive.css" %}" rel="stylesheet" type="text/css"/>
+    <link href="{% static "assets/css/print.css" %}" rel="stylesheet" type="text/css"/>
     {% include "partials/_theme_styles.html" %}
     {% block extra_css %}{% endblock %}
 
@@ -50,10 +50,10 @@
 </head>
 <!-- END HEAD -->
 <body class="app-body {% if resolved_appearance_mode == 'dark' %}theme-dark{% else %}theme-light{% endif %}">
+    <div class="standalone-message-host">
+        {% include "partials/_message_menu.html" %}
+    </div>
     <div class="main">
-        <div class="public-toolbar">
-            {% include "partials/_language_switcher.html" with switcher_id="public-language-select" %}
-        </div>
         
         {% block content %}
         
@@ -98,22 +98,6 @@
 
 
 </script>
-
-<style>
-.public-toolbar {
-    position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 30;
-}
-
-.public-toolbar .language-switcher .form-control {
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(12px);
-    border-radius: 999px;
-    padding-inline: 14px;
-}
-</style>
 
 </body>
 

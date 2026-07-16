@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const backdrop = document.querySelector(".sidebar-backdrop");
     const mainContent = document.querySelector("#main-content");
     const topbar = document.querySelector(".page-topbar");
-    const desktopKey = "sucash-sidebar-collapsed";
+    const desktopKey = "easywallet-sidebar-collapsed";
     const mobileMedia = window.matchMedia("(max-width: 991.98px)");
     const urlParams = new URLSearchParams(window.location.search);
 

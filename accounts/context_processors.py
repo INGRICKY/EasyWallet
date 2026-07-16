@@ -27,8 +27,7 @@ def get_notifications_count(request):
         sync_plan_balance(plan)
         sync_plan_activation(plan)
     plan_solde = plans.aggregate(solde=Sum('balance'))['solde'] or 0
-    account_solde = SavingAccount.objects.filter(user=request.user.pk).aggregate(solde=Sum('amount'))['solde'] or 0
-    user_solde = plan_solde + account_solde
+    user_solde = plan_solde
     context={
         'withdrawal_transactions_count':withdrawal_transactions_count,
         'agent_withdrawal_notifications_count': agent_withdrawal_notifications_count,

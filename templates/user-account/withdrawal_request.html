@@ -40,7 +40,7 @@
                                     <select id="withdrawal-plan" class="form-control" name="plan" required>
                                         <option value="">---------</option>
                                         {% for plan in my_plans %}
-                                            <option value="{{ plan.id }}">{{ plan.plan_type|default:"Plan" }} - {{ plan.amount }} SUC / {{ plan.period }} jours</option>
+                                            <option value="{{ plan.id }}">{{ plan.plan_type|default:"Plan" }} - {{ plan.amount }} HTG / {{ plan.period }} jours</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -68,7 +68,7 @@
 
                         <div class="alert alert-info">
                             <strong>Total a retirer :</strong>
-                            <span id="withdrawal-total">0</span> SUC
+                            <span id="withdrawal-total">0</span> HTG
                         </div>
 
                         <button type="submit" class="btn btn-primary">Envoyer la demande a l'agent</button>
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="col-md-4 col-12 mb-2">
                             <label class="d-block border rounded p-2">
                                 <input type="checkbox" name="selected_days[]" value="${item.day}" data-amount="${item.amount ?? item.expected_amount ?? 0}">
-                                Jour ${item.day} - ${item.amount ?? item.expected_amount ?? 0} SUC
+                                Jour ${item.day} - ${item.amount ?? item.expected_amount ?? 0} HTG
                             </label>
                         </div>
                     `).join('')}

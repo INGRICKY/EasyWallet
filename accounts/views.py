@@ -6,11 +6,9 @@ from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.urls import translate_url
 from datetime import datetime
 import json
 
-from admins.models import SiteSettings
 from savings.models import (
     AgentPayroll,
     Deposit,
@@ -32,6 +30,7 @@ from savings.views import (
     send_transaction_chat_notifications,
 )
 from savings.models import PayrollEventType
+from admins.models import SiteSettings
 
 from .forms import PasswordChangeForm, UserCodeForm, UserPreferenceForm, UserUpdateForm
 from .models import ChatMessage, Profile, ProfileType, User
@@ -44,7 +43,6 @@ def profile(request):
         user=user,
         defaults={"type": ProfileType.USER},
     )
-    site_settings = SiteSettings.get_solo()
     try:
         secret_code = user.user_code.secret_code
     except ObjectDoesNotExist:
@@ -55,27 +53,18 @@ def profile(request):
         if action == "preferences":
             preference_form = UserPreferenceForm(request.POST, instance=profile_obj)
             if preference_form.is_valid():
-                saved_profile = preference_form.save()
+                preference_form.save()
                 messages.success(request, "Vos parametres personnels ont ete mis a jour.")
-                target_language = saved_profile.preferred_language or site_settings.default_language or request.LANGUAGE_CODE
-                return redirect(translate_url(reverse("profile"), target_language))
+                return redirect(reverse("profile"))
         elif action == "reset_preferences":
             profile_obj.reset_personalization()
             profile_obj.save(
                 update_fields=[
-                    "preferred_language",
                     "preferred_appearance_mode",
-                    "preferred_primary_color",
-                    "preferred_secondary_color",
-                    "preferred_heading_text_color",
-                    "preferred_body_text_color",
-                    "preferred_muted_text_color",
-                    "preferred_sidebar_text_color",
                 ]
             )
             messages.success(request, "Les parametres d'affichage ont ete reinitialises.")
-            target_language = site_settings.default_language or request.LANGUAGE_CODE
-            return redirect(f"{translate_url(reverse('profile'), target_language)}?reset_display=1")
+            return redirect(f"{reverse('profile')}?reset_display=1")
     else:
         preference_form = UserPreferenceForm(instance=profile_obj)
 
@@ -129,7 +118,14 @@ def change_password(request):
 
 @login_required
 def transactions_view(request):
-    transactions = Transaction.objects.select_related("user", "sender", "recipient").filter(
+    transactions = Transaction.objects.select_related(
+        "user",
+        "user__profile",
+        "sender",
+        "sender__profile",
+        "recipient",
+        "recipient__profile",
+    ).filter(
         Q(user=request.user)
         | Q(sender=request.user)
         | Q(recipient=request.user)
@@ -176,6 +172,98 @@ def transactions_view(request):
             'transactions': transactions,
             'transaction_types': TansactionType.choices,
             'statuses': Status.choices,
+        },
+    )
+
+
+@login_required
+def global_search_view(request):
+    query = (request.GET.get("q") or "").strip()
+    profile = getattr(request.user, "profile", None)
+    accessible_sections = set(getattr(profile, "effective_access_sections", []) or [])
+    can_search_admin_data = bool(
+        {"admin_space", "admin_users", "admin_clients", "admin_agents", "admin_transactions", "admin_reports"}
+        & accessible_sections
+    )
+
+    users = User.objects.none()
+    transactions = Transaction.objects.none()
+    plans = SavingPlans.objects.none()
+    payrolls = AgentPayroll.objects.none()
+
+    if query:
+        transaction_filter = (
+            Q(transaction_code__icontains=query)
+            | Q(order_id__icontains=query)
+            | Q(user__first_name__icontains=query)
+            | Q(user__last_name__icontains=query)
+            | Q(user__email__icontains=query)
+            | Q(sender__first_name__icontains=query)
+            | Q(sender__last_name__icontains=query)
+            | Q(sender__email__icontains=query)
+            | Q(recipient__first_name__icontains=query)
+            | Q(recipient__last_name__icontains=query)
+            | Q(recipient__email__icontains=query)
+        )
+        plan_filter = (
+            Q(plan_type__icontains=query)
+            | Q(user__first_name__icontains=query)
+            | Q(user__last_name__icontains=query)
+            | Q(user__email__icontains=query)
+            | Q(user__telephone__icontains=query)
+        )
+
+        if can_search_admin_data:
+            users = User.objects.select_related("profile").filter(
+                Q(first_name__icontains=query)
+                | Q(last_name__icontains=query)
+                | Q(email__icontains=query)
+                | Q(telephone__icontains=query)
+                | Q(nif_or_cin__icontains=query)
+            ).order_by("first_name", "last_name", "email")[:12]
+            transactions = Transaction.objects.select_related(
+                "user",
+                "user__profile",
+                "sender",
+                "sender__profile",
+                "recipient",
+                "recipient__profile",
+            ).filter(transaction_filter).order_by("-created_at", "-pk")[:12]
+            plans = SavingPlans.objects.select_related("user", "user__profile").filter(plan_filter).order_by("-created_at")[:12]
+            payrolls = AgentPayroll.objects.select_related("agent", "agent__profile", "admin_user").filter(
+                Q(agent__first_name__icontains=query)
+                | Q(agent__last_name__icontains=query)
+                | Q(agent__email__icontains=query)
+                | Q(admin_user__first_name__icontains=query)
+                | Q(admin_user__last_name__icontains=query)
+                | Q(admin_user__email__icontains=query)
+            ).order_by("-created_at", "-pk")[:8]
+        else:
+            transactions = Transaction.objects.select_related(
+                "user",
+                "user__profile",
+                "sender",
+                "sender__profile",
+                "recipient",
+                "recipient__profile",
+            ).filter(
+                Q(user=request.user) | Q(sender=request.user) | Q(recipient=request.user),
+                transaction_filter,
+            ).order_by("-created_at", "-pk")[:12]
+            plans = SavingPlans.objects.select_related("user", "user__profile").filter(user=request.user).filter(plan_filter).order_by("-created_at")[:12]
+
+    base_template = "admins/base.html" if "admin_space" in accessible_sections else "base.html"
+    return render(
+        request,
+        "user-account/global_search.html",
+        {
+            "query": query,
+            "users": users,
+            "transactions": transactions,
+            "plans": plans,
+            "payrolls": payrolls,
+            "can_search_admin_data": can_search_admin_data,
+            "base_template": base_template,
         },
     )
 
@@ -507,3 +595,46 @@ def site_documents_view(request):
             'base_template': base_template,
         },
     )
+
+
+@login_required
+def subscriptions_view(request):
+    plans = [
+        {
+            "name": "Mensuel",
+            "price": 20,
+            "period": "1 mois",
+            "duration": "30 jours",
+            "highlight": False,
+            "features": [
+                "Acces aux services essentiels",
+                "Suivi du compte et des transactions",
+                "Support standard",
+            ],
+        },
+        {
+            "name": "Trimestriel",
+            "price": 50,
+            "period": "3 mois",
+            "duration": "90 jours",
+            "highlight": True,
+            "features": [
+                "Economisez 10 USD par rapport au mensuel",
+                "Acces complet aux services TF",
+                "Support prioritaire",
+            ],
+        },
+        {
+            "name": "Annuel",
+            "price": 200,
+            "period": "1 an",
+            "duration": "365 jours",
+            "highlight": False,
+            "features": [
+                "Meilleur tarif sur l'annee",
+                "Acces complet aux services TF",
+                "Accompagnement prioritaire",
+            ],
+        },
+    ]
+    return render(request, "user-account/subscriptions.html", {"subscription_plans": plans})

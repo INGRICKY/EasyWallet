@@ -181,8 +181,8 @@ class Pocket(models.Model):
 class PlanConfiguration(models.Model):
     plan_type = models.CharField(max_length=150, unique=True)
     savings_type = models.CharField(max_length=20, choices=SAVINGS_TYPE_CHOICES)
-    amount = models.PositiveIntegerField(help_text="Montant journalier du plan en SUC")
-    book_price = models.PositiveIntegerField(default=0, help_text="Prix du carnet en SUC")
+    amount = models.PositiveIntegerField(help_text="Montant journalier du plan en HTG")
+    book_price = models.PositiveIntegerField(default=0, help_text="Prix du carnet en HTG")
     duration_days = models.PositiveIntegerField(help_text="Duree du plan en jours")
     agent_gain_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     admin_gain_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
@@ -194,7 +194,7 @@ class PlanConfiguration(models.Model):
     admin_deposit_payroll_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     admin_withdrawal_payroll_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     admin_transfer_payroll_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    suc_to_gourde_rate = models.PositiveIntegerField(default=5, help_text="1 SUC = X gourdes")
+    easywallet_to_gourde_rate = models.PositiveIntegerField(default=5, help_text="1 HTG = X gourdes")
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -203,7 +203,7 @@ class PlanConfiguration(models.Model):
         ordering = ["plan_type"]
 
     def __str__(self):
-        return f"{self.plan_type} - {self.amount} SUC / {self.duration_days} jours"
+        return f"{self.plan_type} - {self.amount} HTG / {self.duration_days} jours"
 
     def clean(self):
         if self.amount <= 0:
@@ -218,8 +218,8 @@ class PlanConfiguration(models.Model):
             raise ValidationError({"admin_gain_percentage": "Le pourcentage admin doit etre entre 0 et 100."})
         if (self.agent_gain_percentage + self.admin_gain_percentage) > 100:
             raise ValidationError("La somme des pourcentages agent et admin ne peut pas depasser 100%.")
-        if self.suc_to_gourde_rate <= 0:
-            raise ValidationError({"suc_to_gourde_rate": "La valeur d'un SUC en gourdes doit etre superieure a zero."})
+        if self.easywallet_to_gourde_rate <= 0:
+            raise ValidationError({"easywallet_to_gourde_rate": "La valeur d'un HTG en gourdes doit etre superieure a zero."})
         payroll_pairs = [
             ('activation', 'agent_activation_payroll_percentage', 'admin_activation_payroll_percentage', self.agent_activation_payroll_percentage, self.admin_activation_payroll_percentage),
             ('depot', 'agent_deposit_payroll_percentage', 'admin_deposit_payroll_percentage', self.agent_deposit_payroll_percentage, self.admin_deposit_payroll_percentage),
@@ -275,7 +275,7 @@ class SavingPlans(models.Model):
     admin_deposit_payroll_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     admin_withdrawal_payroll_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     admin_transfer_payroll_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    suc_to_gourde_rate = models.PositiveIntegerField(default=5)
+    easywallet_to_gourde_rate = models.PositiveIntegerField(default=5)
     created_at = models.DateTimeField(auto_now_add=True)
     end_at = models.DateTimeField(blank=True,null=True)
     start_at = models.DateTimeField(blank=True,null=True)
@@ -553,6 +553,33 @@ class Transaction(models.Model):
     def recipient_display(self):
         return self._user_label(self.recipient)
 
+    def _employee_actor(self):
+        candidates = [self.sender, self.recipient, self.user]
+        for candidate in candidates:
+            if candidate is None:
+                continue
+            profile = getattr(candidate, "profile", None)
+            if profile is None:
+                continue
+            if getattr(profile, "employee_status", "") or getattr(profile, "type", "") == "AGENT":
+                return candidate
+        return None
+
+    @property
+    def employee_actor_display(self):
+        employee = self._employee_actor()
+        if employee is None:
+            meta_data = self.meta_data or {}
+            for payload_key in ("deposit_dict", "withdrawal_dict", "transfer_dict", "payroll_dict"):
+                payload = meta_data.get(payload_key, {}) or {}
+                fallback_label = payload.get("agent_label") or payload.get("admin_label")
+                if fallback_label:
+                    return fallback_label
+            return "-"
+        profile = getattr(employee, "profile", None)
+        poste = profile.get_employee_status_display() if profile and getattr(profile, "employee_status", "") else "Employe"
+        return f"{self._user_label(employee)} ({poste})"
+
     @property
     def amount_value(self):
         meta_data = self.meta_data or {}
@@ -571,7 +598,7 @@ class Transaction(models.Model):
         amount = self.amount_value
         if int(amount) == amount:
             amount = int(amount)
-        return f"{amount} SUC"
+        return f"{amount} HTG"
 
     @property
     def history_entries(self):

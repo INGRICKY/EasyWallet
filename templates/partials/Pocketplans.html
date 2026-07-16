@@ -87,7 +87,7 @@
                         {% if r.savings_type == 'irregular' %}
                             paiement progressif selon la regle du plan
                         {% else %}
-                            montant fixe de {{ r.amount }} SUC par jour
+                            montant fixe de {{ r.amount }} HTG par jour
                         {% endif %}
                     </p>
 
@@ -97,7 +97,7 @@
                                 <div class="day-cell {% if forloop.counter|divisibleby:7 %}end-week{% endif %}">
                                     <div class="day-number">{{ item.label }}</div>
                                     <div class="deposit-amount {% if item.is_due %}due{% elif not item.is_paid %}pending{% endif %}">
-                                        payer {{ item.expected_amount }} SUC
+                                        payer {{ item.expected_amount }} HTG
                                     </div>
                                     <div class="deposit-status {% if item.is_paid %}paid{% elif item.is_due %}due{% else %}pending{% endif %}">
                                         {% if item.is_paid %}Paye{% elif item.is_due %}Du{% else %}En attente{% endif %}

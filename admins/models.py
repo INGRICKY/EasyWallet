@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils.translation import gettext_lazy as _
 
 
 class HomeBanner(models.Model):
@@ -24,12 +23,12 @@ class HomeBanner(models.Model):
 
 
 class AppearanceMode(models.TextChoices):
-    LIGHT = "light", _("Clair")
-    DARK = "dark", _("Sombre")
+    LIGHT = "light", "Clair"
+    DARK = "dark", "Sombre"
 
 
 class SiteSettings(models.Model):
-    site_name = models.CharField(max_length=120, default="SuCash")
+    site_name = models.CharField(max_length=120, default="EasyWallet")
     support_email = models.EmailField(blank=True)
     logo = models.ImageField(upload_to="site/", blank=True, null=True)
     hero_image = models.ImageField(upload_to="site/", blank=True, null=True)
@@ -45,7 +44,6 @@ class SiteSettings(models.Model):
         choices=AppearanceMode.choices,
         default=AppearanceMode.LIGHT,
     )
-    default_language = models.CharField(max_length=5, default="ht")
     withdrawals_allowed_after_days = models.PositiveIntegerField(default=1)
     help_document = models.FileField(upload_to="site/docs/", blank=True, null=True)
     policy_document = models.FileField(upload_to="site/docs/", blank=True, null=True)

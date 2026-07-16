@@ -15,14 +15,6 @@
 
         <div class="clearfix"></div>
 
-        {% if messages %}
-            <div class="col-xl-12">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-                {% endfor %}
-            </div>
-        {% endif %}
-
         <div class="col-xl-12">
             <section class="box ">
                 <header class="panel_header">
@@ -91,7 +83,7 @@
                                                             <select class="form-control withdrawal-plan-select" name="plan" required data-transaction-id="{{ t.pk }}">
                                                                 <option value="">---------</option>
                                                                 {% for plan in request.user.savings_plans.all %}
-                                                                    <option value="{{ plan.id }}">{{ plan.plan_type|default:"Plan" }} - {{ plan.amount }} SUC / {{ plan.period }} jours</option>
+                                                                    <option value="{{ plan.id }}">{{ plan.plan_type|default:"Plan" }} - {{ plan.amount }} HTG / {{ plan.period }} jours</option>
                                                                 {% endfor %}
                                                             </select>
                                                         </div>
@@ -102,7 +94,7 @@
 
                                                         <div class="alert alert-info">
                                                             <strong>Total a retirer :</strong>
-                                                            <span class="withdrawal-total" data-transaction-id="{{ t.pk }}">0</span> SUC
+                                                            <span class="withdrawal-total" data-transaction-id="{{ t.pk }}">0</span> HTG
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
@@ -120,7 +112,7 @@
                                         <td>{{ t.transaction_code|default:t.order_id }}</td>
                                         <td>{{t.type}}</td>
                                         <td>{{t.status}}</td>
-                                        <td>{{t.meta_data.transfer_dict.amount}} SUC</td>
+                                        <td>{{t.meta_data.transfer_dict.amount}} HTG</td>
                                         <td>{{t.created_at}}</td>
                                         <td><button type="button" class="btn btn-primary btn-corner" data-toggle="modal" data-target="#ultraModal-{{t.pk}}">Valider cette transaction</button></td>
                                     </tr>
@@ -159,7 +151,7 @@
                                         <td>{{ t.transaction_code|default:t.order_id }}</td>
                                         <td>{{ t.meta_data.withdrawal_dict.plan_label|default:"Carnet choisi" }}</td>
                                         <td>{{ t.meta_data.withdrawal_dict.selected_days|join:", " }}</td>
-                                        <td>{{ t.meta_data.withdrawal_dict.amount }} SUC</td>
+                                        <td>{{ t.meta_data.withdrawal_dict.amount }} HTG</td>
                                         <td>{{ t.status }}</td>
                                         <td>{{ t.updated_at|date:"d/m/Y H:i" }}</td>
                                     </tr>
@@ -270,7 +262,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="col-md-4 col-12 mb-2">
                             <label class="d-block border rounded p-2">
                                 <input type="checkbox" name="selected_days[]" value="${item.day}" data-amount="${item.amount ?? item.expected_amount ?? 0}">
-                                Jour ${item.day} - ${item.amount ?? item.expected_amount ?? 0} SUC
+                                Jour ${item.day} - ${item.amount ?? item.expected_amount ?? 0} HTG
                             </label>
                         </div>
                     `).join('')}

@@ -3,400 +3,500 @@
 {% load object_operations %}
 {% load humanize %}
 {% load range_tags %}
-{% load site_text %}
 
 {% block content %}
+<style>
+.client-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+}
 
-        <style>
-            /* ================= RESPONSIVE GLOBAL ================= */
+.client-account-hero {
+    border-radius: 8px;
+    padding: 22px;
+    color: #fff;
+    background: linear-gradient(135deg, #10140f 0%, #263225 55%, #c49322 100%);
+    box-shadow: 0 18px 38px rgba(17, 18, 15, 0.16);
+}
 
-        /* TABLET */
-        @media (max-width: 991px) {
+.client-account-hero h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0;
+}
 
-            .page-title h1 {
-                font-size: 22px;
-            }
+.client-balance {
+    margin: 22px 0 6px;
+}
 
-            .page-title div {
-                font-size: 13px;
-            }
+.client-balance span {
+    display: block;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13px;
+}
 
-            /* Cards plans */
-            .r4_counter {
-                padding: 12px;
-            }
+.client-balance strong {
+    display: block;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.05;
+}
 
-            .r4_counter .stats h4 {
-                font-size: 16px;
-            }
+.client-hero-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+}
 
-            .r4_counter .stats div {
-                font-size: 12px;
-            }
+.client-hero-meta div {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.08);
+}
 
-            /* Bouton carnet */
-            .btn-carnet {
-                width: 100%;
-                justify-content: center;
-                font-size: 13px;
-            }
+.client-hero-meta span {
+    display: block;
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 12px;
+}
 
-            /* Boutons actions bas */
-            .content-body .row.justify-content-end .col-3 {
-                flex: 0 0 50%;
-                max-width: 50%;
-                margin-bottom: 10px;
-            }
+.client-hero-meta strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 16px;
+}
 
-            .btn-corner {
-                width: 100%;
-                font-size: 13px;
-            }
-        }
+.client-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
 
-        /* ================= MOBILE ================= */
-        @media (max-width: 576px) {
+.client-action-card,
+.client-metric-card,
+.client-plan-card,
+.client-transaction-row {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+}
 
-            /* TITRE */
-            .page-title h1 {
-                font-size: 18px;
-            }
+.client-action-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    color: inherit;
+    text-decoration: none;
+}
 
-            .page-title div {
-                font-size: 12px;
-            }
+.client-action-card i {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #11120f;
+    background: #f2d37b;
+}
 
-            /* GRID → 1 COLONNE */
-            .col-lg-3,
-            .col-md-6 {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
+.client-action-card strong,
+.client-action-card span {
+    display: block;
+}
 
-            /* CARD */
-            .r4_counter {
-                padding: 10px;
-                border-radius: 10px;
-            }
+.client-action-card span,
+.client-plan-sub,
+.client-transaction-meta {
+    color: var(--text-muted);
+    font-size: 13px;
+}
 
-            /* ICON */
-            .r4_counter i {
-                font-size: 18px;
-            }
+.client-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
 
-            /* TEXTE */
-            .r4_counter .stats h4 {
-                font-size: 15px;
-            }
+.client-metric-card {
+    padding: 14px;
+}
 
-            .r4_counter .stats div {
-                font-size: 11px;
-                line-height: 1.4;
-            }
+.client-metric-card span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 13px;
+}
 
-            /* BOUTON CARNET */
-            .btn-carnet {
-                width: 100%;
-                font-size: 12px;
-                padding: 6px;
-                border-radius: 20px;
-            }
+.client-metric-card strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 20px;
+    color: var(--text-heading);
+}
 
-            /* ACTIONS BAS → 1 COLONNE */
-            .content-body .row.justify-content-end .col-3 {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
+.client-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
 
-            .btn-corner {
-                width: 100%;
-                margin-bottom: 8px;
-                font-size: 13px;
-            }
+.client-section-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
 
-            /* MODAL */
-            .modal-plan {
-                border-radius: 10px;
-            }
+.client-plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
 
-            .modal-header-plan {
-                font-size: 14px;
-                padding: 10px;
-            }
+.client-plan-card {
+    padding: 15px;
+}
 
-            /* TABS */
-            .plan-tabs .nav-link {
-                padding: 8px;
-                font-size: 12px;
-            }
+.client-plan-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
 
-            /* TRANSACTIONS */
-            .transaction-item {
-                padding: 8px;
-            }
+.client-plan-card h3 {
+    margin: 0;
+    font-size: 17px;
+}
 
-            .badge-status {
-                font-size: 10px;
-            }
-        }
-        </style>
+.client-plan-balance {
+    margin: 14px 0;
+}
 
-        <!-- START CONTENT -->
-        <section id="main-content" class=" ">
-            <section class="wrapper main-wrapper app-page-shell" style=''>
+.client-plan-balance span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 13px;
+}
 
-                <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
-                    <div class="page-title">
+.client-plan-balance strong {
+    display: block;
+    font-size: 24px;
+}
 
-                        <div class="float-left">
-                            <h1 class="title">{% t "my_plans" "Mes plans" %}</h1>  
-                            <div>{% t "activate_plan_help" "Allez aupres d'un agent pour activer votre plan s'il n'est pas encore active." %}</div>
-                        </div>
-                       
+.client-plan-progress {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #edf0f2;
+}
+
+.client-plan-progress span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #c49322;
+}
+
+.client-plan-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.client-transaction-list {
+    display: grid;
+    gap: 10px;
+}
+
+.client-transaction-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+}
+
+.client-empty-state {
+    border: 1px dashed #d1d5db;
+    border-radius: 8px;
+    padding: 22px;
+    color: var(--text-muted);
+    text-align: center;
+    background: #f8fafc;
+}
+
+.btn-carnet {
+    border: none;
+    border-radius: 8px;
+    color: #11120f;
+    background: #f2d37b;
+    font-weight: 700;
+}
+
+.modal-plan {
+    border-radius: 15px;
+}
+
+.modal-header-plan {
+    color: white;
+    border-radius: 15px 15px 0 0 !important;
+    background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
+}
+
+.plan-tabs .nav-link {
+    color: #495057;
+    font-weight: 500;
+    border: none;
+    padding: 12px 20px;
+}
+
+.plan-tabs .nav-link.active {
+    color: var(--brand-secondary);
+    border-bottom: 3px solid var(--brand-primary);
+    background: transparent;
+}
+
+.transaction-item {
+    border-left: 4px solid transparent;
+    transition: all 0.2s;
+}
+
+.transaction-item:hover {
+    background-color: #f8f9fa;
+}
+
+.completed {
+    border-left-color: #28a745;
+}
+
+.pending {
+    border-left-color: #ffc107;
+}
+
+.failed {
+    border-left-color: #dc3545;
+}
+
+.badge-status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+}
+
+.badge-completed {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.badge-pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.badge-failed {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+@media (max-width: 992px) {
+    .client-dashboard-grid,
+    .client-metrics,
+    .client-hero-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .client-quick-actions {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<section id="main-content" class=" ">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="client-dashboard-grid">
+            <div class="client-account-hero">
+                <h1>Bonjour {{ user.first_name|default:user.email }}</h1>
+                <div class="client-balance">
+                    <span>Solde epargne courant</span>
+                    <strong>{{ user_solde|floatformat:2 }} HTG</strong>
+                </div>
+                <div class="client-hero-meta">
+                    <div>
+                        <span>Carnets</span>
+                        <strong>{{ plans_count }}</strong>
+                    </div>
+                    <div>
+                        <span>Actifs</span>
+                        <strong>{{ active_plans_count }}</strong>
+                    </div>
+                    <div>
+                        <span>Client</span>
+                        <strong>{{ user.nif_or_cin|default:"Compte" }}</strong>
                     </div>
                 </div>
-                <div class="clearfix"></div>
-                {% if my_regular_plans %}
-                <div class="col-xl-12">
+            </div>
 
-                    <section class="box">
-                        <header class="panel_header">
-                            <h2 class="title float-left">{% t "regular_savings" "Epargne reguliere" %}</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                            </div>
-                        </header>
-
-                        <div class="content-body" style="padding: 10px">
-                            <div class="row">
-                                    {% for r in my_regular_plans %}
-                                    <div class="col-lg-3 col-md-6 col-12">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-dollar icon-md icon-rounded icon-success'></i>
-                                            <div class="stats">
-                                                {% with result=r.deposits.all|operations %}
-                                                <h4><strong> {{r.balance|floatformat:2}} SUC</strong></h4>
-                                                <div>Plan : {{r.amount}}/{{r.period}}</div>
-                                                <div>Nombre de depôt: {{r|paid_days_count}}</div>
-                                                <div>Plan Activé: {{r.is_active|yesno:"Oui,Non"}}</div>
-                                                {% if r.is_active %}
-                                                <div>Date du Dernier depôt : {{result.date|naturaltime}}</div>
-                                                <div>Date de debut: {{r.start_at|naturalday}}</div>
-                                                <div>Date de fin: {{r.end_at|naturalday}}</div>
-                                                {% endif %}
-                                                {% endwith %}
-                                            </div>
-                                        </div>
-                                        <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal{{r.pk}}" data-toggle="modal" data-target="#carnetModal{{r.pk}}">
-                                        <i class="bi bi-wallet2"></i>
-                                        {% t "view_book" "Voir carnet" %}
-                                        </button>
-                                        {% include "partials/Pocketplans.html" with r=r %}
-                                    </div>
-                                   
-                                    {% endfor %}
-                            </div>
-                        </div>
-                    </section>
-                    
+            <div class="app-panel">
+                <div class="client-section-header">
+                    <h2>Operations</h2>
+                    <span class="app-pill">Espace client</span>
                 </div>
+                <div class="client-quick-actions">
+                    <!-- {% if 'withdrawals' in accessible_sections %}
+                    <a href="{% url 'withdrawal_create' %}" class="client-action-card">
+                        <i class="fa fa-money"></i>
+                        <span>
+                            <strong>Retrait</strong>
+                            <span>Demande de retrait</span>
+                        </span>
+                    </a>
+                    {% endif %} -->
+                    {% if 'transactions' in accessible_sections %}
+                    <a href="{% url 'transactions' %}" class="client-action-card">
+                        <i class="fa fa-list"></i>
+                        <span>
+                            <strong>Transactions</strong>
+                            <span>Voir mouvements</span>
+                        </span>
+                    </a>
+                    {% endif %}
+                    {% if 'notifications' in accessible_sections %}
+                    <a href="{% url 'notifications' %}" class="client-action-card">
+                        <i class="fa fa-bell"></i>
+                        <span>
+                            <strong>Notifications</strong>
+                            <span>Suivi des demandes</span>
+                        </span>
+                    </a>
+                    {% endif %}
+                    {% if user.profile.type == "USER" %}
+                    <a href="{% url 'create_agent_info' %}" class="client-action-card">
+                        <i class="fa fa-briefcase"></i>
+                        <span>
+                            <strong>Demande employe</strong>
+                            <span>Soumettre un dossier</span>
+                        </span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="client-metrics">
+            <div class="client-metric-card">
+                <span>Epargne reguliere</span>
+                <strong>{{ total_regular_balance|floatformat:2 }} HTG</strong>
+            </div>
+            <div class="client-metric-card">
+                <span>Epargne irreguliere</span>
+                <strong>{{ total_irregular_balance|floatformat:2 }} HTG</strong>
+            </div>
+            <div class="client-metric-card">
+                <span>Carnets actifs</span>
+                <strong>{{ active_plans_count }}</strong>
+            </div>
+            <div class="client-metric-card">
+                <span>Dernieres operations</span>
+                <strong>{{ recent_transactions|length }}</strong>
+            </div>
+        </div>
+
+        <div class="app-panel" style="margin-top: 18px;">
+            <div class="client-section-header">
+                <div>
+                    <h2>Apercu des carnets</h2>
+                    <p class="app-muted" style="margin: 4px 0 0;">Consultez vos soldes, progressions et details de carnet.</p>
+                </div>
+                <span class="app-pill">{{ plans_count }} carnet{{ plans_count|pluralize }}</span>
+            </div>
+
+            {% if all_plans %}
+            <div class="client-plan-grid">
+                {% for r in all_plans %}
+                <article class="client-plan-card">
+                    <div class="client-plan-card-header">
+                        <div>
+                            <h3>{{ r.plan_type|default:r.get_savings_type_display }}</h3>
+                            <div class="client-plan-sub">{{ r.get_savings_type_display }} - {{ r.period }} jours</div>
+                        </div>
+                        {% if r.is_active %}
+                        <span class="status-badge badge-completed">Actif</span>
+                        {% else %}
+                        <span class="status-badge badge-pending">Inactif</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="client-plan-balance">
+                        <span>Solde carnet</span>
+                        <strong>{{ r.balance|floatformat:2 }} HTG</strong>
+                    </div>
+
+                    <div class="client-plan-progress" aria-hidden="true">
+                        <span style="width: {% widthratio r|paid_days_count r.period 100 %}%;"></span>
+                    </div>
+
+                    <div class="client-plan-footer">
+                        <div class="client-plan-sub">
+                            {{ r|paid_days_count }} depot{{ r|paid_days_count|pluralize }} sur {{ r.period }}
+                            {% if r.end_at %}<br>Fin: {{ r.end_at|naturalday }}{% endif %}
+                        </div>
+                        <button class="btn btn-sm btn-carnet" data-bs-toggle="modal" data-bs-target="#carnetModal{{ r.pk }}" data-toggle="modal" data-target="#carnetModal{{ r.pk }}">
+                            Voir carnet
+                        </button>
+                    </div>
+                </article>
+                {% include "partials/Pocketplans.html" with r=r %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="client-empty-state">
+                Aucun carnet disponible. Passez aupres d'un employe autorise pour activer votre premier carnet.
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="app-panel" style="margin-top: 18px;">
+            <div class="client-section-header">
+                <div>
+                    <h2>Derniers mouvements</h2>
+                    <p class="app-muted" style="margin: 4px 0 0;">Apercu rapide des operations recentes sur votre compte.</p>
+                </div>
+                {% if 'transactions' in accessible_sections %}
+                <a href="{% url 'transactions' %}" class="btn btn-outline-primary btn-sm">Tout voir</a>
                 {% endif %}
-                {% if my_irregular_plans %}
-                <div class="col-xl-12">
-                    <section class="box ">
-                        <header class="panel_header">
-                            <h2 class="title float-left">{% t "irregular_savings" "Epargne irreguliere" %}</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                            </div>
-                        </header>
-                        <div class="content-body" style="padding: 10px">    
+            </div>
 
-                            <div class="row">
-                                
-                                {% for r in my_irregular_plans %}
-                                <div class="col-lg-3 col-md-6 col-12">
-                                    <div class="r4_counter db_box">
-                                        <i class='float-left fa fa-dollar icon-md icon-rounded icon-success'></i>
-                                        <div class="stats">
-                                            {% with result=r.deposits.all|operations %}
-                                            <h4><strong> {{r.balance|floatformat:2}} SUC</strong></h4>
-                                            <div>Plan : {{r.amount}}/{{r.period}}</div>
-                                            <div>Nombre de depôt: {{r|paid_days_count}}</div>
-                                            <div>Plan Activé: {{r.is_active|yesno:"Oui,Non"}}</div>
-                                            {% if r.is_active %}
-                                                <div>Date du Dernier depôt : {{result.date|naturaltime}}</div>
-                                                <div>Date de debut: {{r.start_at|naturalday}}</div>
-                                                <div>Date de fin: {{r.end_at|naturalday}}</div>
-                                                {% endif %}
-                                            {% endwith %}
-                                        </div>
-                                    </div>
-                                     <button class="btn btn-carnet mb-4" data-bs-toggle="modal" data-bs-target="#carnetModal{{r.pk}}" data-toggle="modal" data-target="#carnetModal{{r.pk}}">
-                                        <i class="bi bi-wallet2"></i>
-                                        {% t "view_book" "Voir carnet" %}
-                                        </button>
-                                    {% include "partials/Pocketplans.html" with r=r %}
-                                </div>
-                                 
-                                {% endfor %}
-                          
-                            </div> <!-- End .row-->	
-
+            {% if recent_transactions %}
+            <div class="client-transaction-list">
+                {% for transaction in recent_transactions %}
+                <div class="client-transaction-row">
+                    <div>
+                        <strong>{{ transaction.get_type_display }}</strong>
+                        <div class="client-transaction-meta">
+                            {{ transaction.created_at|naturaltime }}
+                            {% if transaction.transaction_code %} - {{ transaction.transaction_code }}{% endif %}
                         </div>
-                    </section>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="status-badge {% if transaction.status == 'COMPLETE' %}badge-completed{% elif transaction.status == 'PENDING' %}badge-pending{% else %}badge-failed{% endif %}">
+                            {{ transaction.get_status_display }}
+                        </span>
+                    </div>
                 </div>
-                {% endif %}
-                <div class="col-xl-12">
-                    <section class="box ">
-                       
-                        <div class="content-body" style="padding: 5px">    
-                            <div class="row justify-content-end">
-                                 {% if user.profile.type == "USER" %}
-                                 <div class="col-3">
-                                    {% if user.profile.type == "USER" %}
-                                   <!-- {% if user.agent_info.get_status_display == "Waiting validation" %}
-                                      <a class="btn btn-warning btn-corner">En attente de Validation</a>
-                                      {% elif user.agent_info.get_status_display == "Complete" %}
-                                      <a class="btn btn-success btn-corner">Vous etes un Agent</a>
-                                       {% elif user.agent_info.get_status_display == "Cancel" %}
-                                        <a class="btn btn-danger btn-corner">Annulé</a>
-                                         <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">Appliqué a nouveau</a>
-                                        {% else %} -->
-                                  <a href="{% url "create_agent_info" %}"class="btn btn-primary btn-corner">{% t "become_agent" "Devenir un agent" %}</a>
-                                    <!--{% endif %}-->
-                                  
-                                    {% endif %}
-                                </div>
-                                {% endif %}
-                                {% if 'withdrawals' in accessible_sections %}
-                                <div class="col-3">
-                                    <a href="{% url "withdrawal_create" %}" class="btn btn-primary btn-corner">{% t "withdrawal_request" "Demande de retrait" %}</a>
-                                </div>
-                                {% endif %}
-                                {% if 'transactions' in accessible_sections %}
-                                <div class="col-3">
-                                    <a href="{% url "transfer_create" %}"class="btn btn-primary btn-corner">{% t "make_transfer" "Faire un transfert" %}</a>
-                                </div>
-                                {% endif %}
-                                {% if 'home' in accessible_sections %}
-                                <div class="col-3">
-                                    <a href="{% url "saving_plans_create" %}" class="btn btn-primary btn-corner">{% t "create_plan" "Creer un plan" %}</a>
-                                </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </section>
-                </div>
-            </section>
-        </section>
-        <!--modal carnet-->
-        <style>
-        /* Style pour le bouton principal */
-        .btn-carnet {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
-            color: white;
-            border: none;
-            padding: 5px 5px;
-            border-radius: 30px;
-            font-weight: bold;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-carnet:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-        
-        /* Style pour la modal */
-        .modal-plan {
-            border-radius: 15px;
-        }
-        .modal-header-plan {
-            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
-            color: white;
-            border-radius: 15px 15px 0 0 !important;
-        }
-        .plan-tabs .nav-link {
-            color: #495057;
-            font-weight: 500;
-            border: none;
-            padding: 12px 20px;
-        }
-        .plan-tabs .nav-link.active {
-            color: var(--brand-secondary);
-            border-bottom: 3px solid var(--brand-primary);
-            background: transparent;
-        }
-        .transaction-item {
-            border-left: 4px solid transparent;
-            transition: all 0.2s;
-        }
-        .transaction-item:hover {
-            background-color: #f8f9fa;
-        }
-        .completed {
-            border-left-color: #28a745;
-        }
-        .pending {
-            border-left-color: #ffc107;
-        }
-        .failed {
-            border-left-color: #dc3545;
-        }
-        .badge-status {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-        }
-        .badge-completed {
-            background-color: #d4edda;
-            color: #155724;
-        }
-        .badge-pending {
-            background-color: #fff3cd;
-            color: #856404;
-        }
-        .badge-failed {
-            background-color: #f8d7da;
-            color: #721c24;
-        }
-        .plan-summary-card {
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            transition: all 0.3s;
-            border: none;
-        }
-        .plan-summary-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
-        }
-        .regular-plan {
-            border-top: 4px solid #4e54c8;
-        }
-        .irregular-plan {
-            border-top: 4px solid #11998e;
-        }
-    </style>
-
- 
-
-   
-    <script>
-        // Ici vous pouvez ajouter du JavaScript personnalisé
-        // Par exemple pour gérer les filtres ou la recherche
-        
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialiser les tooltips Bootstrap si nécessaire
-            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-                return new bootstrap.Tooltip(tooltipTriggerEl)
-            });
-        });
-    </script>
-
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="client-empty-state">Aucun mouvement recent.</div>
+            {% endif %}
+        </div>
+    </section>
+</section>
 {% endblock %}
-

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell print-area">
+        <div class="app-panel passbook-sheet">
+            <div class="passbook-title">
+                <div>
+                    <h1 class="title" style="margin: 0;">Livret client</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">Historique imprimable des mouvements du plan.</p>
+                </div>
+                <div class="print-toolbar no-print">
+                    <button type="button" class="btn btn-primary" onclick="window.print()">
+                        <i class="fa fa-print"></i> Imprimer livret
+                    </button>
+                    <a href="{% url 'saving_plans_list' %}" class="btn btn-light">Retour</a>
+                </div>
+                <div class="passbook-stamp print-only">{{ site_settings.site_name|default:"EasyWallet" }}</div>
+            </div>
+
+            <div class="print-document-header print-only">
+                <h1>Livret client</h1>
+                <p>{{ site_settings.site_name|default:"EasyWallet" }} - imprime le {% now "Y-m-d H:i" %}</p>
+            </div>
+
+            <div class="print-meta-grid">
+                <div class="print-meta-item">
+                    <strong>Client</strong><br>
+                    {{ plan.user.get_full_name|default:plan.user.email }}
+                </div>
+                <div class="print-meta-item">
+                    <strong>Plan</strong><br>
+                    {{ plan.plan_type|default:"Plan" }}
+                </div>
+                <div class="print-meta-item">
+                    <strong>Montant journalier</strong><br>
+                    {{ plan.amount }} HTG
+                </div>
+                <div class="print-meta-item">
+                    <strong>Periode</strong><br>
+                    {{ plan.period }} jours
+                </div>
+                <div class="print-meta-item">
+                    <strong>Solde plan</strong><br>
+                    {{ plan.balance|floatformat:2 }} HTG
+                </div>
+                <div class="print-meta-item">
+                    <strong>Solde livre</strong><br>
+                    {{ computed_balance|floatformat:2 }} HTG
+                </div>
+            </div>
+
+            <div class="app-table-wrap">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Code</th>
+                            <th>Operation</th>
+                            <th>Debit</th>
+                            <th>Credit</th>
+                            <th>Solde</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in entries %}
+                        <tr>
+                            <td>{{ entry.date|date:"Y-m-d H:i" }}</td>
+                            <td>{{ entry.code }}</td>
+                            <td>{{ entry.label }}</td>
+                            <td>{% if entry.debit %}{{ entry.debit|floatformat:2 }}{% else %}-{% endif %}</td>
+                            <td>{% if entry.credit %}{{ entry.credit|floatformat:2 }}{% else %}-{% endif %}</td>
+                            <td>{{ entry.balance|floatformat:2 }} HTG</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6">Aucune operation validee pour ce livret.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="print-only print-signatures">
+                <div class="print-signature-line">Signature client</div>
+                <div class="print-signature-line">Signature caisse</div>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

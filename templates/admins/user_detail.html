@@ -10,7 +10,7 @@
                     {% if selected_user.identity_photo %}
                     <img src="{{ selected_user.identity_photo.url }}" class="user-avatar" alt="{{ selected_user.get_full_name|default:selected_user.email }}" style="width: 84px; height: 84px;">
                     {% else %}
-                    <img src="{% static 'assets/images/logo-suc.jpg' %}" class="user-avatar" alt="{{ selected_user.get_full_name|default:selected_user.email }}" style="width: 84px; height: 84px;">
+                    <img src="{% static 'assets/images/TF_icon.png' %}" class="user-avatar" alt="{{ selected_user.get_full_name|default:selected_user.email }}" style="width: 84px; height: 84px;">
                     {% endif %}
                     <div>
                         <h1 class="title" style="margin: 0;">{{ selected_user.first_name }} {{ selected_user.last_name }}</h1>
@@ -25,23 +25,23 @@
 
             <div class="app-grid cols-4">
                 <div class="summary-card">
-                    <h3>{{ stats.savings_balance|floatformat:2 }} SUC</h3>
+                    <h3>{{ stats.savings_balance|floatformat:2 }} HTG</h3>
                     <p>Solde epargne courant</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ stats.account_balance|floatformat:2 }} SUC</h3>
+                    <h3>{{ stats.account_balance|floatformat:2 }} HTG</h3>
                     <p>Solde portefeuille</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ stats.total_deposit_amount|floatformat:2 }} SUC</h3>
+                    <h3>{{ stats.total_deposit_amount|floatformat:2 }} HTG</h3>
                     <p>Total depose</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ stats.total_withdrawal_amount|floatformat:2 }} SUC</h3>
+                    <h3>{{ stats.total_withdrawal_amount|floatformat:2 }} HTG</h3>
                     <p>Total retire</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ stats.total_transfer_amount|floatformat:2 }} SUC</h3>
+                    <h3>{{ stats.total_transfer_amount|floatformat:2 }} HTG</h3>
                     <p>Total des transferts</p>
                 </div>
                 <div class="summary-card">
@@ -73,10 +73,10 @@
                 <p><strong>Staff:</strong> {{ selected_user.is_staff|yesno:"Oui,Non" }}</p>
                 <p><strong>Superuser:</strong> {{ selected_user.is_superuser|yesno:"Oui,Non" }}</p>
                 {% if admin_pocket %}
-                <p><strong>Pocket admin:</strong> {{ admin_pocket.amount|floatformat:2 }} SUC</p>
+                <p><strong>Pocket admin:</strong> {{ admin_pocket.amount|floatformat:2 }} HTG</p>
                 {% endif %}
                 {% if agent_pocket %}
-                <p><strong>Pocket agent:</strong> {{ agent_pocket.amount|floatformat:2 }} SUC</p>
+                <p><strong>Pocket employe:</strong> {{ agent_pocket.amount|floatformat:2 }} HTG</p>
                 {% endif %}
             </div>
             <div class="app-card">
@@ -101,7 +101,115 @@
         </div>
 
         <div class="app-panel" style="margin-bottom: 20px;">
-            <h2 style="margin-top: 0;">Plans recents</h2>
+            <div class="app-actions" style="justify-content: space-between; align-items: flex-start; margin-bottom: 18px;">
+                <div>
+                    <h2 style="margin: 0;">Modifier le compte</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Mettez a jour les informations principales ou les pieces du compte.</p>
+                </div>
+                {% if selected_user != request.user %}
+                <form method="post" onsubmit="return window.confirm('Supprimer definitivement ce compte ?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_user_account">
+                    <button type="submit" class="btn btn-outline-danger">Supprimer le compte</button>
+                </form>
+                {% endif %}
+            </div>
+            <form method="post" enctype="multipart/form-data" class="client-transaction-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_user_account">
+                <div class="field-group">
+                    <label for="edit_first_name">Prenom</label>
+                    <input id="edit_first_name" name="first_name" class="form-control" value="{{ selected_user.first_name }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="edit_last_name">Nom</label>
+                    <input id="edit_last_name" name="last_name" class="form-control" value="{{ selected_user.last_name }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="edit_email">Email</label>
+                    <input id="edit_email" type="email" name="email" class="form-control" value="{{ selected_user.email }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="edit_telephone">Telephone</label>
+                    <input id="edit_telephone" name="telephone" class="form-control" value="{{ selected_user.telephone }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="edit_nif_or_cin">NIF/CIN</label>
+                    <input id="edit_nif_or_cin" name="nif_or_cin" class="form-control" value="{{ selected_user.nif_or_cin }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="edit_identity_photo">Photo d'identite</label>
+                    <input id="edit_identity_photo" type="file" name="identity_photo" class="form-control" accept="image/*">
+                </div>
+                <div class="field-group">
+                    <label for="edit_id_document_photo">Piece d'identification</label>
+                    <input id="edit_id_document_photo" type="file" name="id_document_photo" class="form-control" accept="image/*">
+                </div>
+                <div class="client-transaction-action">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+
+        {% if selected_user.profile.type == "USER" %}
+        <div class="app-panel client-transaction-panel" style="margin-bottom: 20px;">
+            <div class="app-actions" style="justify-content: space-between; align-items: flex-start; margin-bottom: 18px;">
+                <div>
+                    <h2 style="margin: 0;">Transaction sur compte client</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Creditez le portefeuille ou faites un retrait direct sur le compte client.</p>
+                </div>
+                <span class="app-pill">{{ stats.account_balance|floatformat:2 }} HTG disponible</span>
+            </div>
+
+            <form method="post" class="client-transaction-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="client_account_transaction">
+                <div class="field-group">
+                    <label for="operation">Operation</label>
+                    <select id="operation" name="operation" class="form-control" required>
+                        <option value="credit">Crediter le compte</option>
+                        <option value="debit">Retrait direct sur compte</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="amount">Montant HTG</label>
+                    <input id="amount" type="number" name="amount" class="form-control" min="1" step="0.01" required>
+                </div>
+                <div class="field-group client-transaction-note">
+                    <label for="note">Note</label>
+                    <input id="note" type="text" name="note" class="form-control" placeholder="Motif ou reference interne">
+                </div>
+                <div class="client-transaction-action">
+                    <button type="submit" class="btn btn-primary">Appliquer la transaction</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if selected_user.profile.type == "USER" %}
+        <div class="app-panel" style="margin-bottom: 20px;">
+            <div class="app-actions" style="justify-content: space-between; align-items: flex-start; margin-bottom: 18px;">
+                <div>
+                    <h2 style="margin: 0;">Choisir un plan pour ce client</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Ajoutez directement un nouveau carnet au compte client.</p>
+                </div>
+            </div>
+            <form method="post" class="client-plan-assign-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="assign_client_plan">
+                <select name="plan_configuration" class="form-control" required>
+                    <option value="">Choisir un plan</option>
+                    {% for plan_configuration in plan_configurations %}
+                    <option value="{{ plan_configuration.pk }}">{{ plan_configuration.plan_type }} - {{ plan_configuration.amount }} HTG / {{ plan_configuration.duration_days }} jours</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">Ajouter le plan</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="app-panel" style="margin-bottom: 20px;">
+            <h2 style="margin-top: 0;">Carnets du client en temps reel</h2>
             <div class="app-table-wrap">
                 <table class="app-table">
                     <thead>
@@ -111,7 +219,11 @@
                             <th>Type</th>
                             <th>Montant</th>
                             <th>Balance</th>
+                            <th>Progression</th>
+                            <th>Depots</th>
                             <th>Statut</th>
+                            <th>Apercu</th>
+                            <th>Transaction carnet</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -121,17 +233,83 @@
                             <td>{{ plan.plan_type|default:plan.get_savings_type_display }}</td>
                             <td>{{ plan.get_savings_type_display }}</td>
                             <td>{{ plan.amount }} / {{ plan.period }} jours</td>
-                            <td>{{ plan.balance|floatformat:2 }} SUC</td>
+                            <td>{{ plan.balance|floatformat:2 }} HTG</td>
+                            <td>
+                                <div class="client-plan-progress">
+                                    <div class="client-plan-progress__bar">
+                                        <span style="width: {{ plan.realtime_progress_percent }}%;"></span>
+                                    </div>
+                                    <small>{{ plan.realtime_progress_percent }}% de {{ plan.realtime_target_amount|floatformat:2 }} HTG</small>
+                                </div>
+                            </td>
+                            <td>{{ plan.realtime_deposits_count }}</td>
                             <td>{% if plan.is_end %}Termine{% elif plan.is_active %}Actif{% else %}En attente{% endif %}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#carnetModal{{ plan.pk }}" data-toggle="modal" data-target="#carnetModal{{ plan.pk }}">
+                                    Apercu carnet
+                                </button>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-primary" data-toggle="modal" data-target="#planTransactionModal{{ plan.pk }}" data-bs-toggle="modal" data-bs-target="#planTransactionModal{{ plan.pk }}">
+                                    Transaction
+                                </button>
+                            </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6">Aucun plan enregistre pour cet utilisateur.</td>
+                            <td colspan="10">Aucun carnet enregistre pour ce client.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
+
+            {% for plan in plans %}
+                {% include "partials/Pocketplans.html" with r=plan %}
+                <div class="modal fade" id="planTransactionModal{{ plan.pk }}" tabindex="-1" role="dialog" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Transaction carnet #{{ plan.pk }}</h5>
+                                <button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                            </div>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="client_plan_transaction">
+                                <input type="hidden" name="plan_id" value="{{ plan.pk }}">
+                                <div class="modal-body">
+                                    <div class="form-group">
+                                        <label>Operation</label>
+                                        <select name="operation" class="form-control" required>
+                                            <option value="credit">Crediter le carnet</option>
+                                            <option value="debit">Retirer du carnet</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Mode de retrait</label>
+                                        <select name="withdrawal_mode" class="form-control">
+                                            <option value="direct">Retrait direct</option>
+                                            <option value="due">Pret / jour du</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Nombre de jours</label>
+                                        <input type="number" name="days_count" class="form-control" min="1" max="{{ plan.period }}" value="1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Note</label>
+                                        <input type="text" name="note" class="form-control" placeholder="Motif ou reference interne">
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal" data-bs-dismiss="modal">Fermer</button>
+                                    <button type="submit" class="btn btn-primary">Appliquer</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
         </div>
 
         <div class="app-panel">
@@ -165,7 +343,7 @@
                                 {% else %}
                                 0
                                 {% endif %}
-                                SUC
+                                HTG
                             </td>
                             <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
                         </tr>
@@ -180,4 +358,64 @@
         </div>
     </section>
 </section>
+<style>
+.client-transaction-form {
+    display: grid;
+    grid-template-columns: minmax(160px, 0.8fr) minmax(160px, 0.8fr) minmax(220px, 1.4fr) auto;
+    gap: 14px;
+    align-items: end;
+}
+
+.client-transaction-action .btn {
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.client-plan-progress {
+    min-width: 160px;
+}
+
+.client-plan-progress__bar {
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(var(--brand-primary-rgb), 0.12);
+}
+
+.client-plan-progress__bar span {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    border-radius: inherit;
+    background: var(--brand-primary);
+}
+
+.client-plan-progress small {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+}
+
+.client-plan-assign-form {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+}
+
+@media (max-width: 992px) {
+    .client-transaction-form {
+        grid-template-columns: 1fr;
+    }
+
+    .client-transaction-action .btn {
+        width: 100%;
+    }
+
+    .client-plan-assign-form {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 {% endblock %}

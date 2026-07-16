@@ -73,15 +73,15 @@
 <section id="main-content">
     <section class="wrapper main-wrapper app-page-shell">
         <div class="pocket-form">
-            <h2>Recharger un Agent</h2>
+            <h2>Recharger un poste</h2>
             
             <form method="post" action="{% url 'fund_pocket' %}">
                 {% csrf_token %}
                 
                 <div class="form-group">
-                    <label for="agent">Agent</label>
+                    <label for="agent">Employe</label>
                     <select id="agent" name="agent_pocket" required>
-                        <option value="">Sélectionner un agent</option>
+                        <option value="">Selectionner un employe</option>
                         {% for p in pockets %}
                             <option value="{{ p.agent.pk}}">
                                 {{ p.agent.get_full_name }} ({{ p.agent.email }})
@@ -118,4 +118,3 @@
     </section>
 </section>
 {% endblock %}
-

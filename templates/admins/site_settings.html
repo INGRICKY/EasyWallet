@@ -1,5 +1,4 @@
 {% extends 'admins/base.html' %}
-{% load site_text %}
 {% load access_control %}
 
 {% block content %}
@@ -7,8 +6,8 @@
     <section class="wrapper main-wrapper">
         <div class="banner-grid">
             <div class="app-card">
-                <h1 style="margin-top: 0;">{% t "site_settings" "Parametres du site" %}</h1>
-                <p class="app-muted">Marque, langue active, documents publics, couleurs globales et regles generales.</p>
+                <h1 style="margin-top: 0;">Parametres du site</h1>
+                <p class="app-muted">Marque, documents publics, theme TF et regles generales.</p>
 
                 <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
@@ -17,20 +16,19 @@
                         {% for field in site_form %}
                         <div class="field-group">
                             <label for="{{ field.id_for_label }}">
-                                {% if field.name == "site_name" %}{% t "site_name" field.label %}
-                                {% elif field.name == "support_email" %}{% t "support_email" field.label %}
-                                {% elif field.name == "primary_color" %}{% t "primary_color" field.label %}
-                                {% elif field.name == "secondary_color" %}{% t "secondary_color" field.label %}
-                                {% elif field.name == "heading_text_color" %}{% t "heading_text_color" field.label %}
-                                {% elif field.name == "body_text_color" %}{% t "body_text_color" field.label %}
-                                {% elif field.name == "muted_text_color" %}{% t "muted_text_color" field.label %}
-                                {% elif field.name == "sidebar_background_color" %}{% t "sidebar_background_color" field.label %}
-                                {% elif field.name == "sidebar_text_color" %}{% t "sidebar_text_color" field.label %}
-                                {% elif field.name == "appearance_mode" %}{% t "appearance_mode" field.label %}
-                                {% elif field.name == "default_language" %}{% t "default_language" field.label %}
-                                {% elif field.name == "withdrawals_allowed_after_days" %}{% t "withdrawals_delay" field.label %}
-                                {% elif field.name == "help_document" %}{% t "help_document" field.label %}
-                                {% elif field.name == "policy_document" %}{% t "policy_document" field.label %}
+                                {% if field.name == "site_name" %}{{ field.label }}
+                                {% elif field.name == "support_email" %}{{ field.label }}
+                                {% elif field.name == "primary_color" %}{{ field.label }}
+                                {% elif field.name == "secondary_color" %}{{ field.label }}
+                                {% elif field.name == "heading_text_color" %}{{ field.label }}
+                                {% elif field.name == "body_text_color" %}{{ field.label }}
+                                {% elif field.name == "muted_text_color" %}{{ field.label }}
+                                {% elif field.name == "sidebar_background_color" %}{{ field.label }}
+                                {% elif field.name == "sidebar_text_color" %}{{ field.label }}
+                                {% elif field.name == "appearance_mode" %}{{ field.label }}
+                                {% elif field.name == "withdrawals_allowed_after_days" %}{{ field.label }}
+                                {% elif field.name == "help_document" %}{{ field.label }}
+                                {% elif field.name == "policy_document" %}{{ field.label }}
                                 {% else %}{{ field.label }}{% endif %}
                             </label>
                             {{ field }}
@@ -39,16 +37,16 @@
                         {% endfor %}
                     </div>
                     <div class="app-actions" style="margin-top: 18px;">
-                        <button type="submit" class="btn btn-primary">{% t "save_changes" "Enregistrer" %}</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
                         {% if accessible_sections|has_section:"documents" %}
-                        <a href="{% url 'site_documents' %}" class="btn btn-outline-secondary">{% t "documents" "Documents" %}</a>
+                        <a href="{% url 'site_documents' %}" class="btn btn-outline-secondary">Documents</a>
                         {% endif %}
                     </div>
                 </form>
             </div>
 
             <div class="app-card">
-                <h2 style="margin-top: 0;">{% t "role_control" "Controle des roles" %}</h2>
+                <h2 style="margin-top: 0;">Controle des roles</h2>
                 <p class="app-muted">
                     {% if can_manage_roles %}
                     Le superadmin peut changer les roles metier.
@@ -63,12 +61,12 @@
                         <input type="search" class="form-control" placeholder="Nom ou email" data-role-filter-search>
                     </label>
                     <label class="field-group role-filter-field">
-                        <span>{% t "role" "Role" %}</span>
+                        <span>Role</span>
                         <select class="form-control" data-role-filter-type>
                             <option value="">Tous les roles</option>
                             <option value="SUPERADMIN">Superadmin</option>
                             <option value="ADMIN">Admin</option>
-                            <option value="AGENT">Agent</option>
+                            <option value="AGENT">Employe</option>
                             <option value="USER">Utilisateur</option>
                         </select>
                     </label>
@@ -83,7 +81,7 @@
                         <thead>
                             <tr>
                                 <th>Utilisateur</th>
-                                <th>{% t "role" "Role" %}</th>
+                                <th>Role</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -125,7 +123,7 @@
             </div>
 
             <div class="app-card app-card--wide">
-                <h2 style="margin-top: 0;">{% t "access_rights" "Droits d'acces" %}</h2>
+                <h2 style="margin-top: 0;">Droits d'acces</h2>
                 <p class="app-muted">
                     L'admin peut bloquer ou debloquer un utilisateur et cocher exactement les sections visibles dans son espace de travail.
                 </p>
@@ -136,21 +134,21 @@
                         <input type="search" class="form-control" placeholder="Nom ou email" data-access-filter-search>
                     </label>
                     <label class="field-group access-filter-field">
-                        <span>{% t "role" "Role" %}</span>
+                        <span>Role</span>
                         <select class="form-control" data-access-filter-role>
                             <option value="">Tous les roles</option>
                             <option value="SUPERADMIN">Superadmin</option>
                             <option value="ADMIN">Admin</option>
-                            <option value="AGENT">Agent</option>
+                            <option value="AGENT">Employe</option>
                             <option value="USER">Utilisateur</option>
                         </select>
                     </label>
                     <label class="field-group access-filter-field">
-                        <span>{% t "status" "Statut" %}</span>
+                        <span>Statut</span>
                         <select class="form-control" data-access-filter-status>
                             <option value="">Tous les statuts</option>
-                            <option value="active">{% t "active" "Actif" %}</option>
-                            <option value="blocked">{% t "blocked" "Bloque" %}</option>
+                            <option value="active">Actif</option>
+                            <option value="blocked">Bloque</option>
                         </select>
                     </label>
                     <label class="field-group access-filter-field">
@@ -187,14 +185,14 @@
                                 <div class="access-accordion__badges">
                                     <span class="app-pill">{{ current_user.profile.get_type_display|default:current_user.profile.type|default:"Utilisateur" }}</span>
                                     {% if current_user.profile.is_blocked %}
-                                    <span class="app-pill app-pill--danger">{% t "blocked" "Bloque" %}</span>
+                                    <span class="app-pill app-pill--danger">Bloque</span>
                                     {% else %}
-                                    <span class="app-pill app-pill--success">{% t "active" "Actif" %}</span>
+                                    <span class="app-pill app-pill--success">Actif</span>
                                     {% endif %}
                                     {% if current_user.profile.uses_custom_access %}
-                                    <span class="app-pill app-pill--warning">{% t "custom_access" "Acces personnalise" %}</span>
+                                    <span class="app-pill app-pill--warning">Acces personnalise</span>
                                     {% else %}
-                                    <span class="app-pill app-pill--neutral">{% t "default_access" "Acces par defaut" %}</span>
+                                    <span class="app-pill app-pill--neutral">Acces par defaut</span>
                                     {% endif %}
                                 </div>
                                 <div class="access-accordion__meta">
@@ -211,13 +209,13 @@
                                     <div class="access-section-header">
                                         <label class="access-toggle">
                                             <input type="checkbox" name="is_blocked" {% if current_user.profile.is_blocked %}checked{% endif %} {% if not can_manage_access or current_user == request.user %}disabled{% endif %}>
-                                            <span>{% t "blocked" "Bloque" %}</span>
+                                            <span>Bloque</span>
                                         </label>
                                         <div class="app-muted">
                                             {% if current_user.profile.uses_custom_access %}
-                                            {% t "custom_access" "Acces personnalise" %}
+                                            Acces personnalise
                                             {% else %}
-                                            {% t "default_access" "Acces par defaut" %}
+                                            Acces par defaut
                                             {% endif %}
                                         </div>
                                     </div>
@@ -232,7 +230,7 @@
                                     </div>
 
                                     <div class="app-actions access-actions">
-                                        <button type="submit" class="btn btn-primary btn-sm" {% if not can_manage_access or current_user == request.user %}disabled{% endif %}>{% t "update_access" "Mettre a jour les acces" %}</button>
+                                        <button type="submit" class="btn btn-primary btn-sm" {% if not can_manage_access or current_user == request.user %}disabled{% endif %}>Mettre a jour les acces</button>
                                     </div>
                                 </form>
 
@@ -241,7 +239,7 @@
                                     <input type="hidden" name="action" value="reset_access">
                                     <input type="hidden" name="user_id" value="{{ current_user.id }}">
                                     <button type="submit" class="btn btn-outline-secondary btn-sm" {% if not can_manage_access or current_user == request.user %}disabled{% endif %}>
-                                        {% t "restore_defaults" "Restaurer les acces par defaut" %}
+                                        Restaurer les acces par defaut
                                     </button>
                                 </form>
                             </div>

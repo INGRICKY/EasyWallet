@@ -1,0 +1,163 @@
+.print-only {
+    display: none;
+}
+
+.print-document-header {
+    border-bottom: 2px solid #1f2937;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+}
+
+.print-document-header h1,
+.print-document-header h2,
+.print-document-header p {
+    color: #111827;
+    margin: 0;
+}
+
+.print-meta-grid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin: 14px 0;
+}
+
+.print-meta-item {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 10px;
+}
+
+.print-signatures {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+    margin-top: 40px;
+}
+
+.print-signature-line {
+    border-top: 1px solid #111827;
+    padding-top: 8px;
+    text-align: center;
+}
+
+.passbook-sheet {
+    background: #fff;
+    color: #111827;
+}
+
+.passbook-title {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.passbook-stamp {
+    border: 2px solid #1f2937;
+    border-radius: 6px;
+    font-weight: 700;
+    padding: 8px 12px;
+    text-transform: uppercase;
+}
+
+.print-toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+        color: #111827 !important;
+        font-size: 11pt;
+    }
+
+    .no-print,
+    .page-topbar,
+    .page-sidebar,
+    .sidebar-backdrop,
+    .public-toolbar,
+    .app-filter-grid,
+    .app-actions .btn,
+    form,
+    button,
+    nav,
+    aside {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+    .main,
+    #main-content,
+    .wrapper,
+    .main-wrapper,
+    .app-page-shell,
+    .app-panel,
+    .print-area {
+        background: #fff !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        max-width: none !important;
+        padding: 0 !important;
+        position: static !important;
+        width: 100% !important;
+    }
+
+    .app-panel {
+        border: 0 !important;
+        page-break-inside: avoid;
+    }
+
+    .summary-card,
+    .print-meta-item {
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .app-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+    }
+
+    .app-table-wrap {
+        overflow: visible !important;
+    }
+
+    table,
+    .app-table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+    }
+
+    table th,
+    table td,
+    .app-table th,
+    .app-table td {
+        border: 1px solid #d1d5db !important;
+        color: #111827 !important;
+        padding: 6px !important;
+    }
+
+    table thead,
+    .app-table thead {
+        display: table-header-group;
+    }
+
+    a {
+        color: #111827 !important;
+        text-decoration: none !important;
+    }
+}

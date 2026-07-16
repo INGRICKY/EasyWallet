@@ -1,12 +1,10 @@
 {% extends "account/base.html" %}
 
-{% load i18n %}
-
-{% block head_title %}{% trans "Verify Your E-mail Address" %}{% endblock %}
+{% block head_title %}Verifier votre adresse email{% endblock %}
 
 {% block content %}
-    <h1>{% trans "Verify Your E-mail Address" %}</h1>
+    <h1>Verifier votre adresse email</h1>
 
-    <p>{% blocktrans %}We have sent an e-mail to you for verification. Follow the link provided to finalize the signup process. If you do not see the verification e-mail in your main inbox, check your spam folder. Please contact us if you do not receive the verification e-mail within a few minutes.{% endblocktrans %}</p>
+    <p>Nous vous avons envoye un email de verification. Suivez le lien pour finaliser l'inscription. Si vous ne voyez pas l'email, verifiez votre dossier spam. Contactez-nous si vous ne le recevez pas dans quelques minutes.</p>
 
 {% endblock %}

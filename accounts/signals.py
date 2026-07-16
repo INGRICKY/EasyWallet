@@ -21,8 +21,9 @@ def ensure_user_profile(sender, instance, created, **kwargs):
         defaults={"type": profile_type},
     )
     
-    # Update profile type if the user's status changed
-    if not created and profile.type != profile_type:
+    # Staff/superuser flags can promote an account, but a regular user save must
+    # not downgrade employees/agents back to USER.
+    if not created and profile_type in {ProfileType.ADMIN, ProfileType.SUPERADMIN} and profile.type != profile_type:
         profile.type = profile_type
         profile.save(update_fields=["type"])
 

@@ -1,4 +1,3 @@
-{% load i18n %}
 {% load static %}
 
 <!DOCTYPE html>
@@ -42,15 +41,15 @@
     <div>
       <p style="text-align:center ;"><img src="https://{{current_site.domain}}{% static 'logo/Jhonny-01-.png' %}" alt="Next Generation IT Academy" style="width:200px; height:69px; "></p>
       
-        <h4>{% autoescape off %}{% blocktrans with site_name=current_site.name %}Hello from {{ site_name }}!{% endblocktrans %}</h4>
+        <h4>{% autoescape off %}Bonjour de {{ site_name }} !</h4>
         
         <p>
             {% block content %}{% endblock %}
         </p>
 
         <p>
-            {% blocktrans with site_name=current_site.name site_domain=current_site.domain %}Thank you for using {{ site_name }}!
-            {{ site_domain }}{% endblocktrans %}
+            Merci d'utiliser {{ site_name }} !
+            {{ site_domain }}
             {% endautoescape %}
         </p>
     </div>

@@ -79,12 +79,12 @@
                                         </td>
                                         <td>[[ plan.plan_type ]]</td>
                                         <td>[[ plan.savings_type_display ]]</td>
-                                        <td>[[ plan.amount ]] SUC</td>
-                                        <td>[[ plan.book_price ]] SUC</td>
+                                        <td>[[ plan.amount ]] HTG</td>
+                                        <td>[[ plan.book_price ]] HTG</td>
                                         <td>[[ plan.duration_days ]] jours</td>
                                         <td>[[ plan.agent_gain_percentage ]]%</td>
                                         <td>[[ plan.admin_gain_percentage ]]%</td>
-                                        <td>1 SUC = [[ plan.suc_to_gourde_rate ]] gourdes</td>
+                                        <td>1 HTG = [[ plan.easywallet_to_gourde_rate ]] gourdes</td>
                                     </tr>
                                     <tr v-if="!filteredPlans.length">
                                         <td colspan="9" class="text-center">Aucun plan ne correspond aux filtres.</td>
@@ -104,9 +104,9 @@
                             <div class="alert alert-info" v-if="selectedPlan">
                                 <p><strong>Plan selectionne :</strong> [[ selectedPlan.plan_type ]]</p>
                                 <p><strong>Type :</strong> [[ selectedPlan.savings_type_display ]]</p>
-                                <p><strong>Montant journalier :</strong> [[ selectedPlan.amount ]] SUC</p>
+                                <p><strong>Montant journalier :</strong> [[ selectedPlan.amount ]] HTG</p>
                                 <p><strong>Duree :</strong> [[ selectedPlan.duration_days ]] jours</p>
-                                <p><strong>Prix du carnet :</strong> [[ selectedPlan.book_price ]] SUC</p>
+                                <p><strong>Prix du carnet :</strong> [[ selectedPlan.book_price ]] HTG</p>
                             </div>
 
                             <small class="text-danger d-block mb-2" v-if="errors.plan_configuration">

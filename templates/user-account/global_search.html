@@ -1,0 +1,126 @@
+{% extends base_template %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h1 class="title" style="margin: 0;">Recherche globale</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">
+                        {% if query %}Resultats pour "{{ query }}"{% else %}Tapez un mot-cle pour chercher dans EasyWallet.{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <form method="get" action="{% url 'global_search' %}" class="global-search-page-form">
+                <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Client, employe, transaction, carnet...">
+                <button type="submit" class="btn btn-primary">Rechercher</button>
+            </form>
+        </div>
+
+        {% if query %}
+        <div class="global-search-grid">
+            {% if can_search_admin_data %}
+            <div class="app-panel">
+                <h2 class="search-section-title">Utilisateurs</h2>
+                {% for result_user in users %}
+                <a href="{% url 'admin_user_detail' result_user.id %}" class="search-result-row">
+                    <strong>{{ result_user.get_full_name|default:result_user.email }}</strong>
+                    <span>{{ result_user.email }} - {{ result_user.profile.get_type_display|default:"Utilisateur" }}</span>
+                </a>
+                {% empty %}
+                <div class="search-empty">Aucun utilisateur trouve.</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="app-panel">
+                <h2 class="search-section-title">Transactions</h2>
+                {% for transaction in transactions %}
+                <a href="{% if can_search_admin_data %}{% url 'transaction_list' %}?search={{ query|urlencode }}{% else %}{% url 'transactions' %}?search={{ query|urlencode }}{% endif %}" class="search-result-row">
+                    <strong>{{ transaction.transaction_code|default:transaction.order_id }} - {{ transaction.get_type_display }}</strong>
+                    <span>{{ transaction.amount_label }} - {{ transaction.employee_actor_display }} - {{ transaction.created_at|date:"d/m/Y H:i" }}</span>
+                </a>
+                {% empty %}
+                <div class="search-empty">Aucune transaction trouvee.</div>
+                {% endfor %}
+            </div>
+
+            <div class="app-panel">
+                <h2 class="search-section-title">Carnets</h2>
+                {% for plan in plans %}
+                <div class="search-result-row">
+                    <strong>#{{ plan.id }} - {{ plan.plan_type|default:plan.get_savings_type_display }}</strong>
+                    <span>{{ plan.user.get_full_name|default:plan.user.email }} - {{ plan.balance|floatformat:2 }} HTG - {{ plan.get_savings_type_display }}</span>
+                </div>
+                {% empty %}
+                <div class="search-empty">Aucun carnet trouve.</div>
+                {% endfor %}
+            </div>
+
+            {% if can_search_admin_data %}
+            <div class="app-panel">
+                <h2 class="search-section-title">Payroll</h2>
+                {% for payroll in payrolls %}
+                <a href="{% url 'employee_payroll' %}?search={{ query|urlencode }}" class="search-result-row">
+                    <strong>Payroll #{{ payroll.id }} - {{ payroll.amount|floatformat:2 }} HTG</strong>
+                    <span>{{ payroll.agent.get_full_name|default:payroll.agent.email }} - {{ payroll.get_status_display }}</span>
+                </a>
+                {% empty %}
+                <div class="search-empty">Aucun payroll trouve.</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+</section>
+
+<style>
+.global-search-page-form {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+}
+
+.global-search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.search-section-title {
+    margin: 0 0 14px;
+    font-size: 20px;
+}
+
+.search-result-row {
+    display: block;
+    padding: 12px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    color: inherit;
+    text-decoration: none;
+    margin-bottom: 10px;
+}
+
+.search-result-row strong,
+.search-result-row span {
+    display: block;
+}
+
+.search-result-row span,
+.search-empty {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    .global-search-page-form {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

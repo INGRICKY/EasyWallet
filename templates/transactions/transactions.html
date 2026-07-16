@@ -68,9 +68,9 @@
                                                     <td>{{t.type}}</td>
                                                     <td>{{t.status}}</td>
                                                     {% if t.meta_data.deposit_dict %}
-                                                    <td>{{ t.meta_data.deposit_dict.batch_total_amount|default:t.meta_data.deposit_dict.amount }} SUC</td>
+                                                    <td>{{ t.meta_data.deposit_dict.batch_total_amount|default:t.meta_data.deposit_dict.amount }} HTG</td>
                                                     {% else %}
-                                                    <td>{{t.meta_data.withdrawal_dict.amount}} SUC</td>
+                                                    <td>{{t.meta_data.withdrawal_dict.amount}} HTG</td>
                                                     {% endif %}
                                                     <td>{{t.created_at}}</td>
                                                     

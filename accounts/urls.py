@@ -8,7 +8,9 @@ urlpatterns = [
     
     path('change-password/', change_password, name='change_password'),
     path('transactions',transactions_view, name="transactions"),
+    path('search/', global_search_view, name='global_search'),
     path('notifications',notifications_view, name="notifications"),
+    path('subscriptions/', subscriptions_view, name='subscriptions'),
     path('chat/', chat_view, name='chat'),
     path('chat/messages/<int:user_id>/', chat_messages_api, name='chat_messages_api'),
     path('chat/send/', chat_send_api, name='chat_send_api'),

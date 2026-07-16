@@ -118,11 +118,11 @@
                                             </td>
                                             <td>[[ plan.plan_type || ('Plan ' + plan.id) ]]</td>
                                             <td>[[ plan.savings_type_display ]]</td>
-                                            <td>[[ plan.amount ]] SUC</td>
+                                            <td>[[ plan.amount ]] HTG</td>
                                             <td>[[ plan.period ]] jours</td>
-                                            <td>[[ plan.balance ]] SUC</td>
-                                            <td>[[ plan.remaining_amount ]] SUC</td>
-                                            <td>[[ plan.book_price ]] SUC</td>
+                                            <td>[[ plan.balance ]] HTG</td>
+                                            <td>[[ plan.remaining_amount ]] HTG</td>
+                                            <td>[[ plan.book_price ]] HTG</td>
                                             <td>
                                                 <span :class="plan.is_active ? 'text-success' : 'text-warning'">
                                                     [[ plan.is_active ? 'Actif' : 'Carnet non paye' ]]
@@ -148,15 +148,15 @@
                                     <h6 class="card-title">Plan selectionne</h6>
                                     <p><strong>Utilisateur :</strong> [[ selectedUser ? selectedUser.full_name : '' ]]</p>
                                     <p><strong>Plan :</strong> [[ selectedPlan.plan_type || ('Plan ' + selectedPlan.id) ]]</p>
-                                    <p><strong>Montant journalier :</strong> [[ selectedPlan.amount ]] SUC</p>
+                                    <p><strong>Montant journalier :</strong> [[ selectedPlan.amount ]] HTG</p>
                                     <p><strong>Duree :</strong> [[ selectedPlan.period ]] jours</p>
-                                    <p><strong>Total :</strong> [[ selectedPlan.total_amount ]] SUC</p>
-                                    <p><strong>Reste :</strong> [[ selectedPlan.remaining_amount ]] SUC</p>
+                                    <p><strong>Total :</strong> [[ selectedPlan.total_amount ]] HTG</p>
+                                    <p><strong>Reste :</strong> [[ selectedPlan.remaining_amount ]] HTG</p>
                                     <p><strong>Jours dus :</strong> [[ selectedPlan.due_days_count || 0 ]]</p>
                                     <p><strong>Jours a recharger :</strong> [[ selectedPlan.pending_days_count || 0 ]]</p>
-                                    <p v-if="selectedPlan.next_due_day"><strong>Prochain jour du :</strong> [[ selectedPlan.next_due_day ]] ([[ selectedPlan.next_due_amount ]] SUC)</p>
-                                    <p v-if="selectedPlan.next_recharge_day"><strong>Prochain jour a recharger :</strong> [[ selectedPlan.next_recharge_day ]] ([[ selectedPlan.next_recharge_amount ]] SUC)</p>
-                                    <p><strong>Carnet a payer :</strong> [[ selectedPlan.book_price ]] SUC</p>
+                                    <p v-if="selectedPlan.next_due_day"><strong>Prochain jour du :</strong> [[ selectedPlan.next_due_day ]] ([[ selectedPlan.next_due_amount ]] HTG)</p>
+                                    <p v-if="selectedPlan.next_recharge_day"><strong>Prochain jour a recharger :</strong> [[ selectedPlan.next_recharge_day ]] ([[ selectedPlan.next_recharge_amount ]] HTG)</p>
+                                    <p><strong>Carnet a payer :</strong> [[ selectedPlan.book_price ]] HTG</p>
                                 </div>
                             </div>
 
@@ -212,7 +212,7 @@
                                 <div class="col-md-4 col-12">
                                     <div class="form-group">
                                         <label><strong>[[ totalLabel ]]</strong></label>
-                                        <input type="text" class="form-control" :value="totalDepositAmount + ' SUC'" disabled>
+                                        <input type="text" class="form-control" :value="totalDepositAmount + ' HTG'" disabled>
                                     </div>
                                 </div>
                             </div>
@@ -220,22 +220,22 @@
                             <div class="alert alert-info mt-3" v-if="selectedPlan && selectedPlan.savings_type === 'irregular'">
                                 <strong>Apercu plan irregulier :</strong>
                                 <span v-if="isDueDayMode">
-                                    jour [[ irregularSummary.startDay ]], montant [[ irregularSummary.total ]] SUC.
+                                    jour [[ irregularSummary.startDay ]], montant [[ irregularSummary.total ]] HTG.
                                 </span>
                                 <span v-else>
                                     du jour [[ irregularSummary.startDay ]] au jour [[ irregularSummary.endDay ]],
-                                    total a payer [[ irregularSummary.total ]] SUC.
+                                    total a payer [[ irregularSummary.total ]] HTG.
                                 </span>
                             </div>
 
                             <div class="alert alert-info mt-3" v-if="selectedPlan && isDueDayMode && selectedPlan.savings_type !== 'irregular'">
                                 <strong>Jour du a regler :</strong>
-                                jour [[ currentDueDay ]], montant [[ currentDueAmount ]] SUC.
+                                jour [[ currentDueDay ]], montant [[ currentDueAmount ]] HTG.
                             </div>
 
                             <div class="alert alert-warning mt-3" v-if="selectedPlan && !selectedPlan.is_active">
                                 Ce plan n'est pas encore actif.
-                                <span v-if="!selectedPlan.book_fee_paid">Le carnet de [[ selectedPlan.book_price ]] SUC doit etre paye avant cette operation.</span>
+                                <span v-if="!selectedPlan.book_fee_paid">Le carnet de [[ selectedPlan.book_price ]] HTG doit etre paye avant cette operation.</span>
                                 <span v-else>Le carnet a ete paye. Vous pouvez maintenant continuer.</span>
                             </div>
 
@@ -282,9 +282,9 @@
                                         <p>L'utilisateur doit payer le carnet avant cette operation.</p>
                                         <p><strong>Utilisateur :</strong> [[ selectedUser ? selectedUser.full_name : '' ]]</p>
                                         <p><strong>Plan :</strong> [[ selectedPlan.plan_type || ('Plan ' + selectedPlan.id) ]]</p>
-                                        <p><strong>Montant du carnet :</strong> [[ selectedPlan.book_price ]] SUC</p>
+                                        <p><strong>Montant du carnet :</strong> [[ selectedPlan.book_price ]] HTG</p>
                                         <p><strong>Operation prevue :</strong> [[ submitLabel ]]</p>
-                                        <p><strong>Montant prevu :</strong> [[ totalDepositAmount ]] SUC</p>
+                                        <p><strong>Montant prevu :</strong> [[ totalDepositAmount ]] HTG</p>
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-light" data-dismiss="modal">Annuler</button>
@@ -644,7 +644,7 @@ createApp({
                 const expectedIrregularAmount = this.isDueDayMode ? this.currentDueAmount : this.currentRechargeAmount;
                 const expectedIrregularDay = this.isDueDayMode ? this.currentDueDay : this.currentRechargeDay;
                 if (Number(this.formData.amount) !== Number(expectedIrregularAmount)) {
-                    this.errors.non_field_errors = `Pour le jour ${expectedIrregularDay}, le montant attendu est ${expectedIrregularAmount} SUC.`;
+                    this.errors.non_field_errors = `Pour le jour ${expectedIrregularDay}, le montant attendu est ${expectedIrregularAmount} HTG.`;
                     return false;
                 }
                 if (!this.isDueDayMode && Number(this.formData.payment_times) > Number(this.selectedPlan.pending_days_count || 0)) {
@@ -653,11 +653,11 @@ createApp({
                 }
             }
             if (this.totalDepositAmount > Number(this.selectedPlan.remaining_amount)) {
-                this.errors.non_field_errors = `${this.isDueDayMode ? 'Le paiement du jour du' : 'La recharge'} depasse le reste a payer (${this.selectedPlan.remaining_amount} SUC).`;
+                this.errors.non_field_errors = `${this.isDueDayMode ? 'Le paiement du jour du' : 'La recharge'} depasse le reste a payer (${this.selectedPlan.remaining_amount} HTG).`;
                 return false;
             }
             if (!this.selectedPlan.is_active && !this.bookPaymentValidated) {
-                this.errors.non_field_errors = `Ce plan n'est pas encore actif. Le carnet de ${this.selectedPlan.book_price} SUC doit etre paye avant cette operation.`;
+                this.errors.non_field_errors = `Ce plan n'est pas encore actif. Le carnet de ${this.selectedPlan.book_price} HTG doit etre paye avant cette operation.`;
                 return false;
             }
             return true;

@@ -1,0 +1,65 @@
+{% extends 'admins/base.html' %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-panel">
+            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
+                <div>
+                    <h1 class="title" style="margin: 0;">Nouveau client</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">Creez un compte client et choisissez un plan initial si necessaire.</p>
+                </div>
+                <a href="{% url 'client_list' %}" class="btn btn-outline-secondary">Retour aux clients</a>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="grid-form">
+                {% csrf_token %}
+                <div class="field-group">
+                    <label for="first_name">Prenom</label>
+                    <input id="first_name" name="first_name" class="form-control" value="{{ form_data.first_name }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="last_name">Nom</label>
+                    <input id="last_name" name="last_name" class="form-control" value="{{ form_data.last_name }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" name="email" class="form-control" value="{{ form_data.email }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="telephone">Telephone</label>
+                    <input id="telephone" name="telephone" class="form-control" value="{{ form_data.telephone }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="nif_or_cin">NIF/CIN</label>
+                    <input id="nif_or_cin" name="nif_or_cin" class="form-control" value="{{ form_data.nif_or_cin }}" required>
+                </div>
+                <div class="field-group">
+                    <label for="password">Mot de passe</label>
+                    <input id="password" name="password" class="form-control" placeholder="Laisser vide pour generer automatiquement">
+                </div>
+                <div class="field-group">
+                    <label for="identity_photo">Photo d'identite</label>
+                    <input id="identity_photo" type="file" name="identity_photo" class="form-control" accept="image/*">
+                </div>
+                <div class="field-group">
+                    <label for="id_document_photo">Piece d'identification</label>
+                    <input id="id_document_photo" type="file" name="id_document_photo" class="form-control" accept="image/*">
+                </div>
+                <div class="field-group profile-card--wide">
+                    <label for="plan_configuration">Plan initial</label>
+                    <select id="plan_configuration" name="plan_configuration" class="form-control">
+                        <option value="">Aucun plan maintenant</option>
+                        {% for plan in plan_configurations %}
+                        <option value="{{ plan.pk }}">{{ plan.plan_type }} - {{ plan.amount }} HTG / {{ plan.duration_days }} jours</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="app-actions profile-card--wide">
+                    <button type="submit" class="btn btn-primary">Creer le client</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</section>
+{% endblock %}

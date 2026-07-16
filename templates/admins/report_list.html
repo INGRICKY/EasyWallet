@@ -2,89 +2,138 @@
 
 {% block content %}
 <section id="main-content">
-    <section class="wrapper main-wrapper">
+    <section class="wrapper main-wrapper print-area">
+        <div class="print-only print-document-header">
+            <h1>Rapport financier</h1>
+            <p>{{ site_settings.site_name|default:"EasyWallet" }} - imprime le {% now "Y-m-d H:i" %}</p>
+        </div>
+
         <div class="app-panel" style="margin-bottom: 20px;">
             <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
                 <div>
                     <h1 class="title" style="margin: 0;">Rapport financier</h1>
                     <p class="app-muted" style="margin: 6px 0 0;">Vue centrale pour piloter les soldes, les volumes et les transactions du systeme.</p>
                 </div>
-                <a href="{% url 'transaction_list' %}" class="btn btn-outline-secondary">Voir toutes les transactions</a>
+                <div class="print-toolbar no-print">
+                    <button type="button" class="btn btn-primary" onclick="window.print()">
+                        <i class="fa fa-print"></i> Imprimer rapport
+                    </button>
+                    <a href="{% url 'transaction_list' %}" class="btn btn-outline-secondary">Voir toutes les transactions</a>
+                </div>
             </div>
 
             <div class="app-grid cols-4">
                 <div class="summary-card">
-                    <h3>{{ summaries.plan_balance|floatformat:2 }} SUC</h3>
+                    <h3>{{ summaries.plan_balance|floatformat:2 }} HTG</h3>
                     <p>Solde cumule des plans</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ summaries.wallet_balance|floatformat:2 }} SUC</h3>
-                    <p>Solde des comptes utilisateurs</p>
+                    <h3>{{ summaries.employee_balance|floatformat:2 }} HTG</h3>
+                    <p>Solde employes</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ summaries.admin_pocket_balance|floatformat:2 }} SUC</h3>
-                    <p>Pocket administration</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.agent_pocket_balance|floatformat:2 }} SUC</h3>
-                    <p>Pockets agents</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.deposit_volume|floatformat:2 }} SUC</h3>
+                    <h3>{{ summaries.deposit_volume|floatformat:2 }} HTG</h3>
                     <p>Volume des depots</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ summaries.withdrawal_volume|floatformat:2 }} SUC</h3>
+                    <h3>{{ summaries.withdrawal_volume|floatformat:2 }} HTG</h3>
                     <p>Volume des retraits</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ summaries.transfer_volume|floatformat:2 }} SUC</h3>
+                    <h3>{{ summaries.transfer_volume|floatformat:2 }} HTG</h3>
                     <p>Volume des transferts</p>
                 </div>
                 <div class="summary-card">
-                    <h3>{{ summaries.payroll_generated|floatformat:2 }} SUC</h3>
+                    <h3>{{ summaries.payroll_generated|floatformat:2 }} HTG</h3>
                     <p>Payroll genere</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.admin_balance|floatformat:2 }} HTG</h3>
+                    <p>Solde administration</p>
+                </div>
+                <div class="summary-card summary-card--total">
+                    <h3>{{ summaries.company_total_balance|floatformat:2 }} HTG</h3>
+                    <p>Soldes total de l'entreprise</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.daily_balance|floatformat:2 }} HTG</h3>
+                    <p>Solde journalier</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.monthly_balance|floatformat:2 }} HTG</h3>
+                    <p>Solde mensuel</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.semester_balance|floatformat:2 }} HTG</h3>
+                    <p>Solde semestre</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.custom_balance|floatformat:2 }} HTG</h3>
+                    <p>Solde personnalise selon filtres</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.daily_withdrawal|floatformat:2 }} HTG</h3>
+                    <p>Retrait journalier</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.monthly_withdrawal|floatformat:2 }} HTG</h3>
+                    <p>Retrait mensuel</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.semester_withdrawal|floatformat:2 }} HTG</h3>
+                    <p>Retrait semestre</p>
+                </div>
+                <div class="summary-card">
+                    <h3>{{ summaries.custom_withdrawal|floatformat:2 }} HTG</h3>
+                    <p>Retrait personnalise selon filtres</p>
                 </div>
             </div>
         </div>
 
-        <div class="app-panel" style="margin-bottom: 20px;">
-            <h2 style="margin-top: 0;">Filtres d'analyse</h2>
-            <form method="get" class="app-filter-grid">
+        <div class="app-panel report-filter-panel no-print" style="margin-bottom: 20px;">
+            <div class="report-filter-header">
                 <div>
-                    <label for="search">Recherche</label>
-                    <input type="text" id="search" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email">
+                    <h2 style="margin: 0;">Filtres d'analyse</h2>
+                    <p class="app-muted" style="margin: 4px 0 0;">Les resultats se mettent a jour automatiquement.</p>
                 </div>
-                <div>
+                <div class="report-filter-state" data-filter-state>Temps reel actif</div>
+            </div>
+
+            <form method="get" class="report-filter-form" data-auto-filter-form>
+                <div class="report-filter-search">
+                    <label for="search">Recherche</label>
+                    <input type="search" id="search" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email, expediteur, recepteur" data-auto-filter-search>
+                </div>
+                <div class="report-filter-field">
                     <label for="transaction_type">Type</label>
-                    <select id="transaction_type" name="transaction_type" class="form-control">
+                    <select id="transaction_type" name="transaction_type" class="form-control" data-auto-filter-control>
                         <option value="">Tous</option>
                         {% for value, label in transaction_types %}
                         <option value="{{ value }}" {% if request.GET.transaction_type == value %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div>
+                <div class="report-filter-field">
                     <label for="status">Statut</label>
-                    <select id="status" name="status" class="form-control">
+                    <select id="status" name="status" class="form-control" data-auto-filter-control>
                         <option value="">Tous</option>
                         {% for value, label in statuses %}
                         <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div>
+                <div class="report-filter-field">
                     <label for="profile_type">Role</label>
-                    <select id="profile_type" name="profile_type" class="form-control">
+                    <select id="profile_type" name="profile_type" class="form-control" data-auto-filter-control>
                         <option value="">Tous</option>
                         {% for value, label in profile_types %}
                         <option value="{{ value }}" {% if request.GET.profile_type == value %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div>
+                <div class="report-filter-field">
                     <label for="user_id">Utilisateur</label>
-                    <select id="user_id" name="user_id" class="form-control">
+                    <select id="user_id" name="user_id" class="form-control" data-auto-filter-control>
                         <option value="">Tous</option>
                         {% for current_user in users %}
                         <option value="{{ current_user.id }}" {% if request.GET.user_id == current_user.id|stringformat:'s' %}selected{% endif %}>
@@ -93,9 +142,9 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div>
+                <div class="report-filter-field">
                     <label for="sender_id">Expediteur</label>
-                    <select id="sender_id" name="sender_id" class="form-control">
+                    <select id="sender_id" name="sender_id" class="form-control" data-auto-filter-control>
                         <option value="">Tous</option>
                         {% for current_user in users %}
                         <option value="{{ current_user.id }}" {% if request.GET.sender_id == current_user.id|stringformat:'s' %}selected{% endif %}>
@@ -104,9 +153,9 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div>
+                <div class="report-filter-field">
                     <label for="recipient_id">Recepteur</label>
-                    <select id="recipient_id" name="recipient_id" class="form-control">
+                    <select id="recipient_id" name="recipient_id" class="form-control" data-auto-filter-control>
                         <option value="">Tous</option>
                         {% for current_user in users %}
                         <option value="{{ current_user.id }}" {% if request.GET.recipient_id == current_user.id|stringformat:'s' %}selected{% endif %}>
@@ -115,25 +164,43 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div>
+                <div class="report-filter-field">
                     <label for="start_date">Date debut</label>
-                    <input type="date" id="start_date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                    <input type="date" id="start_date" name="start_date" value="{{ request.GET.start_date }}" class="form-control" data-auto-filter-control>
                 </div>
-                <div>
+                <div class="report-filter-field">
                     <label for="end_date">Date fin</label>
-                    <input type="date" id="end_date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                    <input type="date" id="end_date" name="end_date" value="{{ request.GET.end_date }}" class="form-control" data-auto-filter-control>
                 </div>
-                <div class="app-actions" style="align-items: end;">
-                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                <div class="report-filter-field">
+                    <label for="start_time">Heure debut</label>
+                    <input type="time" id="start_time" name="start_time" value="{{ request.GET.start_time }}" class="form-control" data-auto-filter-control>
+                </div>
+                <div class="report-filter-field">
+                    <label for="end_time">Heure fin</label>
+                    <input type="time" id="end_time" name="end_time" value="{{ request.GET.end_time }}" class="form-control" data-auto-filter-control>
+                </div>
+                <div class="report-filter-actions">
+                    <button type="submit" class="btn btn-primary">Appliquer</button>
                     <a href="{% url 'report_list' %}" class="btn btn-light">Reinitialiser</a>
                 </div>
             </form>
+
+            <div class="report-active-filters">
+                {% if active_filters %}
+                    {% for filter_item in active_filters %}
+                    <span>{{ filter_item.label }}: {{ filter_item.value }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span>Aucun filtre actif</span>
+                {% endif %}
+            </div>
         </div>
 
         <div class="app-panel">
             <div class="app-actions" style="justify-content: space-between; margin-bottom: 16px;">
                 <h2 style="margin: 0;">Transactions filtrees</h2>
-                <span class="app-pill">{{ summaries.filtered_transactions_count }} transactions | {{ summaries.filtered_transactions_amount|floatformat:2 }} SUC</span>
+                <span class="app-pill">{{ summaries.filtered_transactions_count }} transactions | {{ summaries.filtered_transactions_amount|floatformat:2 }} HTG</span>
             </div>
             <div class="app-table-wrap">
                 <table class="app-table">
@@ -167,7 +234,7 @@
                                 {% else %}
                                 0
                                 {% endif %}
-                                SUC
+                                HTG
                             </td>
                             <td>{{ report.get_status_display }}</td>
                             <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
@@ -181,6 +248,145 @@
                 </table>
             </div>
         </div>
+
+        <div class="print-only print-signatures">
+            <div class="print-signature-line">Signature comptable</div>
+            <div class="print-signature-line">Signature direction</div>
+        </div>
     </section>
 </section>
+
+<style>
+.report-filter-panel {
+    border-left: 4px solid var(--brand-primary);
+}
+
+.report-filter-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.report-filter-state {
+    border-radius: 999px;
+    padding: 7px 12px;
+    color: #11120f;
+    background: var(--brand-primary);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.report-filter-state.is-loading {
+    background: #f59e0b;
+}
+
+.report-filter-form {
+    display: grid;
+    grid-template-columns: minmax(260px, 2fr) repeat(3, minmax(150px, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.report-filter-search {
+    grid-column: span 2;
+}
+
+.report-filter-field label,
+.report-filter-search label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 700;
+}
+
+.report-filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.report-active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.report-active-filters span {
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 6px 10px;
+    background: rgba(var(--brand-primary-rgb), 0.08);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+@media (max-width: 1200px) {
+    .report-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .report-filter-header,
+    .report-filter-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .report-filter-form,
+    .report-filter-search {
+        grid-template-columns: 1fr;
+        grid-column: auto;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.querySelector('[data-auto-filter-form]');
+    if (!form) {
+        return;
+    }
+
+    const state = document.querySelector('[data-filter-state]');
+    let timer = null;
+    let submitting = false;
+
+    function markLoading() {
+        if (state) {
+            state.textContent = 'Mise a jour...';
+            state.classList.add('is-loading');
+        }
+    }
+
+    function submitSoon(delay) {
+        window.clearTimeout(timer);
+        markLoading();
+        timer = window.setTimeout(function () {
+            if (submitting) {
+                return;
+            }
+            submitting = true;
+            form.submit();
+        }, delay);
+    }
+
+    form.querySelectorAll('[data-auto-filter-control]').forEach(function (control) {
+        control.addEventListener('change', function () {
+            submitSoon(120);
+        });
+    });
+
+    const searchInput = form.querySelector('[data-auto-filter-search]');
+    if (searchInput) {
+        searchInput.addEventListener('input', function () {
+            submitSoon(650);
+        });
+    }
+});
+</script>
 {% endblock %}

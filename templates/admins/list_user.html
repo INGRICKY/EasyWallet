@@ -7,11 +7,16 @@
         <div class="app-panel">
             <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
                 <div>
-                    <h1 class="title" style="margin: 0;">Utilisateurs</h1>
-                    <p class="app-muted" style="margin: 6px 0 0;">Cliquez sur la photo d'un utilisateur pour ouvrir son profil et ses statistiques.</p>
+                    <h1 class="title" style="margin: 0;">{{ list_title|default:"Utilisateurs" }}</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">{{ list_subtitle|default:"Cliquez sur la photo d'un utilisateur pour ouvrir son profil et ses statistiques." }}</p>
                 </div>
-                <span class="app-pill">{{ users|length }} comptes</span>
+                <span class="app-pill">{{ users|length }} {{ count_label|default:"comptes" }}</span>
             </div>
+            {% if show_create_client %}
+            <div class="app-actions" style="justify-content: flex-end; margin-bottom: 16px;">
+                <a href="{% url 'client_create' %}" class="btn btn-primary">Nouveau client</a>
+            </div>
+            {% endif %}
 
             <div class="app-table-wrap">
                 <table class="app-table">
@@ -34,7 +39,7 @@
                                     {% if current_user.identity_photo %}
                                     <img src="{{ current_user.identity_photo.url }}" alt="{{ current_user.get_full_name|default:current_user.email }}">
                                     {% else %}
-                                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ current_user.get_full_name|default:current_user.email }}">
+                                    <img src="{% static 'assets/images/TF_icon.png' %}" alt="{{ current_user.get_full_name|default:current_user.email }}">
                                     {% endif %}
                                     <span>Voir profil</span>
                                 </a>
@@ -57,7 +62,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="7">Aucun utilisateur trouve.</td>
+                            <td colspan="7">{{ empty_label|default:"Aucun utilisateur trouve." }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

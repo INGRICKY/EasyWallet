@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
             name='SiteSettings',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('site_name', models.CharField(default='SuCash', max_length=120)),
+                ('site_name', models.CharField(default='EasyWallet', max_length=120)),
                 ('support_email', models.EmailField(blank=True, max_length=254)),
                 ('logo', models.ImageField(blank=True, null=True, upload_to='site/')),
                 ('hero_image', models.ImageField(blank=True, null=True, upload_to='site/')),

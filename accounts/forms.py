@@ -1,5 +1,5 @@
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
-from .models import AppearancePreference, Profile, User, UserCode
+from .models import Profile, User, UserCode
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from savings.models import SavingAccount
@@ -8,25 +8,6 @@ from django.core.validators import RegexValidator
 from django import forms
 from allauth.account.forms import SignupForm
 from agent.models import AgentInfo
-
-
-def _normalize_optional_hex_color(value):
-    cleaned_value = (value or "").strip()
-    if not cleaned_value:
-        return ""
-
-    if not cleaned_value.startswith("#"):
-        cleaned_value = f"#{cleaned_value}"
-
-    if len(cleaned_value) not in {4, 7}:
-        raise ValidationError("Utilisez une couleur hexadecimale valide.")
-
-    try:
-        int(cleaned_value[1:], 16)
-    except ValueError as exc:
-        raise ValidationError("Utilisez une couleur hexadecimale valide.") from exc
-
-    return cleaned_value
 
 
 class CustomUserCreationForm(UserCreationForm):
@@ -103,79 +84,18 @@ class UserUpdateForm(forms.ModelForm):
 
 
 class UserPreferenceForm(forms.ModelForm):
-    preferred_language = forms.ChoiceField(
-        choices=[
-            ("", "Parametre du site"),
-            ("ht", "Kreyol Ayisyen"),
-            ("fr", "Francais"),
-            ("en", "English"),
-        ],
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-control'}),
-        label="Langue preferee",
-    )
     preferred_appearance_mode = forms.ChoiceField(
-        choices=[("", "Parametre du site"), *AppearancePreference.choices],
+        choices=[("", "Parametre du site"), ("dark", "TF sombre"), ("light", "TF clair")],
         required=False,
         widget=forms.Select(attrs={'class': 'form-control'}),
         label="Theme prefere",
-    )
-    preferred_primary_color = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '#1fb5ac'}),
-        label="Couleur principale personnelle",
-    )
-    preferred_secondary_color = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '#17384f'}),
-        label="Couleur secondaire personnelle",
-    )
-    preferred_heading_text_color = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '#17384f'}),
-        label="Couleur des titres",
-    )
-    preferred_body_text_color = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '#2f3c4d'}),
-        label="Couleur du texte",
-    )
-    preferred_muted_text_color = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '#5f6b7a'}),
-        label="Couleur du texte secondaire",
-    )
-    preferred_sidebar_text_color = forms.CharField(
-        required=False,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '#e5eefb'}),
-        label="Couleur du texte du menu",
     )
 
     class Meta:
         model = Profile
         fields = [
-            'preferred_language',
             'preferred_appearance_mode',
-            'preferred_primary_color',
-            'preferred_secondary_color',
-            'preferred_heading_text_color',
-            'preferred_body_text_color',
-            'preferred_muted_text_color',
-            'preferred_sidebar_text_color',
         ]
-
-    def clean(self):
-        cleaned_data = super().clean()
-        for field_name in [
-            'preferred_primary_color',
-            'preferred_secondary_color',
-            'preferred_heading_text_color',
-            'preferred_body_text_color',
-            'preferred_muted_text_color',
-            'preferred_sidebar_text_color',
-        ]:
-            cleaned_data[field_name] = _normalize_optional_hex_color(cleaned_data.get(field_name))
-        return cleaned_data
 
 
 class UserCodeForm(forms.ModelForm):

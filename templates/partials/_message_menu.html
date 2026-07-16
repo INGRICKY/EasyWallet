@@ -1,0 +1,42 @@
+{% if messages %}
+<div class="app-message-menu no-print">
+    <button type="button" class="app-message-menu__toggle" data-message-menu-toggle aria-expanded="false" title="Notifications systeme">
+        <i class="fa fa-info-circle"></i>
+        <span>{{ messages|length }}</span>
+    </button>
+    <div class="app-message-menu__panel" data-message-menu-panel>
+        <div class="app-message-menu__header">
+            <strong>Notifications</strong>
+        </div>
+        <div class="app-message-menu__list">
+            {% for message in messages %}
+            <div class="app-message-menu__item app-message-menu__item--{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<script>
+if (!window.__easyWalletMessageMenuBound) {
+    window.__easyWalletMessageMenuBound = true;
+    document.addEventListener('click', function (event) {
+        document.querySelectorAll('[data-message-menu-toggle]').forEach(function (button) {
+            var menu = button.closest('.app-message-menu');
+            if (!menu) {
+                return;
+            }
+            if (button.contains(event.target)) {
+                var isOpen = menu.classList.toggle('is-open');
+                button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                return;
+            }
+            if (!menu.contains(event.target)) {
+                menu.classList.remove('is-open');
+                button.setAttribute('aria-expanded', 'false');
+            }
+        });
+    });
+}
+</script>
+{% endif %}

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="{{ request.LANGUAGE_CODE|default:'fr' }}">
+<html lang="fr">
 {% load static %}
 <head>
     <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
     <meta charset="utf-8" />
-    <title>{{ site_settings.site_name|default:"SuCash" }} | Agent</title>
+    <title>{{ site_settings.site_name|default:"EasyWallet" }} | Agent</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta content="" name="description" />
     <meta content="" name="author" />
 
-    <link rel="shortcut icon" href="assets/images/favicon.png" type="image/x-icon" />
+    <link rel="shortcut icon" href="{% static 'assets/images/TF_icon.png' %}" type="image/png" />
     <link rel="apple-touch-icon-precomposed" href="assets/images/apple-touch-icon-57-precomposed.png">
     <link rel="apple-touch-icon-precomposed" sizes="114x114" href="assets/images/apple-touch-icon-114-precomposed.png">
     <link rel="apple-touch-icon-precomposed" sizes="72x72" href="assets/images/apple-touch-icon-72-precomposed.png">
@@ -28,6 +28,7 @@
 
     <link href="{% static "assets/css/style.css" %}" rel="stylesheet" type="text/css"/>
     <link href="{% static "assets/css/responsive.css" %}" rel="stylesheet" type="text/css"/>
+    <link href="{% static "assets/css/print.css" %}" rel="stylesheet" type="text/css"/>
     {% include "partials/_theme_styles.html" %}
     {% block extra_css %}{% endblock %}
 </head>

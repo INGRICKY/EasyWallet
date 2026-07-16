@@ -1,5 +1,4 @@
 {% extends 'admins/base.html' %}
-{% load site_text %}
 
 {% block content %}
 <section id="main-content">
@@ -7,18 +6,18 @@
         <div class="app-panel">
             <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
                 <div>
-                    <h1 class="title" style="margin: 0;">{% t "transactions" "Transactions" %}</h1>
+                    <h1 class="title" style="margin: 0;">Transactions</h1>
                     <p class="app-muted" style="margin: 6px 0 0;">Administration</p>
                 </div>
             </div>
 
             <form method="get" class="filter-grid" style="margin-bottom: 18px;">
                 <div class="field-group">
-                    <label for="search">{% t "search" "Recherche" %}</label>
+                    <label for="search">Recherche</label>
                     <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email">
                 </div>
                 <div class="field-group">
-                    <label for="transaction_type">{% t "type" "Type" %}</label>
+                    <label for="transaction_type">Type</label>
                     <select id="transaction_type" name="transaction_type" class="form-control">
                         <option value="">Tous</option>
                         {% for value, label in transaction_types %}
@@ -27,7 +26,7 @@
                     </select>
                 </div>
                 <div class="field-group">
-                    <label for="status">{% t "status" "Statut" %}</label>
+                    <label for="status">Statut</label>
                     <select id="status" name="status" class="form-control">
                         <option value="">Tous</option>
                         {% for value, label in statuses %}
@@ -36,7 +35,7 @@
                     </select>
                 </div>
                 <div class="field-group">
-                    <label for="profile_type">{% t "role" "Role" %}</label>
+                    <label for="profile_type">Role</label>
                     <select id="profile_type" name="profile_type" class="form-control">
                         <option value="">Tous</option>
                         {% for value, label in profile_types %}
@@ -56,16 +55,16 @@
                     </select>
                 </div>
                 <div class="field-group">
-                    <label for="start_date">{% t "date" "Date" %} debut</label>
+                    <label for="start_date">Date debut</label>
                     <input id="start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
                 </div>
                 <div class="field-group">
-                    <label for="end_date">{% t "date" "Date" %} fin</label>
+                    <label for="end_date">Date fin</label>
                     <input id="end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
                 </div>
                 <div class="app-actions">
                     <button type="submit" class="btn btn-primary">Filtrer</button>
-                    <a href="{% url 'transaction_list' %}" class="btn btn-outline-secondary">{% t "reset_display" "Reinitialiser l'affichage" %}</a>
+                    <a href="{% url 'transaction_list' %}" class="btn btn-outline-secondary">Reinitialiser l'affichage</a>
                 </div>
             </form>
 
@@ -75,13 +74,14 @@
                         <tr>
                             <th>Code</th>
                             <th>Utilisateur</th>
-                            <th>{% t "type" "Type" %}</th>
-                            <th>{% t "sender" "Expediteur" %}</th>
-                            <th>{% t "recipient" "Recepteur" %}</th>
-                            <th>{% t "amount" "Montant" %}</th>
-                            <th>{% t "status" "Statut" %}</th>
-                            <th>{% t "date" "Date" %}</th>
-                            <th>{% t "history" "Historique" %}</th>
+                            <th>Type</th>
+                            <th>Employe</th>
+                            <th>Expediteur</th>
+                            <th>Recepteur</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                            <th>Historique</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -90,6 +90,7 @@
                             <td>{{ transaction.transaction_code|default:transaction.order_id }}</td>
                             <td>{{ transaction.user.get_full_name|default:transaction.user.email }}</td>
                             <td>{{ transaction.get_type_display }}</td>
+                            <td>{{ transaction.employee_actor_display }}</td>
                             <td>{{ transaction.sender_display }}</td>
                             <td>{{ transaction.recipient_display }}</td>
                             <td>{{ transaction.amount_label }}</td>
@@ -97,7 +98,7 @@
                             <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
                             <td>
                                 <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#adminHistoryModal{{ transaction.id }}">
-                                    {% t "view_history" "Voir l'historique" %}
+                                    Voir l'historique
                                 </button>
                             </td>
                         </tr>
@@ -111,9 +112,10 @@
                                         </button>
                                     </div>
                                     <div class="modal-body">
-                                        <p><strong>{% t "sender" "Expediteur" %}:</strong> {{ transaction.sender_display }}</p>
-                                        <p><strong>{% t "recipient" "Recepteur" %}:</strong> {{ transaction.recipient_display }}</p>
-                                        <p><strong>{% t "amount" "Montant" %}:</strong> {{ transaction.amount_label }}</p>
+                                        <p><strong>Employe:</strong> {{ transaction.employee_actor_display }}</p>
+                                        <p><strong>Expediteur:</strong> {{ transaction.sender_display }}</p>
+                                        <p><strong>Recepteur:</strong> {{ transaction.recipient_display }}</p>
+                                        <p><strong>Montant:</strong> {{ transaction.amount_label }}</p>
                                         {% for entry in transaction.history_entries %}
                                         <div class="history-item">
                                             <strong>{{ entry.label }}</strong>
@@ -127,7 +129,7 @@
                         </div>
                         {% empty %}
                         <tr>
-                            <td colspan="9">Aucune transaction.</td>
+                            <td colspan="10">Aucune transaction.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

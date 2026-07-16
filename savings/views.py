@@ -25,6 +25,18 @@ from accounts.models import ProfileType
 from accounts.models import ChatMessage
 from agent.models import AgentInfo
 
+WITHDRAWAL_MODE_DUE = "due"
+WITHDRAWAL_MODE_DIRECT = "direct"
+WITHDRAWAL_MODE_CHOICES = {WITHDRAWAL_MODE_DUE, WITHDRAWAL_MODE_DIRECT}
+WITHDRAWAL_MODE_LABELS = {
+    WITHDRAWAL_MODE_DUE: "Pret / jour du",
+    WITHDRAWAL_MODE_DIRECT: "Retrait direct",
+}
+
+
+def normalize_withdrawal_mode(value):
+    return value if value in WITHDRAWAL_MODE_CHOICES else WITHDRAWAL_MODE_DIRECT
+
 
 def _profile_type_for(user):
     return getattr(getattr(user, "profile", None), "type", None)
@@ -169,9 +181,9 @@ def send_transaction_chat_notifications(transaction_obj, plan=None, agent_user=N
             f"Notification de transaction\n"
             f"{role_label} : {recipient.get_full_name() or recipient.email}\n"
             f"Type : {transaction_label}\n"
-            f"Montant : {amount_value:.2f} SUC\n"
-            f"Interet/commission : {interest_amount:.2f} SUC\n"
-            f"Reste a recevoir : {net_amount:.2f} SUC\n"
+            f"Montant : {amount_value:.2f} HTG\n"
+            f"Interet/commission : {interest_amount:.2f} HTG\n"
+            f"Reste a recevoir : {net_amount:.2f} HTG\n"
             f"Code transaction : {transaction_code}\n"
             f"Date : {transaction_date}\n"
             f"Agent concerne : {agent_label}\n"
@@ -338,8 +350,9 @@ def get_plan_day_statuses(plan):
             day_state = day_statuses.get(day_number)
             if not day_state:
                 continue
+            withdrawal_mode = normalize_withdrawal_mode(withdrawal_dict.get("withdrawal_mode"))
             day_state['is_paid'] = False
-            day_state['is_due'] = True
+            day_state['is_due'] = withdrawal_mode == WITHDRAWAL_MODE_DUE
             day_state['is_pending'] = False
             day_state['is_withdrawn'] = True
 
@@ -675,6 +688,86 @@ def saving_plans_list(request):
     plans = SavingPlans.objects.filter(user=request.user).order_by('-created_at')
     return render(request, 'saving_plans/list.html', {'plans': plans})
 
+
+def _payload_plan_matches(payload, plan):
+    return str((payload or {}).get("plan")) == str(plan.pk)
+
+
+def _payload_amount(payload):
+    payload = payload or {}
+    amount = payload.get("batch_total_amount", payload.get("amount", 0))
+    try:
+        return float(amount or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _build_passbook_entries(plan):
+    transactions = Transaction.objects.filter(
+        status=Status.COMPLETE,
+        type__in=[TansactionType.DEPOSIT, TansactionType.WITHDRAWAL, TansactionType.TRANSFER],
+    ).order_by("created_at", "pk")
+
+    entries = []
+    running_balance = 0.0
+    for transaction_obj in transactions:
+        meta_data = transaction_obj.meta_data or {}
+        label = transaction_obj.get_type_display()
+        debit = 0.0
+        credit = 0.0
+
+        if transaction_obj.type == TansactionType.DEPOSIT:
+            payload = meta_data.get("deposit_dict", {}) or {}
+            if not _payload_plan_matches(payload, plan):
+                continue
+            credit = _payload_amount(payload)
+            label = "Depot"
+        elif transaction_obj.type == TansactionType.WITHDRAWAL:
+            payload = meta_data.get("withdrawal_dict", {}) or {}
+            if not _payload_plan_matches(payload, plan):
+                continue
+            debit = _payload_amount(payload)
+            label = "Retrait"
+        elif transaction_obj.type == TansactionType.TRANSFER:
+            payload = meta_data.get("transfer_dict", {}) or {}
+            if not _payload_plan_matches(payload, plan):
+                continue
+            debit = _payload_amount(payload)
+            receiver_label = transaction_obj.recipient_display
+            label = f"Virement vers {receiver_label}"
+        else:
+            continue
+
+        running_balance += credit - debit
+        entries.append({
+            "date": timezone.localtime(transaction_obj.created_at),
+            "code": transaction_obj.transaction_code or transaction_obj.order_id,
+            "label": label,
+            "debit": debit,
+            "credit": credit,
+            "balance": running_balance,
+        })
+
+    return entries, running_balance
+
+
+@login_required
+def saving_plan_passbook(request, pk):
+    plan = get_object_or_404(
+        SavingPlans.objects.select_related("user", "plan_configuration"),
+        pk=pk,
+    )
+    if not _can_access_plan(request.user, plan):
+        messages.error(request, "Vous n'avez pas acces a ce livret.")
+        return redirect("saving_plans_list")
+
+    entries, computed_balance = _build_passbook_entries(plan)
+    return render(request, "saving_plans/passbook.html", {
+        "plan": plan,
+        "entries": entries,
+        "computed_balance": computed_balance,
+    })
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def saving_plans_create(request):
@@ -703,7 +796,7 @@ def saving_plans_create(request):
                     admin_deposit_payroll_percentage=plan_configuration.admin_deposit_payroll_percentage,
                     admin_withdrawal_payroll_percentage=plan_configuration.admin_withdrawal_payroll_percentage,
                     admin_transfer_payroll_percentage=plan_configuration.admin_transfer_payroll_percentage,
-                    suc_to_gourde_rate=plan_configuration.suc_to_gourde_rate,
+                    easywallet_to_gourde_rate=plan_configuration.easywallet_to_gourde_rate,
                 )
                 valid_form.save()
                 SavingAccount.objects.get_or_create(user=request.user)
@@ -750,7 +843,7 @@ def saving_plans_create(request):
                 'admin_deposit_payroll_percentage': float(plan.admin_deposit_payroll_percentage),
                 'admin_withdrawal_payroll_percentage': float(plan.admin_withdrawal_payroll_percentage),
                 'admin_transfer_payroll_percentage': float(plan.admin_transfer_payroll_percentage),
-                'suc_to_gourde_rate': plan.suc_to_gourde_rate,
+                'easywallet_to_gourde_rate': plan.easywallet_to_gourde_rate,
             }
             for plan in plan_configurations
         ]
@@ -876,7 +969,7 @@ def deposit_create(request):
 
             if plan.savings_type == 'irregular' and amount != expected_next_amount:
                 return JsonResponse({
-                    'error': f"Montant invalide pour le prochain jour a regler ({start_day}). Le montant attendu est {expected_next_amount} SUC."
+                    'error': f"Montant invalide pour le prochain jour a regler ({start_day}). Le montant attendu est {expected_next_amount} HTG."
                 }, status=400)
 
             total_deposit_amount = sum(item['expected_amount'] for item in selected_payable_days) if (plan.savings_type == 'irregular' or is_due_day_payment) else amount * payment_times
@@ -885,7 +978,7 @@ def deposit_create(request):
             
             if total_deposit_amount > remaining_amount:
                 return JsonResponse({
-                    'error': f'Total deposit ({total_deposit_amount} SUC) exceeds remaining amount ({remaining_amount} SUC)'
+                    'error': f'Total deposit ({total_deposit_amount} HTG) exceeds remaining amount ({remaining_amount} HTG)'
                 }, status=400)
             
             if not plan.is_active and not book_fee_paid:
@@ -899,7 +992,7 @@ def deposit_create(request):
 
             if pocket.amount < total_deposit_amount:
                 return JsonResponse({
-                    'error': f"Credit agent insuffisant. Solde disponible: {pocket.amount} SUC, montant requis: {total_deposit_amount} SUC."
+                    'error': f"Credit agent insuffisant. Solde disponible: {pocket.amount} HTG, montant requis: {total_deposit_amount} HTG."
                 }, status=400)
             
             deductions = get_plan_event_deductions(plan, PayrollEventType.DEPOSIT, total_deposit_amount)
@@ -1013,7 +1106,7 @@ def pay_plan_book(request):
     account, _ = SavingAccount.objects.get_or_create(user=plan.user)
     if account.amount < float(plan.book_price):
         return JsonResponse({
-            'error': f"Solde utilisateur insuffisant. Solde disponible: {account.amount} SUC, montant requis: {float(plan.book_price)} SUC."
+            'error': f"Solde utilisateur insuffisant. Solde disponible: {account.amount} HTG, montant requis: {float(plan.book_price)} HTG."
         }, status=400)
 
     fee = UserFee.objects.create(
@@ -1087,7 +1180,7 @@ def api_user_plans(request, user_id):
         plans_data.append({
             'id': plan.id,
             'user_id': plan.user_id,
-            'display_text': f"Plan {plan.id} - {plan.plan_type or plan.get_savings_type_display()} - {plan.amount} SUC/{plan.period} jours",
+            'display_text': f"Plan {plan.id} - {plan.plan_type or plan.get_savings_type_display()} - {plan.amount} HTG/{plan.period} jours",
             'plan_type': plan.plan_type,
             'savings_type': plan.savings_type,
             'savings_type_display': plan.get_savings_type_display(),
@@ -1118,7 +1211,7 @@ def api_user_plans(request, user_id):
             'admin_deposit_payroll_percentage': float(plan.admin_deposit_payroll_percentage),
             'admin_withdrawal_payroll_percentage': float(plan.admin_withdrawal_payroll_percentage),
             'admin_transfer_payroll_percentage': float(plan.admin_transfer_payroll_percentage),
-            'suc_to_gourde_rate': plan.suc_to_gourde_rate,
+            'easywallet_to_gourde_rate': plan.easywallet_to_gourde_rate,
             'user': str(plan.user),
         })
 
@@ -1137,7 +1230,7 @@ def api_available_plans(request):
         sync_plan_activation(plan)
         plans_data.append({
             'id': plan.id,
-            'display_text': f"Plan {plan.id} - {plan.plan_type or plan.get_savings_type_display()} - {plan.amount} SUC/{plan.period} jours - {plan.user.__str__()}",
+            'display_text': f"Plan {plan.id} - {plan.plan_type or plan.get_savings_type_display()} - {plan.amount} HTG/{plan.period} jours - {plan.user.__str__()}",
             'plan_type': plan.plan_type,
             'savings_type': plan.savings_type,
             'savings_type_display': plan.get_savings_type_display(),
@@ -1156,7 +1249,7 @@ def api_available_plans(request):
             'admin_deposit_payroll_percentage': float(plan.admin_deposit_payroll_percentage),
             'admin_withdrawal_payroll_percentage': float(plan.admin_withdrawal_payroll_percentage),
             'admin_transfer_payroll_percentage': float(plan.admin_transfer_payroll_percentage),
-            'suc_to_gourde_rate': plan.suc_to_gourde_rate,
+            'easywallet_to_gourde_rate': plan.easywallet_to_gourde_rate,
             'user': str(plan.user),
         })
     
@@ -1192,7 +1285,7 @@ def api_plan_detail(request, plan_id):
             'admin_deposit_payroll_percentage': float(plan.admin_deposit_payroll_percentage),
             'admin_withdrawal_payroll_percentage': float(plan.admin_withdrawal_payroll_percentage),
             'admin_transfer_payroll_percentage': float(plan.admin_transfer_payroll_percentage),
-            'suc_to_gourde_rate': plan.suc_to_gourde_rate,
+            'easywallet_to_gourde_rate': plan.easywallet_to_gourde_rate,
             'is_active': plan.is_active,
             'is_end': plan.is_end,
             'created_at': plan.created_at.isoformat(),
@@ -1470,7 +1563,4 @@ def transfer_delete(request, pk):
         transfer.delete()
         return redirect('transfer_list')
     return render(request, 'transfer/confirm_delete.html', {'object': transfer})  
-
-
-
 

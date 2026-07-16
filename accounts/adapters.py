@@ -16,6 +16,7 @@ class CustomAccountAdapter(DefaultAccountAdapter):
         "admin_space": "admin_space",
         "admin_users": "user_list",
         "admin_agents": "agent_list",
+        "employee_payroll": "employee_payroll",
         "admin_pockets": "pocket_list",
         "admin_transactions": "transaction_list",
         "admin_reports": "report_list",
@@ -36,5 +37,5 @@ class CustomAccountAdapter(DefaultAccountAdapter):
         if profile_type in {ProfileType.ADMIN, ProfileType.SUPERADMIN}:
             return reverse("admin_space")
         if profile_type == ProfileType.AGENT:
-            return reverse("agent_space")
+            return reverse("home")
         return reverse("home")

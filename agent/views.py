@@ -11,7 +11,9 @@ from savings.views import (
     create_payroll_entries_for_event,
     apply_withdrawal_financial_effects,
     get_plan_event_deductions,
+    normalize_withdrawal_mode,
     send_transaction_chat_notifications,
+    WITHDRAWAL_MODE_LABELS,
 )
 from django.core.exceptions import ValidationError
 from .models import AgentInfo
@@ -151,6 +153,35 @@ def notifications_view(request):
     validate_search = request.GET.get("validate_search", "")
     validate_start_date = request.GET.get("validate_start_date", "")
     validate_end_date = request.GET.get("validate_end_date", "")
+    system_search = request.GET.get("system_search", "")
+    system_start_date = request.GET.get("system_start_date", "")
+    system_end_date = request.GET.get("system_end_date", "")
+
+    system_transactions = Transaction.objects.select_related("user", "sender", "recipient").all().order_by("-created_at", "-pk")
+    if system_search:
+        system_transactions = system_transactions.filter(
+            models.Q(transaction_code__icontains=system_search)
+            | models.Q(order_id__icontains=system_search)
+            | models.Q(user__first_name__icontains=system_search)
+            | models.Q(user__last_name__icontains=system_search)
+            | models.Q(user__email__icontains=system_search)
+            | models.Q(sender__first_name__icontains=system_search)
+            | models.Q(sender__last_name__icontains=system_search)
+            | models.Q(sender__email__icontains=system_search)
+            | models.Q(recipient__first_name__icontains=system_search)
+            | models.Q(recipient__last_name__icontains=system_search)
+            | models.Q(recipient__email__icontains=system_search)
+        )
+    if system_start_date:
+        try:
+            system_transactions = system_transactions.filter(created_at__date__gte=datetime.strptime(system_start_date, "%Y-%m-%d").date())
+        except ValueError:
+            pass
+    if system_end_date:
+        try:
+            system_transactions = system_transactions.filter(created_at__date__lte=datetime.strptime(system_end_date, "%Y-%m-%d").date())
+        except ValueError:
+            pass
 
     withdrawal_transactions = _filter_agent_transaction_list(
         withdrawal_transactions,
@@ -185,6 +216,7 @@ def notifications_view(request):
                 if str(transaction_obj.meta_data.get('withdrawal_dict', {}).get('agent')) != str(request.user.pk):
                     raise ValidationError("Cette demande n'appartient pas a cet agent.")
                 withdrawal_dict = transaction_obj.meta_data.get('withdrawal_dict', {})
+                withdrawal_mode = normalize_withdrawal_mode(request.POST.get("withdrawal_mode"))
                 plan = SavingPlans.objects.get(pk=int(withdrawal_dict['plan']))
                 withdrawal = Withdrawal.objects.create(
                     plan=plan,
@@ -200,6 +232,8 @@ def notifications_view(request):
                 )
                 withdrawal_dict['final_withdrawal_id'] = withdrawal.pk
                 withdrawal_dict['deductions'] = deductions
+                withdrawal_dict['withdrawal_mode'] = withdrawal_mode
+                withdrawal_dict['withdrawal_mode_label'] = WITHDRAWAL_MODE_LABELS[withdrawal_mode]
                 transaction_obj.meta_data['withdrawal_dict'] = withdrawal_dict
                 create_payroll_entries_for_event(
                     plan=plan,
@@ -215,7 +249,7 @@ def notifications_view(request):
                 transaction_obj.append_history(
                     "Retrait valide",
                     actor=request.user,
-                    details=f"Retrait confirme pour {withdrawal_dict.get('amount')} SUC.",
+                    details=f"{WITHDRAWAL_MODE_LABELS[withdrawal_mode]} confirme pour {withdrawal_dict.get('amount')} HTG.",
                     status=Status.COMPLETE,
                 )
                 apply_withdrawal_financial_effects(
@@ -240,6 +274,7 @@ def notifications_view(request):
         'withdrawal_requests': withdrawal_requests,
         'withdrawal_transactions': withdrawal_transactions,
         'waiting_agent_withdrawal_transactions': waiting_agent_withdrawal_transactions,
+        'system_transactions': system_transactions[:120],
         'agent_list_filters': {
             'pending_search': pending_search,
             'pending_start_date': pending_start_date,
@@ -250,6 +285,9 @@ def notifications_view(request):
             'validate_search': validate_search,
             'validate_start_date': validate_start_date,
             'validate_end_date': validate_end_date,
+            'system_search': system_search,
+            'system_start_date': system_start_date,
+            'system_end_date': system_end_date,
         },
     })
 

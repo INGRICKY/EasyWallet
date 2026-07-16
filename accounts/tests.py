@@ -33,7 +33,7 @@ class LoginRedirectAdapterTests(TestCase):
 
         self.assertEqual(redirect_url, reverse("home"))
 
-    def test_agent_redirects_to_agent_space_without_next(self):
+    def test_agent_redirects_to_client_home_without_next(self):
         user = self._create_user("agent@example.com", profile_type=ProfileType.AGENT)
         request = self.factory.get("/accounts/login/")
         request.user = user
@@ -41,7 +41,7 @@ class LoginRedirectAdapterTests(TestCase):
 
         redirect_url = self.adapter.get_login_redirect_url(request)
 
-        self.assertEqual(redirect_url, reverse("agent_space"))
+        self.assertEqual(redirect_url, reverse("home"))
 
     def test_admin_redirects_to_admin_space_without_next(self):
         user = self._create_user("admin@example.com", profile_type=ProfileType.ADMIN)

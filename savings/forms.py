@@ -73,7 +73,7 @@ class PlanConfigurationForm(forms.ModelForm):
             'admin_deposit_payroll_percentage',
             'admin_withdrawal_payroll_percentage',
             'admin_transfer_payroll_percentage',
-            'suc_to_gourde_rate',
+            'easywallet_to_gourde_rate',
             'is_active',
         ]
         widgets = {
@@ -92,7 +92,7 @@ class PlanConfigurationForm(forms.ModelForm):
             'admin_deposit_payroll_percentage': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'max': 100, 'step': '0.01'}),
             'admin_withdrawal_payroll_percentage': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'max': 100, 'step': '0.01'}),
             'admin_transfer_payroll_percentage': forms.NumberInput(attrs={'class': 'form-control', 'min': 0, 'max': 100, 'step': '0.01'}),
-            'suc_to_gourde_rate': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
+            'easywallet_to_gourde_rate': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 

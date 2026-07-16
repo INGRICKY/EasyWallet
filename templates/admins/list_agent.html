@@ -153,6 +153,20 @@
     color: var(--text-muted);
 }
 
+.employee-carnet-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 170px;
+}
+
+.employee-carnet-actions .btn {
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 @media (max-width: 992px) {
     .filter-grid {
         grid-template-columns: 1fr;
@@ -167,10 +181,16 @@
         <div class="app-panel">
             <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
                 <div>
-                    <h1 class="title" style="margin: 0;">Agents</h1>
-                    <p class="app-muted" style="margin: 6px 0 0;">Suivez les activations, les statuts et les payrolls des agents.</p>
+                    <h1 class="title" style="margin: 0;">Employes</h1>
+                    <p class="app-muted" style="margin: 6px 0 0;">Suivez les activations, les statuts et les payrolls des employes.</p>
                 </div>
-                <span class="app-pill">{{ agents|length }} agent{{ agents|length|pluralize }}</span>
+                <div class="app-actions">
+                    <a href="{% url 'employee_create' %}" class="btn btn-primary">Nouvel employe</a>
+                    {% if can_manage_employee_payroll %}
+                    <a href="{% url 'employee_payroll' %}" class="btn btn-outline-primary">Payroll employe</a>
+                    {% endif %}
+                    <span class="app-pill">{{ agents|length }} employe{{ agents|length|pluralize }}</span>
+                </div>
             </div>
 
             <form method="get" class="filter-grid" style="margin-bottom: 18px;">
@@ -179,7 +199,7 @@
                     <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Nom, email, telephone">
                 </div>
                 <div class="field-group">
-                    <label for="agent_status">Statut agent</label>
+                    <label for="agent_status">Statut employe</label>
                     <select id="agent_status" name="agent_status" class="form-control">
                         <option value="">Tous</option>
                         <option value="active" {% if request.GET.agent_status == "active" %}selected{% endif %}>Actif</option>
@@ -215,10 +235,13 @@
                         <tr>
                             <th>Profil</th>
                             <th>Contact</th>
+                            <th>Poste</th>
                             <th>Telephone</th>
                             <th>NIF/CIN</th>
-                            <th>Carnets actives</th>
-                            <th>Payroll</th>
+                            <th>Payroll fixe</th>
+                            <!-- <th>Carnets actives</th> -->
+                            <!-- <th>Carnets</th> -->
+                            <!--<th>Payroll</th>-->
                             <th>Historique</th>
                             <th>Inscription</th>
                             <th>Statut</th>
@@ -244,23 +267,44 @@
                                 <strong>{{ agent.first_name }} {{ agent.last_name }}</strong>
                                 <small>{{ agent.email }}</small>
                             </td>
+                            <td>{{ agent.profile.get_employee_status_display|default:"Caissier(ere)" }}</td>
                             <td>{{ agent.telephone }}</td>
                             <td>{{ agent.nif_or_cin }}</td>
-                            <td>{{ agent.activated_books_count }}</td>
-                            <td>
+                            <td>{{ agent.employee_payroll_amount|floatformat:2 }} HTG</td>
+                            <!-- <td>{{ agent.activated_books_count }}</td> -->
+                            <!-- <td>
+                                {% if agent.admin_saving_plans %}
+                                    <div class="employee-carnet-actions">
+                                        {% for plan in agent.admin_saving_plans %}
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#carnetModal{{ plan.pk }}" data-toggle="modal" data-target="#carnetModal{{ plan.pk }}">
+                                            #{{ plan.pk }} - {{ plan.plan_type|default:plan.get_savings_type_display }}
+                                        </button>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">Aucun carnet</span>
+                                {% endif %}
+                            </td> -->
+                            <!--<td>
+                                {% if can_manage_employee_payroll %}
                                 <button
                                     type="button"
                                     class="btn btn-sm btn-success"
                                     data-toggle="modal"
                                     data-target="#generatePayrollModal-{{ agent.id }}"
-                                    {% if not agent.pending_payroll_entries_count %}disabled{% endif %}
+                                    {% if not agent.payroll_available_amount or not agent.admin_saving_plans %}disabled{% endif %}
                                 >
                                     Generer payroll
                                 </button>
-                                {% if not agent.pending_payroll_entries_count %}
-                                <div class="text-muted mt-1" style="font-size: 12px;">Aucune ligne en attente</div>
+                                {% if not agent.admin_saving_plans %}
+                                <div class="text-muted mt-1" style="font-size: 12px;">Aucun carnet</div>
+                                {% elif not agent.payroll_available_amount %}
+                                <div class="text-muted mt-1" style="font-size: 12px;">Aucun montant defini</div>
                                 {% endif %}
-                            </td>
+                                {% else %}
+                                <span class="text-muted">Reserve comptable</span>
+                                {% endif %}
+                            </td>-->
                             <td>
                                 <button
                                     type="button"
@@ -298,7 +342,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="10">Aucun agent trouve.</td>
+                            <td colspan="13">Aucun employe trouve.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -307,6 +351,10 @@
         </div>
 
         {% for agent in agents %}
+            {% for plan in agent.admin_saving_plans %}
+                {% include "partials/Pocketplans.html" with r=plan %}
+            {% endfor %}
+
             <div class="modal fade" id="generatePayrollModal-{{ agent.id }}" tabindex="-1" role="dialog" aria-labelledby="generatePayrollLabel-{{ agent.id }}" aria-hidden="true">
                 <div class="modal-dialog modal-lg" role="document">
                     <div class="modal-content">
@@ -320,6 +368,15 @@
                         </div>
                         <div class="modal-body">
                             <p>Verifiez les statistiques avant de valider la generation du payroll.</p>
+                            <div class="form-group">
+                                <label for="payroll-plan-{{ agent.id }}">Carnet d'encaissement</label>
+                                <select id="payroll-plan-{{ agent.id }}" name="payroll_plan_id" class="form-control" form="payroll-generation-form-{{ agent.id }}" required>
+                                    <option value="">Choisir un carnet</option>
+                                    {% for plan in agent.admin_saving_plans %}
+                                    <option value="{{ plan.pk }}">#{{ plan.pk }} - {{ plan.plan_type|default:plan.get_savings_type_display }} - {{ plan.balance|floatformat:2 }} HTG</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
                             <div class="payroll-stats-grid">
                                 <div class="payroll-stat-card">
                                     <strong>Lignes en attente</strong>
@@ -327,11 +384,15 @@
                                 </div>
                                 <div class="payroll-stat-card">
                                     <strong>Base totale</strong>
-                                    <span>{{ agent.pending_payroll_base_total }} SUC</span>
+                                    <span>{{ agent.pending_payroll_base_total }} HTG</span>
                                 </div>
                                 <div class="payroll-stat-card">
                                     <strong>Payroll total</strong>
-                                    <span>{{ agent.pending_payroll_total_amount }} SUC</span>
+                                    <span>{{ agent.payroll_available_amount|floatformat:2 }} HTG</span>
+                                </div>
+                                <div class="payroll-stat-card">
+                                    <strong>Payroll fixe</strong>
+                                    <span>{{ agent.employee_payroll_amount|floatformat:2 }} HTG</span>
                                 </div>
                             </div>
 
@@ -349,7 +410,7 @@
                                             <tr>
                                                 <td>{{ stat.label }}</td>
                                                 <td>{{ stat.count }}</td>
-                                                <td>{{ stat.amount }} SUC</td>
+                                                <td>{{ stat.amount }} HTG</td>
                                             </tr>
                                         {% endfor %}
                                     </tbody>
@@ -358,10 +419,10 @@
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
-                            <form method="post" class="m-0">
+                            <form method="post" class="m-0" id="payroll-generation-form-{{ agent.id }}">
                                 {% csrf_token %}
                                 <input type="hidden" name="payroll_agent_id" value="{{ agent.id }}">
-                                <button type="submit" class="btn btn-success" {% if not agent.pending_payroll_entries_count %}disabled{% endif %}>
+                                <button type="submit" class="btn btn-success" {% if not agent.payroll_available_amount or not agent.admin_saving_plans %}disabled{% endif %}>
                                     Confirmer la generation
                                 </button>
                             </form>
@@ -374,7 +435,7 @@
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title" id="agentPayrollHistoryLabel-{{ agent.id }}">
-                                Historique des carnets actives - {{ agent.first_name }} {{ agent.last_name }}
+                                Historique payroll - {{ agent.first_name }} {{ agent.last_name }}
                             </h5>
                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
@@ -406,9 +467,9 @@
                                                     <td>{{ entry.created_at|date:"d/m/Y H:i" }}</td>
                                                     <td>{{ entry.get_event_type_display }}</td>
                                                     <td>{{ entry.plan.plan_type|default:"Plan" }}</td>
-                                                    <td>{{ entry.base_amount }} SUC</td>
+                                                    <td>{{ entry.base_amount }} HTG</td>
                                                     <td>{{ entry.payroll_percentage }}%</td>
-                                                    <td>{{ entry.payroll_amount }} SUC</td>
+                                                    <td>{{ entry.payroll_amount }} HTG</td>
                                                     <td>
                                                         {% if entry.payroll %}
                                                             Payroll #{{ entry.payroll.id }}
@@ -422,7 +483,7 @@
                                     </table>
                                 </div>
                             {% else %}
-                                <div class="text-muted mb-4">Aucune ligne payroll disponible pour cet agent.</div>
+                                <div class="text-muted mb-4">Aucune ligne payroll disponible pour cet employe.</div>
                             {% endif %}
 
                             <h6 class="agent-modal-section-title">Payrolls generes</h6>
@@ -445,7 +506,7 @@
                                                     <td>{{ payroll.id }}</td>
                                                     <td>{{ payroll.created_at|date:"d/m/Y H:i" }}</td>
                                                     <td>{{ payroll.activation_count }}</td>
-                                                    <td>{{ payroll.amount }} SUC</td>
+                                                    <td>{{ payroll.amount }} HTG</td>
                                                     <td>{{ payroll.get_status_display }}</td>
                                                     <td>
                                                         {% if payroll.status != "PAID" %}
@@ -464,7 +525,7 @@
                                     </table>
                                 </div>
                             {% else %}
-                                <div class="text-muted mb-4">Aucun payroll genere pour cet agent.</div>
+                                <div class="text-muted mb-4">Aucun payroll genere pour cet employe.</div>
                             {% endif %}
 
                             <h6 class="agent-modal-section-title">Activations de carnets</h6>
@@ -492,7 +553,7 @@
                                                             Plan indisponible
                                                         {% endif %}
                                                     </td>
-                                                    <td>{{ fee.amount }} SUC</td>
+                                                    <td>{{ fee.amount }} HTG</td>
                                                     <td>
                                                         {% if fee.payroll %}
                                                             Payroll #{{ fee.payroll.id }}
@@ -506,7 +567,7 @@
                                     </table>
                                 </div>
                             {% else %}
-                                <div class="text-muted">Aucune activation disponible pour cet agent.</div>
+                                <div class="text-muted">Aucune activation disponible pour cet employe.</div>
                             {% endif %}
                         </div>
                         <div class="modal-footer">
@@ -521,7 +582,7 @@
                     <div class="modal-dialog modal-lg" role="document">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="agentValidationLabel-{{ agent.id }}">Verification de l'agent</h5>
+                                <h5 class="modal-title" id="agentValidationLabel-{{ agent.id }}">Verification de l'employe</h5>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                     <span aria-hidden="true">&times;</span>
                                 </button>
@@ -566,6 +627,14 @@
                                         <span>{{ agent.nif_or_cin|default:"Non renseigne" }}</span>
                                     </div>
                                     <div class="agent-modal-card">
+                                        <strong>Poste employe</strong>
+                                        <span>{{ agent.profile.get_employee_status_display|default:"Caissier(ere)" }}</span>
+                                    </div>
+                                    <div class="agent-modal-card">
+                                        <strong>Payroll fixe</strong>
+                                        <span>{{ agent.employee_payroll_amount|floatformat:2 }} HTG</span>
+                                    </div>
+                                    <div class="agent-modal-card">
                                         <strong>Date d'inscription</strong>
                                         <span>{{ agent.date_joined|date:"Y-m-d H:i" }}</span>
                                     </div>
@@ -574,13 +643,24 @@
                                         <span>{{ agent.agent_info.get_status_display }}</span>
                                     </div>
                                 </div>
+                                {% if can_manage_employee_payroll %}
+                                <form method="post" class="mt-3">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="update_payroll_agent_id" value="{{ agent.id }}">
+                                    <div class="form-group">
+                                        <label for="employee-payroll-{{ agent.id }}">Modifier le payroll HTG</label>
+                                        <input id="employee-payroll-{{ agent.id }}" type="number" name="employee_payroll_amount" class="form-control" min="0" step="0.01" value="{{ agent.employee_payroll_amount|floatformat:2 }}">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Enregistrer le payroll</button>
+                                </form>
+                                {% endif %}
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Fermer</button>
                                 <form method="post" class="m-0">
                                     {% csrf_token %}
                                     <input type="hidden" name="agent_id" value="{{ agent.id }}">
-                                    <button type="submit" class="btn btn-success">Valider l'agent</button>
+                                    <button type="submit" class="btn btn-success">Valider l'employe</button>
                                 </form>
                             </div>
                         </div>

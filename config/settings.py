@@ -15,9 +15,6 @@ import os
 import sys
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
-from django.utils.translation import gettext_lazy as _
-from django.utils.translation import get_language
-from django.conf.locale import LANG_INFO
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -52,10 +49,11 @@ SECRET_KEY = _secret_key or get_random_secret_key()
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
+    "192.168.1.24",
     #'192.168.43.135',
     #'squinty-clara-pseudolobar.ngrok-free.app',
     'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
-    'sucash.devfundme.online',
+    'easywallet.devfundme.online',
 ]
 
 # ALLOWED_HOSTS = ['*']
@@ -71,7 +69,7 @@ CSRF_TRUSTED_ORIGINS=[
     #'https://*.ngrok-free.app',
     'https://app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
     'https://www.app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
-    'https://sucash.devfundme.online'
+    'https://easywallet.devfundme.online'
  ]
 # CSRF_TRUSTED_ORIGINS = [
 #     'https://*.ngrok-free.dev',
@@ -82,7 +80,7 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_FAILURE_VIEW = "config.error_views.csrf_failure"
 if PRODUCTION:
-    CSRF_COOKIE_DOMAIN = ".sucash.devfundme.online"
+    CSRF_COOKIE_DOMAIN = ".easywallet.devfundme.online"
     USE_X_FORWARDED_HOST = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
@@ -110,7 +108,7 @@ INSTALLED_APPS = [
     'config.templatetags',
     'crispy_forms',
     'crispy_bootstrap5',
-    'config.comment_compat.SuCashCommentConfig',
+    'config.comment_compat.EasyWalletCommentConfig',
     'django_ckeditor_5',
     'allauth',
     'allauth.account',
@@ -248,30 +246,15 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'accounts.middleware.SectionAccessMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     # Custom account middleware removed to simplify authentication flow
     "allauth.account.middleware.AccountMiddleware",
 ]
-
-# MIDDLEWARE = [
-#     'django.middleware.security.SecurityMiddleware',
-#     'django.contrib.sessions.middleware.SessionMiddleware',
-#     'django.middleware.locale.LocaleMiddleware',
-
-#     # "corsheaders.middleware.CorsMiddleware",
-#     # "django.middleware.common.CommonMiddleware",
-
-#     # # 'django.middleware.common.CommonMiddleware',
-#     'django.middleware.csrf.CsrfViewMiddleware',
-#      'django.contrib.auth.middleware.AuthenticationMiddleware',
-#      'django.contrib.messages.middleware.MessageMiddleware',
-#     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-# ]
 
 # REST_FRAMEWORK = {
 #     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
@@ -414,33 +397,11 @@ ACCOUNT_LOGOUT_ON_GET = False
 
 LOGIN_REDIRECT_URL="/home/"
 LOGIN_URL = '/accounts/login/'
-# Internationalization
-# https://docs.djangoproject.com/en/4.1/topics/i18n/
-
-
-LANG_INFO.update({
-    'ht': {
-        'bidi': False,
-        'code': 'ht',
-        'name': 'Haitian Creole',
-        'name_local': 'Kreyol Ayisyen',
-    }
-})
-
 LANGUAGE_CODE = 'fr'
 
-LANGUAGES = [
-    ('ht', _('Kreyol Ayisyen')),
-    ('fr', _('Francais')),
-    ('en', _('English')),
-]
-
-USE_I18N = True
+USE_I18N = False
 
 USE_L10N = True
-
-# Specify the directory where your translation files will be stored
-LOCALE_PATHS = [os.path.join(BASE_DIR, 'locale')]
 
 TIME_ZONE = 'UTC'
 
@@ -459,7 +420,7 @@ STATICFILES_DIRS = [
     BASE_DIR / "config/static",
 ]
 
-ADMIN_USER=os.getenv("ADMIN_USER","admin@sucash.com")
+ADMIN_USER=os.getenv("ADMIN_USER","admin@easywallet.com")
 ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD","admin12345432")
  
 MEDIA_URL = '/media/'
@@ -482,7 +443,7 @@ if PRODUCTION:
 
 DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL",
-    "no-reply@sucash.devfundme.online",
+    "no-reply@easywallet.devfundme.online",
 )
 
 

@@ -1,5 +1,4 @@
 {% load static %}
-{% load site_text %}
 
 <div class="page-topbar app-topbar">
     <div class="container-fluid">
@@ -11,26 +10,34 @@
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-secondary app-back-btn" onclick="window.history.back()">
                         <i class="fa fa-arrow-left"></i>
-                        <span>{% t "back" "Retour" %}</span>
+                        <span>Retour</span>
                     </button>
                 </div>
                 <a href="{% url 'welcome_page' %}" class="app-brand">
                     {% if site_settings.logo %}
                     <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}">
                     {% else %}
-                    <img src="{% static 'assets/images/logo-suc.jpg' %}" alt="{{ site_settings.site_name|default:'SuCash' }}">
+                    <img src="{% static 'assets/images/TF_icon.png' %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
                     {% endif %}
                     <div class="app-brand__text">
-                        <strong>{{ site_settings.site_name|default:"SuCash" }}</strong>
+                        <strong>{{ site_settings.site_name|default:"EasyWallet" }}</strong>
                         <small>{{ user.profile.type }}</small>
                     </div>
                 </a>
             </div>
 
             <div class="app-topbar__right">
+                <form method="get" action="{% url 'global_search' %}" class="app-global-search" role="search">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                    <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Recherche globale">
+                    <button type="submit">OK</button>
+                </form>
+
                 <div class="app-topbar__tools">
+                    {% include "partials/_message_menu.html" %}
+
                     {% if 'chat' in accessible_sections %}
-                    <a href="{% url 'chat' %}" class="app-icon-link" title="{% t 'chat' 'Chat instantane' %}">
+                    <a href="{% url 'chat' %}" class="app-icon-link" title="Chat instantane">
                         <i class="fa fa-comments"></i>
                         {% if chat_unread_count %}
                         <span class="badge bg-warning text-dark">{{ chat_unread_count }}</span>
@@ -39,7 +46,7 @@
                     {% endif %}
 
                     {% if 'notifications' in accessible_sections or 'admin_space' in accessible_sections %}
-                    <a href="{% if user.profile.type == 'ADMIN' or user.profile.type == 'SUPERADMIN' %}{% url 'admin_notifications' %}{% else %}{% url 'notifications' %}{% endif %}" class="app-icon-link" title="{% t 'notifications' 'Notifications' %}">
+                    <a href="{% if user.profile.type == 'ADMIN' or user.profile.type == 'SUPERADMIN' %}{% url 'admin_notifications' %}{% else %}{% url 'notifications' %}{% endif %}" class="app-icon-link" title="Notifications">
                         <i class="fa fa-bell"></i>
                         {% if withdrawal_transactions_count %}
                         <span class="badge bg-warning text-dark">{{ withdrawal_transactions_count }}</span>
@@ -48,12 +55,15 @@
                     {% endif %}
 
                     {% if 'documents' in accessible_sections %}
-                    <a href="{% url 'site_documents' %}" class="app-icon-link" title="{% t 'documents' 'Documents' %}">
+                    <a href="{% url 'site_documents' %}" class="app-icon-link" title="Documents">
                         <i class="fa fa-file-pdf-o"></i>
                     </a>
                     {% endif %}
 
-                    {% include "partials/_language_switcher.html" with switcher_id="language-select" %}
+                    <button type="button" class="app-icon-link no-print" title="Imprimer cette page" onclick="window.print()">
+                        <i class="fa fa-print"></i>
+                    </button>
+
                 </div>
 
                 <div class="app-user-chip">
@@ -69,3 +79,53 @@
         </div>
     </div>
 </div>
+
+<style>
+.app-global-search {
+    width: min(360px, 34vw);
+    min-width: 220px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px 0 12px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    background: var(--surface-card);
+}
+
+.app-global-search i {
+    color: var(--text-muted);
+}
+
+.app-global-search input {
+    min-width: 0;
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--body-text-color);
+}
+
+.app-global-search button {
+    height: 28px;
+    border: 0;
+    border-radius: 6px;
+    padding: 0 10px;
+    color: #11120f;
+    background: var(--brand-primary);
+    font-weight: 700;
+}
+
+@media (max-width: 992px) {
+    .app-topbar__right {
+        gap: 10px;
+    }
+
+    .app-global-search {
+        order: 3;
+        width: 100%;
+        min-width: 0;
+    }
+}
+</style>

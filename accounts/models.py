@@ -1,6 +1,5 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
-from django.utils.translation import gettext_lazy as _
 
 from .managers import CustomUserManager
 
@@ -8,32 +7,42 @@ from .managers import CustomUserManager
 # Liste des types de profils disponibles dans l'application.
 class ProfileType(models.TextChoices):
     USER = 'USER', ("USER")
-    AGENT = 'AGENT', ("AGENT")
+    AGENT = 'AGENT', ("Employe")
     ADMIN = 'ADMIN', ("ADMIN")
     SUPERADMIN = 'SUPERADMIN', ("Super Admin")
 
 
+class EmployeeStatus(models.TextChoices):
+    CASHIER = "CASHIER", "Caissier(ere)"
+    ACCOUNTANT = "ACCOUNTANT", "Comptable"
+    SECRETARY = "SECRETARY", "Secretaire"
+    HUMAN_RESOURCES = "HUMAN_RESOURCES", "Ressource humaine"
+
+
 class AppearancePreference(models.TextChoices):
-    LIGHT = "light", _("Clair")
-    DARK = "dark", _("Sombre")
+    LIGHT = "light", "Clair"
+    DARK = "dark", "Sombre"
 
 
 ACCESS_SECTION_CHOICES = [
-    ("home", _("Tableau de bord")),
-    ("transactions", _("Transactions")),
-    ("notifications", _("Notifications")),
-    ("withdrawals", _("Demandes de retrait")),
-    ("chat", _("Messagerie")),
-    ("documents", _("Documents")),
-    ("agent_space", _("Espace agent")),
-    ("admin_space", _("Espace admin")),
-    ("admin_users", _("Gestion des utilisateurs")),
-    ("admin_agents", _("Gestion des agents")),
-    ("admin_pockets", _("Gestion des pockets")),
-    ("admin_transactions", _("Transactions administration")),
-    ("admin_reports", _("Rapports")),
-    ("admin_settings", _("Parametres du site")),
-    ("admin_plans", _("Plans d'epargne")),
+    ("home", "Tableau de bord"),
+    ("subscriptions", "Abonnements"),
+    ("transactions", "Transactions"),
+    ("notifications", "Notifications"),
+    ("withdrawals", "Demandes de retrait"),
+    ("chat", "Messagerie"),
+    ("documents", "Documents"),
+    ("agent_space", "Espace caissier"),
+    ("admin_space", "Espace admin"),
+    ("admin_users", "Gestion des utilisateurs"),
+    ("admin_clients", "Gestion des clients"),
+    ("admin_agents", "Gestion des employes"),
+    ("employee_payroll", "Payroll employe"),
+    ("admin_pockets", "Gestion des pockets"),
+    ("admin_transactions", "Transactions administration"),
+    ("admin_reports", "Rapports"),
+    ("admin_settings", "Parametres du site"),
+    ("admin_plans", "Plans d'epargne"),
 ]
 
 ACCESS_SECTION_VALUES = {value for value, _ in ACCESS_SECTION_CHOICES}
@@ -43,9 +52,9 @@ def get_default_access_sections(profile_type):
     default_sections = {
         ProfileType.USER: [
             "home",
+            "subscriptions",
             "transactions",
             "notifications",
-            "withdrawals",
             "chat",
             "documents",
         ],
@@ -60,6 +69,7 @@ def get_default_access_sections(profile_type):
         ],
         ProfileType.ADMIN: [
             "home",
+            "subscriptions",
             "transactions",
             "notifications",
             "withdrawals",
@@ -67,10 +77,12 @@ def get_default_access_sections(profile_type):
             "documents",
             "admin_space",
             "admin_users",
+            "admin_clients",
             "admin_agents",
             "admin_pockets",
             "admin_transactions",
             "admin_reports",
+            "employee_payroll",
             "admin_settings",
             "admin_plans",
         ],
@@ -79,13 +91,67 @@ def get_default_access_sections(profile_type):
     return list(default_sections.get(profile_type, default_sections[ProfileType.USER]))
 
 
+def get_default_employee_access_sections(employee_status):
+    default_sections = {
+        EmployeeStatus.CASHIER: [
+            "home",
+            "admin_users",
+            "admin_clients",
+            "transactions",
+            "admin_transactions",
+            "agent_space",
+            "notifications",
+            "chat",
+            "documents",
+        ],
+        EmployeeStatus.ACCOUNTANT: [
+            "home",
+            "admin_users",
+            "admin_clients",
+            "transactions",
+            "admin_transactions",
+            "admin_reports",
+            "admin_agents",
+            "employee_payroll",
+            "notifications",
+            "chat",
+            "documents",
+        ],
+        EmployeeStatus.SECRETARY: [
+            "home",
+            "admin_agents",
+            "admin_users",
+            "admin_clients",
+            "transactions",
+            "admin_transactions",
+            "admin_reports",
+            "notifications",
+            "chat",
+            "documents",
+        ],
+        EmployeeStatus.HUMAN_RESOURCES: [
+            "home",
+            "admin_agents",
+            "admin_users",
+            "admin_clients",
+            "transactions",
+            "admin_transactions",
+            "admin_reports",
+            "notifications",
+            "chat",
+            "documents",
+        ],
+    }
+    return list(default_sections.get(employee_status, default_sections[EmployeeStatus.CASHIER]))
+
+
 # Modele utilisateur personnalise base sur AbstractUser.
 # Ici, l'email remplace le username comme identifiant principal.
 class User(AbstractUser):
 
     # On supprime le champ username herite pour utiliser uniquement l'email.
     username = None
-    email = models.EmailField(_("email address"), unique=True)
+    email = models.EmailField("adresse email", unique=True)
     telephone = models.CharField(max_length=50)
     nif_or_cin = models.CharField(max_length=100)
     # Photo d'identite de l'utilisateur.
@@ -122,16 +188,22 @@ class Profile(models.Model):
         on_delete=models.CASCADE,
         related_name='profile'
     )
-    # Le type permet de distinguer un utilisateur simple, un agent ou un administrateur.
+    # Le type permet de distinguer un utilisateur simple, un employe ou un administrateur.
     type = models.CharField(
         max_length=100,
         choices=ProfileType.choices,
         default=ProfileType.USER
     )
+    employee_status = models.CharField(
+        max_length=50,
+        choices=EmployeeStatus.choices,
+        blank=True,
+        default="",
+    )
+    employee_payroll_amount = models.FloatField(default=0)
     is_blocked = models.BooleanField(default=False)
     uses_custom_access = models.BooleanField(default=False)
     access_sections = models.JSONField(default=list, blank=True)
-    preferred_language = models.CharField(max_length=5, blank=True, default="")
     preferred_appearance_mode = models.CharField(
         max_length=10,
         choices=AppearancePreference.choices,
@@ -156,6 +228,8 @@ class Profile(models.Model):
                 if section in ACCESS_SECTION_VALUES and section not in normalized_sections:
                     normalized_sections.append(section)
             return normalized_sections
+        if self.type == ProfileType.AGENT and self.employee_status:
+            return get_default_employee_access_sections(self.employee_status)
         return get_default_access_sections(self.type)
 
     def set_custom_access_sections(self, sections):
@@ -171,7 +245,6 @@ class Profile(models.Model):
         self.uses_custom_access = False
 
     def reset_personalization(self):
-        self.preferred_language = ""
         self.preferred_appearance_mode = ""
         self.preferred_primary_color = ""
         self.preferred_secondary_color = ""

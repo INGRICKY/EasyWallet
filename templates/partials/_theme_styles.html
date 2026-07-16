@@ -16,9 +16,9 @@
         --text-muted: var(--muted-text-color);
         --sidebar-bg: {{ theme_palette.sidebar_background_color|default:"#17384f" }};
         --sidebar-text: {{ theme_palette.sidebar_text_color|default:"#e5eefb" }};
-        --surface-bg: {% if resolved_appearance_mode == 'dark' %}#0f172a{% else %}#f4f7fb{% endif %};
-        --surface-card: {% if resolved_appearance_mode == 'dark' %}#111827{% else %}#ffffff{% endif %};
-        --border-soft: {% if resolved_appearance_mode == 'dark' %}rgba(148, 163, 184, 0.22){% else %}rgba(23, 56, 79, 0.08){% endif %};
+        --surface-bg: {% if resolved_appearance_mode == 'dark' %}#060705{% else %}#f7f4eb{% endif %};
+        --surface-card: {% if resolved_appearance_mode == 'dark' %}#11120f{% else %}#ffffff{% endif %};
+        --border-soft: {% if resolved_appearance_mode == 'dark' %}rgba(216, 169, 51, 0.18){% else %}rgba(26, 27, 22, 0.1){% endif %};
     }
 
     html,
@@ -151,6 +151,7 @@
     .page-sidebar,
     .app-sidebar {
         background: var(--sidebar-bg) !important;
+        border-right: 1px solid var(--border-soft);
     }
 
     .page-sidebar .profile-details h3 a,
@@ -167,12 +168,12 @@
     .page-sidebar .wraplist li a:focus,
     .page-sidebar .wraplist li.active a {
         background: rgba(var(--brand-primary-rgb), 0.18);
-        color: #ffffff !important;
+        color: {% if resolved_appearance_mode == 'dark' %}#ffffff{% else %}#171813{% endif %} !important;
     }
 
     .page-sidebar .project-info {
-        background: rgba(0, 0, 0, 0.14);
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background: {% if resolved_appearance_mode == 'dark' %}rgba(0, 0, 0, 0.14){% else %}rgba(216, 169, 51, 0.08){% endif %};
+        border-top: 1px solid var(--border-soft);
     }
 
     .wallet-card,
@@ -205,10 +206,6 @@
         background: rgba(15, 23, 42, 0.45);
     }
 
-    .language-switcher .form-control {
-        min-width: 150px;
-    }
-
     .access-choice-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -223,5 +220,100 @@
         border: 1px solid var(--border-soft);
         border-radius: 12px;
         background: rgba(var(--brand-primary-rgb), 0.04);
+    }
+
+    .app-message-menu {
+        position: relative;
+        display: inline-flex;
+    }
+
+    .standalone-message-host {
+        position: fixed;
+        top: 18px;
+        right: 18px;
+        z-index: 5000;
+    }
+
+    .app-message-menu__toggle {
+        position: relative;
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface-card);
+        color: var(--heading-color);
+    }
+
+    .app-message-menu__toggle span {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        min-width: 18px;
+        height: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: var(--brand-primary);
+        color: #11120f;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .app-message-menu__panel {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        z-index: 3000;
+        width: min(340px, calc(100vw - 28px));
+        display: none;
+        overflow: hidden;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface-card);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+    }
+
+    .app-message-menu.is-open .app-message-menu__panel {
+        display: block;
+    }
+
+    .app-message-menu__header {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .app-message-menu__list {
+        max-height: 300px;
+        overflow-y: auto;
+        padding: 8px;
+    }
+
+    .app-message-menu__item {
+        padding: 10px 12px;
+        border-radius: 8px;
+        color: var(--body-text-color);
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .app-message-menu__item + .app-message-menu__item {
+        margin-top: 6px;
+    }
+
+    .app-message-menu__item--success {
+        background: rgba(25, 135, 84, 0.14);
+    }
+
+    .app-message-menu__item--error,
+    .app-message-menu__item--danger {
+        background: rgba(220, 53, 69, 0.14);
+    }
+
+    .app-message-menu__item--warning {
+        background: rgba(216, 169, 51, 0.16);
     }
 </style>

@@ -1,5 +1,4 @@
 from django import template
-import re
 
 register = template.Library()
 
@@ -23,14 +22,3 @@ def replace(value:str, arg:str):
         return value
         
     return value.replace(what, to)
-
-
-@register.filter
-def remove_language_prefix(text):
-    # Define a regular expression pattern to match any language prefix followed by a slash
-    pattern = re.compile(r'\b([a-z]{2})/')
-
-    # Replace language prefixes with an empty string
-    result = re.sub(pattern, '', text)
-
-    return result

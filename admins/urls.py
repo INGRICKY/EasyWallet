@@ -5,8 +5,12 @@ urlpatterns = [
     # DISPLAY list
     path('pocket/', views.pocket_list, name='pocket_list'),
     path('user/', views.user_list, name='user_list'),
+    path('client/', views.client_list, name='client_list'),
+    path('client/create/', views.client_create, name='client_create'),
+    path('employee/create/', views.employee_create, name='employee_create'),
     path('user/<int:user_id>/', views.user_detail, name='admin_user_detail'),
     path('agent/', views.agent_list, name='agent_list'),
+    path('payroll/', views.payroll_center, name='employee_payroll'),
     path('transaction/', views.transaction_list, name='transaction_list'), 
 
 
@@ -21,7 +25,3 @@ urlpatterns = [
     path('notifications/', views.notifications_view, name='admin_notifications'),
 
 ]
-
-
-
-

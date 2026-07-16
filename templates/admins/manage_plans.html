@@ -191,10 +191,10 @@
                             <th>Montant</th>
                             <th>Carnet</th>
                             <th>Duree</th>
-                            <th>Agent %</th>
+                            <th>Employe %</th>
                             <th>Admin %</th>
                             <th>Payroll</th>
-                            <th>Taux SUC</th>
+                            <th>Taux HTG</th>
                             <th>Statut</th>
                             <th>Action</th>
                         </tr>
@@ -210,10 +210,10 @@
                             <td>{{ plan.agent_gain_percentage }}</td>
                             <td>{{ plan.admin_gain_percentage }}</td>
                             <td>
-                                Agent: A {{ plan.agent_activation_payroll_percentage }}% | D {{ plan.agent_deposit_payroll_percentage }}% | R {{ plan.agent_withdrawal_payroll_percentage }}% | V {{ plan.agent_transfer_payroll_percentage }}%<br>
+                                Employe: A {{ plan.agent_activation_payroll_percentage }}% | D {{ plan.agent_deposit_payroll_percentage }}% | R {{ plan.agent_withdrawal_payroll_percentage }}% | V {{ plan.agent_transfer_payroll_percentage }}%<br>
                                 Admin: A {{ plan.admin_activation_payroll_percentage }}% | D {{ plan.admin_deposit_payroll_percentage }}% | R {{ plan.admin_withdrawal_payroll_percentage }}% | V {{ plan.admin_transfer_payroll_percentage }}%
                             </td>
-                            <td>{{ plan.suc_to_gourde_rate }}</td>
+                            <td>{{ plan.easywallet_to_gourde_rate }}</td>
                             <td>
                                 {% if plan.is_active %}
                                 <span class="badge-status badge-active">Actif</span>
