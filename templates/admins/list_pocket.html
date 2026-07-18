@@ -68,6 +68,16 @@
 .create-btn:hover {
     background-color: var(--brand-secondary);
 }
+
+.secondary-action {
+    background-color: #1f2937;
+}
+
+.table-action {
+    margin: 0 6px 0 0;
+    padding: 7px 10px;
+    font-size: 0.82em;
+}
 </style>
 {% endblock %}
 
@@ -76,6 +86,7 @@
     <section class="wrapper main-wrapper app-page-shell" style=''>
         {% if accessible_sections|has_section:"admin_pockets" %}
         <a href="{% url 'create_pocket' %}" class="create-btn">Créer un nouveau Pocket</a>
+        <a href="{% url 'fund_pocket' %}" class="create-btn secondary-action">Financer un Pocket</a>
         {% endif %}
         
         <table class="styled-table">
@@ -88,6 +99,7 @@
                         <th>Admin</th>
                         <th>Montant</th>
                         <th>Date de création</th>
+                        <th>Actions</th>
                     </tr>
                 </tr>
             </thead>
@@ -99,10 +111,14 @@
                         <td>{{ pocket.admin_user.get_full_name }}</td>
                         <td>{{ pocket.amount }}</td>
                         <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <a href="{% url 'admin_user_detail' pocket.agent.id %}" class="create-btn table-action">Profil employe</a>
+                            <a href="{% url 'fund_pocket' %}" class="create-btn table-action secondary-action">Financer</a>
+                        </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="5">Aucune pochette trouvée.</td>
+                        <td colspan="6">Aucune pochette trouvée.</td>
                     </tr>
                 {% endfor %}
             </tbody>

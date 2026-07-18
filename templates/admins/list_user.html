@@ -29,6 +29,7 @@
                             <th>Telephone</th>
                             <th>NIF/CIN</th>
                             <th>Inscription</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -59,10 +60,18 @@
                             <td>{{ current_user.telephone }}</td>
                             <td>{{ current_user.nif_or_cin }}</td>
                             <td>{{ current_user.date_joined|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <div class="app-actions user-row-actions">
+                                    <a href="{% url 'admin_user_detail' current_user.id %}" class="btn btn-sm btn-primary">Profil</a>
+                                    {% if current_user.profile.type == "USER" %}
+                                    <a href="{% url 'admin_user_detail' current_user.id %}#client-carnets" class="btn btn-sm btn-outline-primary">Kanè</a>
+                                    {% endif %}
+                                </div>
+                            </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="7">{{ empty_label|default:"Aucun utilisateur trouve." }}</td>
+                            <td colspan="8">{{ empty_label|default:"Aucun utilisateur trouve." }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -80,6 +89,11 @@
 .app-pill--success {
     background: rgba(25, 135, 84, 0.15);
     color: #0f7b43;
+}
+
+.user-row-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
 }
 </style>
 {% endblock %}

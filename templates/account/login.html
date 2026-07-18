@@ -296,8 +296,8 @@
         <div class="login-brand-inner">
             <img class="login-brand-logo" src="{% static 'assets/images/TF_logo.png' %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
             <h1>{{ site_settings.site_name|default:"EasyWallet" }}</h1>
-            <p>Connectez pour une experience claire et securisee.</p>
-            <spam>¨Dévéloppée par Technology Fun Association¨</spam>
+            <p>Connectez-vous pour une experience claire et securisee.</p>
+            <span>Developpee par Technology Fun Association</span>
         </div>
     </section>
 
@@ -344,6 +344,9 @@
             <form class="login business" method="POST" action="{% url 'account_login' %}">
                 {% csrf_token %}
                 {{ form|crispy }}
+                {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                {% endif %}
                 <div class="login-actions">
                     <a class="forgot-link" href="{% url 'account_reset_password' %}">Mot de passe oublie ?</a>
                     <button class="primaryAction btn login-submit" id="button-allauth" type="submit">Connexion</button>
