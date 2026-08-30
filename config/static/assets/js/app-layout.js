@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     const applyDesktopSidebar = function (collapsed) {
-        sidebar.classList.toggle("collapseit", collapsed);
+        sidebar.classList.toggle("collapseit", collapsed && !mobileMedia.matches);
         body.classList.toggle("desktop-sidebar-collapsed", collapsed);
 
         if (mainContent) {
@@ -111,6 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
             event.preventDefault();
 
             if (mobileMedia.matches) {
+                applyDesktopSidebar(false);
                 body.classList.toggle("mobile-sidebar-open");
                 syncToggleState();
                 return;
@@ -157,3 +158,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
     syncToggleState();
 });
+
+/* Highlight the current navigation destination without requiring every view to set a flag. */
+(function () {
+    const normalize = (value) => (value || "/").replace(/\/+$/, "") || "/";
+    const current = normalize(window.location.pathname);
+    let best = null;
+    let bestLength = -1;
+    document.querySelectorAll(".page-sidebar .wraplist > li > a[href]").forEach(function (link) {
+        try {
+            const path = normalize(new URL(link.href, window.location.origin).pathname);
+            if (path !== "/" && (current === path || current.startsWith(path + "/")) && path.length > bestLength) {
+                best = link.closest("li"); bestLength = path.length;
+            }
+        } catch (_) {}
+    });
+    if (best) best.classList.add("ew-active");
+})();

@@ -1,392 +1,103 @@
 {% extends 'admins/base.html' %}
-
 {% block content %}
-<section id="main-content">
-    <section class="wrapper main-wrapper print-area">
-        <div class="print-only print-document-header">
-            <h1>Rapport financier</h1>
-            <p>{{ site_settings.site_name|default:"EasyWallet" }} - imprime le {% now "Y-m-d H:i" %}</p>
-        </div>
+<section id="main-content"><section class="wrapper main-wrapper finance-report print-area">
+  <header class="report-hero">
+    <div>
+      <span class="report-eyebrow">FINANCE · CONTRÔLE & PILOTAGE</span>
+      <h1>Rapport financier</h1>
+      <p>Vue consolidée des flux, soldes et opérations EasyWallet.</p>
+      <div class="report-meta">
+        <span><i class="fa fa-calendar"></i> {% if report_period_start %}{{ report_period_start|date:"d/m/Y" }}{% else %}Toutes les dates{% endif %} {% if report_period_end %}→ {{ report_period_end|date:"d/m/Y" }}{% endif %}</span>
+        <span><i class="fa fa-clock-o"></i> Généré {{ generated_at|date:"d/m/Y H:i" }}</span>
+      </div>
+    </div>
+    <div class="report-actions no-print">
+      <a class="btn btn-light" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=csv"><i class="fa fa-download"></i> Export CSV</a>
+      <button class="btn btn-primary" type="button" onclick="window.print()"><i class="fa fa-print"></i> Imprimer / PDF</button>
+    </div>
+  </header>
 
-        <div class="app-panel" style="margin-bottom: 20px;">
-            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
-                <div>
-                    <h1 class="title" style="margin: 0;">Rapport financier</h1>
-                    <p class="app-muted" style="margin: 6px 0 0;">Vue centrale pour piloter les soldes, les volumes et les transactions du systeme.</p>
-                </div>
-                <div class="print-toolbar no-print">
-                    <button type="button" class="btn btn-primary" onclick="window.print()">
-                        <i class="fa fa-print"></i> Imprimer rapport
-                    </button>
-                    <a href="{% url 'transaction_list' %}" class="btn btn-outline-secondary">Voir toutes les transactions</a>
-                </div>
-            </div>
+  <div class="print-only print-document-header"><h1>Rapport financier — {{ site_settings.site_name|default:"EasyWallet" }}</h1><p>Généré le {{ generated_at|date:"d/m/Y H:i" }}</p></div>
 
-            <div class="app-grid cols-4">
-                <div class="summary-card">
-                    <h3>{{ summaries.plan_balance|floatformat:2 }} HTG</h3>
-                    <p>Solde cumule des plans</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.employee_balance|floatformat:2 }} HTG</h3>
-                    <p>Solde employes</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.deposit_volume|floatformat:2 }} HTG</h3>
-                    <p>Volume des depots</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.withdrawal_volume|floatformat:2 }} HTG</h3>
-                    <p>Volume des retraits</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.transfer_volume|floatformat:2 }} HTG</h3>
-                    <p>Volume des transferts</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.payroll_generated|floatformat:2 }} HTG</h3>
-                    <p>Payroll genere</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.admin_balance|floatformat:2 }} HTG</h3>
-                    <p>Solde administration</p>
-                </div>
-                <div class="summary-card summary-card--total">
-                    <h3>{{ summaries.company_total_balance|floatformat:2 }} HTG</h3>
-                    <p>Soldes total de l'entreprise</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.daily_balance|floatformat:2 }} HTG</h3>
-                    <p>Solde journalier</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.monthly_balance|floatformat:2 }} HTG</h3>
-                    <p>Solde mensuel</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.semester_balance|floatformat:2 }} HTG</h3>
-                    <p>Solde semestre</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.custom_balance|floatformat:2 }} HTG</h3>
-                    <p>Solde personnalise selon filtres</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.daily_withdrawal|floatformat:2 }} HTG</h3>
-                    <p>Retrait journalier</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.monthly_withdrawal|floatformat:2 }} HTG</h3>
-                    <p>Retrait mensuel</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.semester_withdrawal|floatformat:2 }} HTG</h3>
-                    <p>Retrait semestre</p>
-                </div>
-                <div class="summary-card">
-                    <h3>{{ summaries.custom_withdrawal|floatformat:2 }} HTG</h3>
-                    <p>Retrait personnalise selon filtres</p>
-                </div>
-            </div>
-        </div>
+  <section class="kpi-grid">
+    <article class="finance-kpi"><span>Entrées · dépôts</span><strong>{{ summaries.deposit_volume|floatformat:2 }} <small>HTG</small></strong><em>{{ summaries.completed_count }} opérations complétées</em></article>
+    <article class="finance-kpi"><span>Sorties · retraits</span><strong>{{ summaries.withdrawal_volume|floatformat:2 }} <small>HTG</small></strong><em>Volume de retraits validés</em></article>
+    <article class="finance-kpi"><span>Payroll</span><strong>{{ summaries.payroll_generated|floatformat:2 }} <small>HTG</small></strong><em>Décaissements de paie</em></article>
+    <article class="finance-kpi finance-kpi--accent"><span>Variation nette</span><strong>{{ summaries.net_cashflow|floatformat:2 }} <small>HTG</small></strong><em>Dépôts − retraits − payroll</em></article>
+  </section>
 
-        <div class="app-panel report-filter-panel no-print" style="margin-bottom: 20px;">
-            <div class="report-filter-header">
-                <div>
-                    <h2 style="margin: 0;">Filtres d'analyse</h2>
-                    <p class="app-muted" style="margin: 4px 0 0;">Les resultats se mettent a jour automatiquement.</p>
-                </div>
-                <div class="report-filter-state" data-filter-state>Temps reel actif</div>
-            </div>
+  <section class="balance-strip">
+    <div><span>Plans</span><b>{{ summaries.plan_balance|floatformat:2 }} HTG</b></div>
+    <div><span>Employés</span><b>{{ summaries.employee_balance|floatformat:2 }} HTG</b></div>
+    <div><span>Administration</span><b>{{ summaries.admin_balance|floatformat:2 }} HTG</b></div>
+    <div class="balance-total"><span>Solde consolidé</span><b>{{ summaries.company_total_balance|floatformat:2 }} HTG</b></div>
+  </section>
 
-            <form method="get" class="report-filter-form" data-auto-filter-form>
-                <div class="report-filter-search">
-                    <label for="search">Recherche</label>
-                    <input type="search" id="search" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email, expediteur, recepteur" data-auto-filter-search>
-                </div>
-                <div class="report-filter-field">
-                    <label for="transaction_type">Type</label>
-                    <select id="transaction_type" name="transaction_type" class="form-control" data-auto-filter-control>
-                        <option value="">Tous</option>
-                        {% for value, label in transaction_types %}
-                        <option value="{{ value }}" {% if request.GET.transaction_type == value %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="report-filter-field">
-                    <label for="status">Statut</label>
-                    <select id="status" name="status" class="form-control" data-auto-filter-control>
-                        <option value="">Tous</option>
-                        {% for value, label in statuses %}
-                        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="report-filter-field">
-                    <label for="profile_type">Role</label>
-                    <select id="profile_type" name="profile_type" class="form-control" data-auto-filter-control>
-                        <option value="">Tous</option>
-                        {% for value, label in profile_types %}
-                        <option value="{{ value }}" {% if request.GET.profile_type == value %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="report-filter-field">
-                    <label for="user_id">Utilisateur</label>
-                    <select id="user_id" name="user_id" class="form-control" data-auto-filter-control>
-                        <option value="">Tous</option>
-                        {% for current_user in users %}
-                        <option value="{{ current_user.id }}" {% if request.GET.user_id == current_user.id|stringformat:'s' %}selected{% endif %}>
-                            {{ current_user.get_full_name|default:current_user.email }} ({{ current_user.profile.type|default:"USER" }})
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="report-filter-field">
-                    <label for="sender_id">Expediteur</label>
-                    <select id="sender_id" name="sender_id" class="form-control" data-auto-filter-control>
-                        <option value="">Tous</option>
-                        {% for current_user in users %}
-                        <option value="{{ current_user.id }}" {% if request.GET.sender_id == current_user.id|stringformat:'s' %}selected{% endif %}>
-                            {{ current_user.get_full_name|default:current_user.email }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="report-filter-field">
-                    <label for="recipient_id">Recepteur</label>
-                    <select id="recipient_id" name="recipient_id" class="form-control" data-auto-filter-control>
-                        <option value="">Tous</option>
-                        {% for current_user in users %}
-                        <option value="{{ current_user.id }}" {% if request.GET.recipient_id == current_user.id|stringformat:'s' %}selected{% endif %}>
-                            {{ current_user.get_full_name|default:current_user.email }}
-                        </option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="report-filter-field">
-                    <label for="start_date">Date debut</label>
-                    <input type="date" id="start_date" name="start_date" value="{{ request.GET.start_date }}" class="form-control" data-auto-filter-control>
-                </div>
-                <div class="report-filter-field">
-                    <label for="end_date">Date fin</label>
-                    <input type="date" id="end_date" name="end_date" value="{{ request.GET.end_date }}" class="form-control" data-auto-filter-control>
-                </div>
-                <div class="report-filter-field">
-                    <label for="start_time">Heure debut</label>
-                    <input type="time" id="start_time" name="start_time" value="{{ request.GET.start_time }}" class="form-control" data-auto-filter-control>
-                </div>
-                <div class="report-filter-field">
-                    <label for="end_time">Heure fin</label>
-                    <input type="time" id="end_time" name="end_time" value="{{ request.GET.end_time }}" class="form-control" data-auto-filter-control>
-                </div>
-                <div class="report-filter-actions">
-                    <button type="submit" class="btn btn-primary">Appliquer</button>
-                    <a href="{% url 'report_list' %}" class="btn btn-light">Reinitialiser</a>
-                </div>
-            </form>
+  <section class="report-two-col">
+    <article class="report-card">
+      <div class="card-head"><div><span class="mini-label">PERFORMANCE</span><h2>Période sélectionnée</h2></div>{% if previous_period %}{% if previous_period.change_pct != None %}<span class="trend {% if previous_period.change_pct >= 0 %}up{% else %}down{% endif %}">{{ previous_period.change_pct }}%</span>{% else %}<span class="trend">—</span>{% endif %}{% endif %}</div>
+      <div class="period-metrics">
+        <div><span>Flux net</span><b>{{ summaries.custom_balance|floatformat:2 }} HTG</b></div>
+        <div><span>Retraits</span><b>{{ summaries.custom_withdrawal|floatformat:2 }} HTG</b></div>
+        <div><span>Transferts</span><b>{{ summaries.transfer_volume|floatformat:2 }} HTG</b></div>
+        <div><span>Montant filtré</span><b>{{ summaries.filtered_transactions_amount|floatformat:2 }} HTG</b></div>
+      </div>
+      {% if previous_period %}<p class="comparison-note">Période précédente: {{ previous_period.start|date:"d/m/Y" }} → {{ previous_period.end|date:"d/m/Y" }} · net {{ previous_period.net|floatformat:2 }} HTG · {{ previous_period.count }} opérations.</p>{% else %}<p class="comparison-note">Sélectionnez une date de début et de fin pour activer la comparaison avec la période précédente.</p>{% endif %}
+    </article>
+    <article class="report-card">
+      <div class="card-head"><div><span class="mini-label">CONTRÔLE</span><h2>État des transactions</h2></div></div>
+      <div class="status-grid">
+        <div><b>{{ summaries.completed_count }}</b><span>Complétées</span></div><div><b>{{ summaries.pending_count }}</b><span>En attente</span></div><div><b>{{ summaries.validation_count }}</b><span>À valider</span></div><div><b>{{ summaries.cancelled_count }}</b><span>Annulées</span></div>
+      </div>
+    </article>
+  </section>
 
-            <div class="report-active-filters">
-                {% if active_filters %}
-                    {% for filter_item in active_filters %}
-                    <span>{{ filter_item.label }}: {{ filter_item.value }}</span>
-                    {% endfor %}
-                {% else %}
-                    <span>Aucun filtre actif</span>
-                {% endif %}
-            </div>
-        </div>
+  <section class="report-card no-print filter-card">
+    <div class="card-head"><div><span class="mini-label">ANALYSE</span><h2>Filtres du rapport</h2></div><a href="{% url 'report_list' %}" class="text-action">Réinitialiser</a></div>
+    <form method="get" class="report-filter-form" data-auto-filter-form>
+      <div class="wide"><label>Recherche</label><input type="search" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email…" data-auto-filter-search></div>
+      <div><label>Type</label><select name="transaction_type" class="form-control" data-auto-filter-control><option value="">Tous</option>{% for value,label in transaction_types %}<option value="{{ value }}" {% if request.GET.transaction_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div><label>Statut</label><select name="status" class="form-control" data-auto-filter-control><option value="">Tous</option>{% for value,label in statuses %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div><label>Rôle</label><select name="profile_type" class="form-control" data-auto-filter-control><option value="">Tous</option>{% for value,label in profile_types %}<option value="{{ value }}" {% if request.GET.profile_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div><label>Utilisateur</label><select name="user_id" class="form-control" data-auto-filter-control><option value="">Tous</option>{% for u in users %}<option value="{{ u.id }}" {% if request.GET.user_id == u.id|stringformat:'s' %}selected{% endif %}>{{ u.get_full_name|default:u.email }}</option>{% endfor %}</select></div>
+      <div><label>Date début</label><input type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control" data-auto-filter-control></div>
+      <div><label>Date fin</label><input type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control" data-auto-filter-control></div>
+      <div><label>Heure début</label><input type="time" name="start_time" value="{{ request.GET.start_time }}" class="form-control" data-auto-filter-control></div>
+      <div><label>Heure fin</label><input type="time" name="end_time" value="{{ request.GET.end_time }}" class="form-control" data-auto-filter-control></div>
+      <div class="filter-submit"><button type="submit" class="btn btn-primary">Appliquer</button></div>
+    </form>
+    {% if active_filters %}<div class="filter-chips">{% for item in active_filters %}<span>{{ item.label }} · {{ item.value }}</span>{% endfor %}</div>{% endif %}
+  </section>
 
-        <div class="app-panel">
-            <div class="app-actions" style="justify-content: space-between; margin-bottom: 16px;">
-                <h2 style="margin: 0;">Transactions filtrees</h2>
-                <span class="app-pill">{{ summaries.filtered_transactions_count }} transactions | {{ summaries.filtered_transactions_amount|floatformat:2 }} HTG</span>
-            </div>
-            <div class="app-table-wrap">
-                <table class="app-table">
-                    <thead>
-                        <tr>
-                            <th>Code</th>
-                            <th>Utilisateur</th>
-                            <th>Role</th>
-                            <th>Type</th>
-                            <th>Montant</th>
-                            <th>Statut</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for report in reports %}
-                        <tr>
-                            <td>{{ report.transaction_code|default:report.order_id }}</td>
-                            <td>{{ report.user.get_full_name|default:report.user.email }}</td>
-                            <td>{{ report.user.profile.type|default:"USER" }}</td>
-                            <td>{{ report.get_type_display }}</td>
-                            <td>
-                                {% if report.meta_data.deposit_dict.amount %}
-                                {{ report.meta_data.deposit_dict.batch_total_amount|default:report.meta_data.deposit_dict.amount }}
-                                {% elif report.meta_data.withdrawal_dict.amount %}
-                                {{ report.meta_data.withdrawal_dict.amount }}
-                                {% elif report.meta_data.transfer_dict.amount %}
-                                {{ report.meta_data.transfer_dict.amount }}
-                                {% elif report.meta_data.payroll_dict.amount %}
-                                {{ report.meta_data.payroll_dict.amount }}
-                                {% else %}
-                                0
-                                {% endif %}
-                                HTG
-                            </td>
-                            <td>{{ report.get_status_display }}</td>
-                            <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="7">Aucune transaction ne correspond aux filtres selectionnes.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+  {% if daily_summary %}<section class="report-card">
+    <div class="card-head"><div><span class="mini-label">JOURNAL</span><h2>Résumé chronologique</h2></div><span class="app-pill">31 derniers jours affichés</span></div>
+    <div class="app-table-wrap"><table class="app-table finance-table"><thead><tr><th>Date</th><th>Transactions</th><th>Entrées</th><th>Retraits</th><th>Payroll</th><th>Net</th><th>Cumul période</th></tr></thead><tbody>{% for row in daily_summary %}<tr><td>{{ row.date|date:"d/m/Y" }}</td><td>{{ row.count }}</td><td class="money-in">+{{ row.deposits|floatformat:2 }}</td><td class="money-out">-{{ row.withdrawals|floatformat:2 }}</td><td class="money-out">-{{ row.payroll|floatformat:2 }}</td><td><b>{{ row.net|floatformat:2 }}</b></td><td><b>{{ row.running|floatformat:2 }} HTG</b></td></tr>{% endfor %}</tbody></table></div>
+  </section>{% endif %}
 
-        <div class="print-only print-signatures">
-            <div class="print-signature-line">Signature comptable</div>
-            <div class="print-signature-line">Signature direction</div>
-        </div>
-    </section>
-</section>
+  <section class="report-card">
+    <div class="card-head"><div><span class="mini-label">GRAND LIVRE</span><h2>Transactions détaillées</h2></div><span class="app-pill">{{ summaries.filtered_transactions_count }} résultat(s)</span></div>
+    <div class="app-table-wrap"><table class="app-table finance-table"><thead><tr><th>Date / heure</th><th>Référence</th><th>Utilisateur</th><th>Rôle</th><th>Opération</th><th>Statut</th><th>Montant</th></tr></thead><tbody>
+      {% for report in reports %}<tr><td>{{ report.created_at|date:"d/m/Y H:i" }}</td><td><code>{{ report.transaction_code|default:report.order_id }}</code></td><td>{{ report.user.get_full_name|default:report.user.email }}</td><td>{{ report.user.profile.type|default:"USER" }}</td><td>{{ report.get_type_display }}</td><td><span class="status-dot status-{{ report.status|lower }}">{{ report.get_status_display }}</span></td><td class="amount-cell">{% if report.meta_data.deposit_dict.batch_total_amount %}{{ report.meta_data.deposit_dict.batch_total_amount }}{% elif report.meta_data.deposit_dict.amount %}{{ report.meta_data.deposit_dict.amount }}{% elif report.meta_data.withdrawal_dict.amount %}{{ report.meta_data.withdrawal_dict.amount }}{% elif report.meta_data.transfer_dict.amount %}{{ report.meta_data.transfer_dict.amount }}{% elif report.meta_data.payroll_dict.amount %}{{ report.meta_data.payroll_dict.amount }}{% else %}0{% endif %} HTG</td></tr>
+      {% empty %}<tr><td colspan="7" class="empty-cell">Aucune transaction ne correspond aux critères sélectionnés.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <div class="print-only print-signatures"><div>Préparé par<br><span>____________________________</span></div><div>Contrôle comptable<br><span>____________________________</span></div><div>Direction<br><span>____________________________</span></div></div>
+</section></section>
 
 <style>
-.report-filter-panel {
-    border-left: 4px solid var(--brand-primary);
-}
-
-.report-filter-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 14px;
-    margin-bottom: 16px;
-}
-
-.report-filter-state {
-    border-radius: 999px;
-    padding: 7px 12px;
-    color: #11120f;
-    background: var(--brand-primary);
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.report-filter-state.is-loading {
-    background: #f59e0b;
-}
-
-.report-filter-form {
-    display: grid;
-    grid-template-columns: minmax(260px, 2fr) repeat(3, minmax(150px, 1fr));
-    gap: 14px;
-    align-items: end;
-}
-
-.report-filter-search {
-    grid-column: span 2;
-}
-
-.report-filter-field label,
-.report-filter-search label {
-    display: block;
-    margin-bottom: 6px;
-    font-weight: 700;
-}
-
-.report-filter-actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
-.report-active-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 14px;
-}
-
-.report-active-filters span {
-    border: 1px solid var(--border-soft);
-    border-radius: 999px;
-    padding: 6px 10px;
-    background: rgba(var(--brand-primary-rgb), 0.08);
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 700;
-}
-
-@media (max-width: 1200px) {
-    .report-filter-form {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 768px) {
-    .report-filter-header,
-    .report-filter-actions {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .report-filter-form,
-    .report-filter-search {
-        grid-template-columns: 1fr;
-        grid-column: auto;
-    }
-}
+.finance-report{--fr-border:var(--border-soft,#e5e7eb);--fr-muted:var(--text-muted,#6b7280)}
+.report-hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:22px;padding:24px 26px;border:1px solid var(--fr-border);border-radius:18px;background:linear-gradient(135deg,rgba(var(--brand-primary-rgb),.12),rgba(var(--brand-primary-rgb),.025) 48%,transparent)}
+.report-eyebrow,.mini-label{font-size:11px;font-weight:800;letter-spacing:.13em;color:var(--brand-primary);text-transform:uppercase}.report-hero h1{margin:6px 0 5px;font-size:clamp(25px,3vw,36px);letter-spacing:-.03em}.report-hero p{margin:0;color:var(--fr-muted)}.report-meta{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--fr-muted)}.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}.finance-kpi{padding:18px;border:1px solid var(--fr-border);border-radius:16px;background:var(--surface-card,#fff);min-width:0}.finance-kpi span{display:block;color:var(--fr-muted);font-size:12px;font-weight:700}.finance-kpi strong{display:block;margin:8px 0 5px;font-size:clamp(19px,2vw,27px);letter-spacing:-.03em;overflow-wrap:anywhere}.finance-kpi strong small{font-size:11px;color:var(--fr-muted)}.finance-kpi em{font-style:normal;font-size:11px;color:var(--fr-muted)}.finance-kpi--accent{border-color:rgba(var(--brand-primary-rgb),.55);box-shadow:inset 0 3px 0 var(--brand-primary)}
+.balance-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--fr-border);border-radius:16px;overflow:hidden;margin-bottom:14px}.balance-strip div{padding:14px 18px;border-right:1px solid var(--fr-border)}.balance-strip div:last-child{border:0}.balance-strip span{display:block;font-size:11px;color:var(--fr-muted);text-transform:uppercase;letter-spacing:.06em}.balance-strip b{display:block;margin-top:4px}.balance-total{background:rgba(var(--brand-primary-rgb),.09)}
+.report-two-col{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin-bottom:14px}.report-card{padding:20px;border:1px solid var(--fr-border);border-radius:16px;background:var(--surface-card,#fff);margin-bottom:14px}.card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}.card-head h2{font-size:17px;margin:3px 0 0}.trend{padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px}.trend.up{background:rgba(22,163,74,.12);color:#15803d}.trend.down{background:rgba(220,38,38,.12);color:#b91c1c}.period-metrics,.status-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.period-metrics div,.status-grid div{padding:12px;border-radius:12px;background:rgba(127,127,127,.06)}.period-metrics span,.status-grid span{display:block;font-size:11px;color:var(--fr-muted)}.period-metrics b,.status-grid b{display:block;margin-top:4px}.status-grid{grid-template-columns:repeat(2,1fr)}.status-grid b{font-size:23px}.comparison-note{margin:14px 0 0;font-size:12px;color:var(--fr-muted)}
+.report-filter-form{display:grid;grid-template-columns:2fr repeat(4,minmax(130px,1fr));gap:12px;align-items:end}.report-filter-form .wide{grid-column:span 1}.report-filter-form label{display:block;margin-bottom:5px;font-size:11px;font-weight:800;color:var(--fr-muted);text-transform:uppercase;letter-spacing:.04em}.filter-submit .btn{width:100%}.text-action{font-size:12px;font-weight:700;color:var(--brand-primary)}.filter-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.filter-chips span{padding:5px 9px;border-radius:999px;background:rgba(var(--brand-primary-rgb),.09);font-size:11px;font-weight:700}
+.finance-table th{white-space:nowrap;font-size:11px;text-transform:uppercase;letter-spacing:.04em}.finance-table td{vertical-align:middle}.amount-cell{font-weight:800;white-space:nowrap}.money-in{color:#15803d;font-weight:700}.money-out{color:#b91c1c;font-weight:700}.status-dot{display:inline-flex;padding:4px 8px;border-radius:999px;background:rgba(127,127,127,.1);font-size:11px;font-weight:700}.status-complete{background:rgba(22,163,74,.12);color:#15803d}.status-cancel{background:rgba(220,38,38,.12);color:#b91c1c}.status-pending,.status-waiting_validation{background:rgba(245,158,11,.13);color:#b45309}.empty-cell{text-align:center;padding:28px!important;color:var(--fr-muted)}
+.print-only{display:none}.print-signatures{grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px;text-align:center;font-size:12px}.print-signatures span{display:block;margin-top:24px}
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.report-filter-form{grid-template-columns:repeat(3,1fr)}.balance-strip{grid-template-columns:repeat(2,1fr)}.balance-strip div:nth-child(2){border-right:0}.balance-strip div:nth-child(-n+2){border-bottom:1px solid var(--fr-border)}}
+@media(max-width:800px){.report-hero{align-items:flex-start;flex-direction:column;padding:18px}.report-actions{width:100%}.report-actions .btn{flex:1}.report-two-col{grid-template-columns:1fr}.report-filter-form{grid-template-columns:repeat(2,1fr)}.period-metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.kpi-grid,.balance-strip,.report-filter-form{grid-template-columns:1fr}.balance-strip div{border-right:0!important;border-bottom:1px solid var(--fr-border)}.balance-strip div:last-child{border-bottom:0}.report-card{padding:15px}.report-actions .btn{width:100%;flex:auto}.period-metrics{grid-template-columns:1fr 1fr}}
+@media print{body{background:#fff!important;color:#111!important}.no-print,#header,.page-topbar,.sidebar-wrapper,.page-sidebar{display:none!important}#main-content{margin:0!important;padding:0!important}.wrapper{padding:0!important}.print-only{display:block!important}.print-document-header{border-bottom:2px solid #111;margin-bottom:14px}.report-hero{display:none}.report-card,.finance-kpi,.balance-strip{break-inside:avoid;box-shadow:none!important;border-color:#bbb!important}.kpi-grid{grid-template-columns:repeat(4,1fr)}.report-two-col{grid-template-columns:1fr 1fr}.print-signatures{display:grid!important}.finance-report{font-size:10px}.finance-table{font-size:9px}.finance-table th,.finance-table td{padding:5px!important}}
 </style>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const form = document.querySelector('[data-auto-filter-form]');
-    if (!form) {
-        return;
-    }
-
-    const state = document.querySelector('[data-filter-state]');
-    let timer = null;
-    let submitting = false;
-
-    function markLoading() {
-        if (state) {
-            state.textContent = 'Mise a jour...';
-            state.classList.add('is-loading');
-        }
-    }
-
-    function submitSoon(delay) {
-        window.clearTimeout(timer);
-        markLoading();
-        timer = window.setTimeout(function () {
-            if (submitting) {
-                return;
-            }
-            submitting = true;
-            form.submit();
-        }, delay);
-    }
-
-    form.querySelectorAll('[data-auto-filter-control]').forEach(function (control) {
-        control.addEventListener('change', function () {
-            submitSoon(120);
-        });
-    });
-
-    const searchInput = form.querySelector('[data-auto-filter-search]');
-    if (searchInput) {
-        searchInput.addEventListener('input', function () {
-            submitSoon(650);
-        });
-    }
-});
-</script>
+<script>document.addEventListener('DOMContentLoaded',function(){const f=document.querySelector('[data-auto-filter-form]');if(!f)return;let t;const go=d=>{clearTimeout(t);t=setTimeout(()=>f.submit(),d)};f.querySelectorAll('[data-auto-filter-control]').forEach(x=>x.addEventListener('change',()=>go(120)));const s=f.querySelector('[data-auto-filter-search]');if(s)s.addEventListener('input',()=>go(650));});</script>
 {% endblock %}

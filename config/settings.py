@@ -37,8 +37,10 @@ def _env_bool(name, default=False):
 
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = _env_bool("DEBUG", default=True)
 PRODUCTION = _env_bool("PRODUCTION", default=False)
+DEBUG = _env_bool("DEBUG", default=not PRODUCTION)
+if PRODUCTION and DEBUG:
+    raise ImproperlyConfigured("DEBUG ne doit pas etre active en production.")
 
 # SECURITY WARNING: keep the secret key used in production secret!
 _secret_key = os.environ.get("SECRET_KEY")
@@ -46,15 +48,8 @@ if PRODUCTION and not _secret_key:
     raise ImproperlyConfigured("SECRET_KEY doit etre defini en production.")
 SECRET_KEY = _secret_key or get_random_secret_key()
 
-ALLOWED_HOSTS = [
-    'localhost',
-    '127.0.0.1',
-    "192.168.1.24",
-    #'192.168.43.135',
-    #'squinty-clara-pseudolobar.ngrok-free.app',
-    'app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
-    'easywallet.devfundme.online',
-]
+_default_hosts = 'localhost,127.0.0.1,easywallet.devfundme.online,app-f042a70f4aa1b5b9df33a774a23a.devfundme.online'
+ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', _default_hosts).split(',') if host.strip()]
 
 # ALLOWED_HOSTS = ['*']
 
@@ -64,34 +59,39 @@ CORS_ALLOW_ALL_ORIGINS = _env_bool(
     "CORS_ALLOW_ALL_ORIGINS",
     default=(DEBUG and not PRODUCTION),
 )
-CSRF_TRUSTED_ORIGINS=[
-    #'https://*.ngrok-free.dev',
-    #'https://*.ngrok-free.app',
-    'https://app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
-    'https://www.app-f042a70f4aa1b5b9df33a774a23a.devfundme.online',
+# Origines autorisées pour les formulaires HTTPS. En production, les définir via
+# CSRF_TRUSTED_ORIGINS=https://wallet.example.com,https://www.wallet.example.com
+_default_csrf_origins = (
+    'https://app-f042a70f4aa1b5b9df33a774a23a.devfundme.online,'
+    'https://www.app-f042a70f4aa1b5b9df33a774a23a.devfundme.online,'
     'https://easywallet.devfundme.online'
- ]
-# CSRF_TRUSTED_ORIGINS = [
-#     'https://*.ngrok-free.dev',
-#     'https://*.ngrok-free.app',
-# ]
+)
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in os.getenv('CSRF_TRUSTED_ORIGINS', _default_csrf_origins).split(',')
+    if origin.strip()
+]
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_FAILURE_VIEW = "config.error_views.csrf_failure"
 if PRODUCTION:
-    CSRF_COOKIE_DOMAIN = ".easywallet.devfundme.online"
+    # Laisser vide pour un cookie lié au host courant; utile si le domaine change.
+    _csrf_cookie_domain = os.getenv("CSRF_COOKIE_DOMAIN", "").strip()
+    if _csrf_cookie_domain:
+        CSRF_COOKIE_DOMAIN = _csrf_cookie_domain
     USE_X_FORWARDED_HOST = True
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-# RUNNING_TESTS = "test" in sys.argv
-# USE_HTTPS_SECURITY = (PRODUCTION or not DEBUG) and not RUNNING_TESTS
-# SECURE_SSL_REDIRECT = USE_HTTPS_SECURITY
-# SESSION_COOKIE_SECURE = USE_HTTPS_SECURITY
-# CSRF_COOKIE_SECURE = USE_HTTPS_SECURITY
-# SECURE_HSTS_SECONDS = 31536000 if USE_HTTPS_SECURITY else 0
-# SECURE_HSTS_INCLUDE_SUBDOMAINS = USE_HTTPS_SECURITY
-# SECURE_HSTS_PRELOAD = USE_HTTPS_SECURITY
+RUNNING_TESTS = 'test' in sys.argv
+USE_HTTPS_SECURITY = PRODUCTION and not RUNNING_TESTS
+SECURE_SSL_REDIRECT = USE_HTTPS_SECURITY
+SESSION_COOKIE_SECURE = USE_HTTPS_SECURITY
+CSRF_COOKIE_SECURE = USE_HTTPS_SECURITY
+SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '31536000')) if USE_HTTPS_SECURITY else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = USE_HTTPS_SECURITY
+SECURE_HSTS_PRELOAD = USE_HTTPS_SECURITY
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
 # Application definition
 
 INSTALLED_APPS = [
@@ -403,7 +403,7 @@ USE_I18N = False
 
 USE_L10N = True
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Port-au-Prince'
 
 USE_TZ = True
 
@@ -420,8 +420,8 @@ STATICFILES_DIRS = [
     BASE_DIR / "config/static",
 ]
 
-ADMIN_USER=os.getenv("ADMIN_USER","admin@easywallet.com")
-ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD","admin12345432")
+ADMIN_USER = os.getenv('ADMIN_USER')
+ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD')
  
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
@@ -434,7 +434,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 PHONENUMBER_DEFAULT_FORMAT = "INTERNATIONAL"
 
 if PRODUCTION:
-    EMAIL_BACKEND = "anymail.backends.mailjet.EmailBackend"
+    EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
+    EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+    EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = _env_bool("EMAIL_USE_TLS", default=True)
 
 # ANYMAIL = {
 #     "MAILJET_API_KEY": os.getenv('MAILJET_API_KEY','14bc4be8813fb712bcf5871ec6664225'),
@@ -540,3 +545,7 @@ CKEDITOR_5_CONFIGS = {
 
 # Define a constant in settings.py to specify file upload permissions
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = "staff"  # Possible values: "staff", "authenticated",
+
+# WebAuthn / biométrie. En production, définir WEBAUTHN_RP_ID sur le domaine exact (sans https://).
+WEBAUTHN_RP_ID = os.getenv('WEBAUTHN_RP_ID', '') or None
+WEBAUTHN_RP_NAME = os.getenv('WEBAUTHN_RP_NAME', 'EasyWallet')

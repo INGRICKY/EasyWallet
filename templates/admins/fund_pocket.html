@@ -27,6 +27,76 @@
         color: var(--text-muted);
     }
 
+    .transaction-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: flex-start;
+        margin-bottom: 18px;
+    }
+
+    .transaction-heading p {
+        margin-bottom: 0;
+    }
+
+    .client-detail-link {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 10px 14px;
+        border-radius: 6px;
+        border: 1px solid var(--brand-primary);
+        background: var(--brand-primary);
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .transaction-heading-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    button.client-detail-link {
+        cursor: pointer;
+    }
+
+    .client-detail-link:hover {
+        background: var(--brand-secondary);
+        border-color: var(--brand-secondary);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .client-detail-link.is-disabled {
+        pointer-events: none;
+        opacity: 0.55;
+        filter: grayscale(0.2);
+    }
+
+    .client-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .client-info-item {
+        padding: 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.035);
+    }
+
+    .client-info-item strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--brand-secondary);
+    }
+
     .transaction-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -53,6 +123,59 @@
         font-size: 16px;
     }
 
+    .client-search-select {
+        display: grid;
+        gap: 8px;
+    }
+
+    .client-plan-select-wrap {
+        display: grid;
+        gap: 8px;
+    }
+
+    .client-search-select label,
+    .client-plan-select-wrap label {
+        margin-bottom: 0;
+    }
+
+    .plan-days-field.is-hidden {
+        display: none;
+    }
+
+    .withdrawal-auth-panel {
+        display: none;
+        gap: 10px;
+        padding: 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.04);
+        margin-bottom: 15px;
+    }
+
+    .withdrawal-auth-panel.is-visible {
+        display: grid;
+    }
+
+    .withdrawal-auth-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .withdrawal-auth-status {
+        color: var(--text-muted);
+        font-weight: 700;
+    }
+
+    .withdrawal-auth-status.is-success {
+        color: #15803d;
+    }
+
+    .withdrawal-auth-status.is-error {
+        color: #b91c1c;
+    }
+
     .operation-group {
         display: flex;
         gap: 10px;
@@ -74,11 +197,15 @@
     }
 
     .form-actions {
-        text-align: right;
+        display: flex;
+        justify-content: flex-start;
+        gap: 10px;
+        flex-wrap: wrap;
         margin-top: 20px;
     }
 
-    .btn-submit {
+    .btn-submit,
+    .btn-print {
         background-color: var(--brand-primary);
         color: white;
         padding: 10px 20px;
@@ -86,10 +213,23 @@
         border-radius: 4px;
         cursor: pointer;
         font-size: 16px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    .btn-submit:hover {
+    .btn-submit:hover,
+    .btn-print:hover {
         background-color: var(--brand-secondary);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-print.is-disabled {
+        pointer-events: none;
+        opacity: 0.55;
+        filter: grayscale(0.2);
     }
 
     .transaction-table {
@@ -109,7 +249,104 @@
         color: var(--brand-secondary);
     }
 
+    .passbook-pending-mark {
+        float: right;
+        color: #dc2626;
+        font-weight: 900;
+        font-size: 18px;
+        line-height: 1;
+        margin-left: 8px;
+    }
+
+    .plan-book-preview {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .plan-book-day {
+        min-height: 56px;
+        display: grid;
+        place-items: center;
+        gap: 2px;
+        border: 1px solid var(--border-soft);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--text-muted);
+        font-weight: 700;
+        line-height: 1.15;
+        text-align: center;
+    }
+
+    .plan-book-day small {
+        display: block;
+        color: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        opacity: 0.82;
+    }
+
+    .plan-book-day.is-due {
+        border-color: rgba(220, 38, 38, 0.35);
+        background: rgba(220, 38, 38, 0.08);
+        color: #b91c1c;
+    }
+
+    .plan-book-day.is-paid {
+        border-color: rgba(21, 128, 61, 0.4);
+        background: rgba(21, 128, 61, 0.1);
+        color: #15803d;
+    }
+
+    .plan-book-legend {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        color: var(--text-muted);
+        font-weight: 700;
+    }
+
+    .plan-book-legend span::before {
+        content: "";
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 6px;
+        border-radius: 3px;
+        border: 1px solid var(--border-soft);
+        vertical-align: -1px;
+        background: #fff;
+    }
+
+    .plan-book-legend .paid::before {
+        border-color: rgba(21, 128, 61, 0.4);
+        background: rgba(21, 128, 61, 0.1);
+    }
+
+    .plan-book-legend .due::before {
+        border-color: rgba(220, 38, 38, 0.35);
+        background: rgba(220, 38, 38, 0.08);
+    }
+
     @media (max-width: 720px) {
+        .transaction-heading {
+            display: grid;
+        }
+
+        .client-detail-link {
+            width: 100%;
+        }
+
+        .transaction-heading-actions {
+            display: grid;
+        }
+
+        .client-info-grid {
+            grid-template-columns: 1fr;
+        }
+
         .transaction-grid {
             grid-template-columns: 1fr;
         }
@@ -122,8 +359,16 @@
     <section class="wrapper main-wrapper app-page-shell">
         <div class="transaction-shell">
             <div class="transaction-panel">
-                <h2>Transaction</h2>
-                <p>Gerer depot ak retrait pou kliyan yo.</p>
+                <div class="transaction-heading">
+                    <div>
+                        <h2>Transaction</h2>
+                        <p>Gerer depot ak retrait pou kliyan yo.</p>
+                    </div>
+                    <div class="transaction-heading-actions">
+                        <button type="button" class="client-detail-link is-disabled" data-toggle="modal" data-target="#clientDetailModal" data-bs-toggle="modal" data-bs-target="#clientDetailModal">Verifier detay du client</button>
+                        <button type="button" class="client-detail-link plan-detail-link is-disabled" data-toggle="modal" data-target="#planDetailModal" data-bs-toggle="modal" data-bs-target="#planDetailModal">Kanè</button>
+                    </div>
+                </div>
 
                 <form method="post" action="{% url 'fund_pocket' %}">
                     {% csrf_token %}
@@ -131,20 +376,54 @@
                     <div class="transaction-grid">
                         <div class="form-group">
                             <label for="client_id">Kliyan</label>
-                            <select id="client_id" name="client_id" required>
+                            <div class="client-search-select">
+                            <input type="text" class="client-search-input" placeholder="Chèche non, email, telefòn, NIF/CIN">
+                            <select id="client_id" name="client_id" class="client-search-dropdown" required>
                                 <option value="">Chwazi yon kliyan</option>
                                 {% for client in clients %}
-                                    <option value="{{ client.pk }}">
-                                        {{ client.get_full_name|default:client.email }} - {{ client.telephone }}
+                                    <option value="{{ client.pk }}" {% if selected_client_id == client.pk|stringformat:'s' %}selected{% endif %}
+                                        data-name="{{ client.get_full_name|default:client.email }}"
+                                        data-email="{{ client.email }}"
+                                        data-phone="{{ client.telephone }}"
+                                        data-nif="{{ client.nif_or_cin }}"
+                                        data-balance="{{ client.account.amount|default:'0' }}"
+                                        data-marital="{{ client.marital_status }}"
+                                        data-occupation="{{ client.occupation }}"
+                                        data-address="{{ client.address }}"
+                                        data-spouse="{{ client.spouse_name }}"
+                                        data-children="{{ client.children_count }}"
+                                        data-emergency="{{ client.emergency_contact_name }}"
+                                        data-emergency-phone="{{ client.emergency_contact_phone }}">
+                                        {{ client.get_full_name|default:client.email }} - {{ client.telephone }} - {{ client.nif_or_cin }}
                                     </option>
                                 {% endfor %}
                             </select>
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label for="amount">Montan HTG</label>
                             <input type="number" id="amount" name="amount" step="0.01" min="1" required>
                         </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="plan_id">Kanè</label>
+                        <div class="client-plan-select-wrap">
+                            <select id="plan_id" name="plan_id" class="client-plan-dropdown">
+                                <option value="">Transaction directe sou kont</option>
+                                {% for plan in client_plans %}
+                                    <option value="{{ plan.pk }}" data-client-id="{{ plan.user_id }}" data-savings-type="{{ plan.savings_type }}" data-amount="{{ plan.amount }}" data-period="{{ plan.period }}" data-start-date="{{ plan.start_date_label }}" data-end-date="{{ plan.end_date_label }}" data-balance="{{ plan.balance|floatformat:2 }}" data-paid-days="{{ plan.paid_day_labels }}" data-paid-numbers="{{ plan.paid_day_numbers }}" data-due-numbers="{{ plan.due_day_numbers }}" data-paid-count="{{ plan.paid_days_count }}" {% if selected_plan_id == plan.pk|stringformat:'s' %}selected{% endif %}>
+                                        Kanè #{{ plan.pk }} - {% if plan.plan_type %}{{ plan.plan_type }}{% else %}{{ plan.get_savings_type_display }}{% endif %} - {{ plan.amount }} HTG / {{ plan.period }} jou - Balans {{ plan.balance|floatformat:2 }} HTG
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group plan-days-field is-hidden">
+                        <label for="days_count">Nombre de jours</label>
+                        <input type="number" id="days_count" name="days_count" min="1" value="1">
                     </div>
 
                     <div class="form-group">
@@ -161,6 +440,20 @@
                         </div>
                     </div>
 
+                    <div class="withdrawal-auth-panel" data-bio-begin-url="{% url 'client_withdrawal_biometric_begin' 0 %}" data-bio-complete-url="{% url 'client_withdrawal_biometric_complete' 0 %}">
+                        <strong>Validation obligatoire pou retrait</strong>
+                        <small>Kliyan ki chwazi a dwe mete code sekrè li oubyen mete dwèt li sou biometric lan pou konpare ak empreinte ki sou dosye li.</small>
+                        <div class="form-group" style="margin-bottom:0">
+                            <label for="secret_code">Code secret kliyan an</label>
+                            <input type="password" id="secret_code" name="secret_code" autocomplete="current-password" placeholder="Code secret">
+                        </div>
+                        <div class="withdrawal-auth-actions">
+                            <button type="button" class="btn btn-outline-primary client-biometric-withdrawal">Mete dwèt kliyan an</button>
+                            <span class="withdrawal-auth-status">Code secret oubyen empreinte kliyan an obligatwa.</span>
+                        </div>
+                        <input type="hidden" name="client_biometric_token" id="client_biometric_token">
+                    </div>
+
                     <div class="form-group">
                         <label for="note">Note</label>
                         <input type="text" id="note" name="note" placeholder="Motif oswa referans transaction lan">
@@ -168,12 +461,18 @@
 
                     <div class="form-actions">
                         <button type="submit" class="btn-submit">Valider transaction</button>
+                        {% if last_print_transaction_id %}
+                            <a class="btn-print" target="_blank" href="{% url 'transaction_print' last_print_transaction_id %}">Imprimer</a>
+                        {% else %}
+                            <a class="btn-print is-disabled" href="#" aria-disabled="true">Imprimer</a>
+                        {% endif %}
                     </div>
                 </form>
             </div>
 
             <div class="transaction-panel">
                 <h2>Denye transactions</h2>
+                <p class="transaction-table-note" data-default-text="Dènye transactions yo" data-client-text="Dènye transactions kliyan an">Dènye transactions yo</p>
                 <div class="table-responsive">
                     <table class="transaction-table">
                         <thead>
@@ -187,8 +486,11 @@
                         </thead>
                         <tbody>
                             {% for transaction in recent_transactions %}
-                                <tr>
-                                    <td>{{ transaction.transaction_code|default:transaction.order_id }}</td>
+                                <tr class="recent-transaction-row" data-client-id="{{ transaction.user_id }}">
+                                    <td>
+                                        {{ transaction.transaction_code|default:transaction.order_id }}
+                                        {% if transaction.passbook_has_pending_lines %}<span class="passbook-pending-mark" title="Ekriti kanè poko imprime">*</span>{% endif %}
+                                    </td>
                                     <td>{{ transaction.user.get_full_name|default:transaction.user.email }}</td>
                                     <td>{{ transaction.get_type_display }}</td>
                                     <td>
@@ -203,10 +505,13 @@
                                     <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
                                 </tr>
                             {% empty %}
-                                <tr>
+                                <tr class="recent-transaction-empty-global">
                                     <td colspan="5">Pa gen transaction kliyan ki anrejistre anko.</td>
                                 </tr>
                             {% endfor %}
+                            <tr class="recent-transaction-empty-client" hidden>
+                                <td colspan="5">Pa gen transaction pou kliyan sa a.</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -214,4 +519,473 @@
         </div>
     </section>
 </section>
+
+<div class="modal fade" id="clientDetailModal" tabindex="-1" role="dialog" aria-labelledby="clientDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="clientDetailModalLabel">Detay kliyan</h4>
+                <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Fermer">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="client-info-grid">
+                    <div class="client-info-item"><strong>Non</strong><span data-client-info="name">-</span></div>
+                    <div class="client-info-item"><strong>Balans kont</strong><span data-client-info="balance">-</span></div>
+                    <div class="client-info-item"><strong>Telephone</strong><span data-client-info="phone">-</span></div>
+                    <div class="client-info-item"><strong>Email</strong><span data-client-info="email">-</span></div>
+                    <div class="client-info-item"><strong>NIF/CIN</strong><span data-client-info="nif">-</span></div>
+                    <div class="client-info-item"><strong>Etat civil</strong><span data-client-info="marital">-</span></div>
+                    <div class="client-info-item"><strong>Profession</strong><span data-client-info="occupation">-</span></div>
+                    <div class="client-info-item"><strong>Adresse</strong><span data-client-info="address">-</span></div>
+                    <div class="client-info-item"><strong>Conjoint(e)</strong><span data-client-info="spouse">-</span></div>
+                    <div class="client-info-item"><strong>Nombre de pitit</strong><span data-client-info="children">-</span></div>
+                    <div class="client-info-item"><strong>Contact urgence</strong><span data-client-info="emergency">-</span></div>
+                    <div class="client-info-item"><strong>Telephone urgence</strong><span data-client-info="emergencyPhone">-</span></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="#" class="btn btn-primary client-more-info-link is-disabled" data-client-detail-url="{% url 'admin_user_detail' 0 %}">Plus d'information</a>
+                <button type="button" class="btn btn-light" data-dismiss="modal" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="planDetailModal" tabindex="-1" role="dialog" aria-labelledby="planDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="planDetailModalLabel">Detay kanè</h4>
+                <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Fermer">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="client-info-grid" style="margin-bottom:12px">
+                    <div class="client-info-item"><strong>Kanè</strong><span data-plan-info="name">-</span></div>
+                    <div class="client-info-item"><strong>Type</strong><span data-plan-info="type">-</span></div>
+                    <div class="client-info-item"><strong>Montant/jour</strong><span data-plan-info="amount">-</span></div>
+                    <div class="client-info-item"><strong>Balans</strong><span data-plan-info="balance">-</span></div>
+                    <div class="client-info-item"><strong>Durée</strong><span data-plan-info="period">-</span></div>
+                    <div class="client-info-item"><strong>Jours payés</strong><span data-plan-info="paidCount">-</span></div>
+                </div>
+                <div class="client-info-item">
+                    <strong>Kanè</strong>
+                    <div data-plan-info="paidDays">Chwazi yon kanè.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const clientDetailLink = document.querySelector('.client-detail-link');
+const planDetailLink = document.querySelector('.plan-detail-link');
+const clientMoreInfoLink = document.querySelector('.client-more-info-link');
+const clientInfoFields = document.querySelectorAll('[data-client-info]');
+const planSelect = document.querySelector('.client-plan-dropdown');
+const amountInput = document.querySelector('#amount');
+const planDaysField = document.querySelector('.plan-days-field');
+const daysInput = document.querySelector('#days_count');
+const transactionForm = document.querySelector('form[action="{% url "fund_pocket" %}"]');
+const withdrawalAuthPanel = document.querySelector('.withdrawal-auth-panel');
+const secretCodeInput = document.querySelector('#secret_code');
+const biometricTokenInput = document.querySelector('#client_biometric_token');
+const biometricWithdrawalButton = document.querySelector('.client-biometric-withdrawal');
+const withdrawalAuthStatus = document.querySelector('.withdrawal-auth-status');
+const recentTransactionRows = Array.from(document.querySelectorAll('.recent-transaction-row'));
+const emptyClientRow = document.querySelector('.recent-transaction-empty-client');
+const emptyGlobalRow = document.querySelector('.recent-transaction-empty-global');
+const transactionTableNote = document.querySelector('.transaction-table-note');
+const initialPlanOptions = planSelect ? Array.from(planSelect.options).map(option => ({
+    value: option.value,
+    text: option.textContent,
+    clientId: option.dataset.clientId || '',
+    amount: option.dataset.amount || '',
+    period: option.dataset.period || '',
+    startDate: option.dataset.startDate || '',
+    endDate: option.dataset.endDate || '',
+    balance: option.dataset.balance || '',
+    savingsType: option.dataset.savingsType || '',
+    paidDays: option.dataset.paidDays || '',
+    paidNumbers: option.dataset.paidNumbers || '',
+    dueNumbers: option.dataset.dueNumbers || '',
+    paidCount: option.dataset.paidCount || '0',
+    selected: option.selected,
+})) : [];
+
+function b64uToBuffer(value) {
+    let text = value.replace(/-/g, '+').replace(/_/g, '/');
+    while (text.length % 4) text += '=';
+    return Uint8Array.from(atob(text), char => char.charCodeAt(0));
+}
+
+function bufferToB64u(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    bytes.forEach(byte => { binary += String.fromCharCode(byte); });
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function prepareRequestOptions(payload) {
+    const publicKey = payload.publicKey || payload.public_key || payload.options?.publicKey || payload.options?.public_key;
+    if (!publicKey) throw new Error('Options empreinte invalides.');
+    publicKey.challenge = b64uToBuffer(publicKey.challenge);
+    publicKey.allowCredentials = (publicKey.allowCredentials || publicKey.allow_credentials || []).map(item => ({
+        ...item,
+        id: b64uToBuffer(item.id),
+    }));
+    delete publicKey.allow_credentials;
+    return publicKey;
+}
+
+function selectedOperation() {
+    const checked = document.querySelector('input[name="operation"]:checked');
+    return checked ? checked.value : '';
+}
+
+function setWithdrawalStatus(message, state) {
+    if (!withdrawalAuthStatus) return;
+    withdrawalAuthStatus.textContent = message;
+    withdrawalAuthStatus.classList.toggle('is-success', state === 'success');
+    withdrawalAuthStatus.classList.toggle('is-error', state === 'error');
+}
+
+function updateWithdrawalAuthPanel() {
+    const needsAuth = selectedOperation() === 'debit';
+    if (withdrawalAuthPanel) withdrawalAuthPanel.classList.toggle('is-visible', needsAuth);
+    if (!needsAuth) {
+        if (secretCodeInput) secretCodeInput.value = '';
+        if (biometricTokenInput) biometricTokenInput.value = '';
+        setWithdrawalStatus('Code secret oubyen empreinte kliyan an obligatwa.', '');
+    }
+}
+
+function updateRecentTransactions(clientId) {
+    const limit = 12;
+    let visibleCount = 0;
+    recentTransactionRows.forEach(row => {
+        const matchesClient = !clientId || row.dataset.clientId === clientId;
+        const shouldShow = matchesClient && visibleCount < limit;
+        row.hidden = !shouldShow;
+        if (shouldShow) visibleCount += 1;
+    });
+    if (emptyClientRow) emptyClientRow.hidden = !clientId || visibleCount > 0;
+    if (emptyGlobalRow) emptyGlobalRow.hidden = recentTransactionRows.length > 0 || !!clientId;
+    if (transactionTableNote) {
+        transactionTableNote.textContent = clientId
+            ? transactionTableNote.dataset.clientText
+            : transactionTableNote.dataset.defaultText;
+    }
+}
+
+function setClientInfo(name, value) {
+    const field = document.querySelector(`[data-client-info="${name}"]`);
+    if (field) field.textContent = value || '-';
+}
+
+function updateClientDetailLink(select) {
+    if (!clientDetailLink || !select) return;
+    const selectedOption = select.selectedOptions[0];
+    if (!selectedOption || !selectedOption.value) {
+        clientDetailLink.classList.add('is-disabled');
+        if (clientMoreInfoLink) {
+            clientMoreInfoLink.href = '#';
+            clientMoreInfoLink.classList.add('is-disabled');
+        }
+        clientInfoFields.forEach(field => { field.textContent = '-'; });
+        return;
+    }
+    clientDetailLink.classList.remove('is-disabled');
+    if (clientMoreInfoLink) {
+        clientMoreInfoLink.href = clientMoreInfoLink.dataset.clientDetailUrl.replace('/0/', `/${selectedOption.value}/`);
+        clientMoreInfoLink.classList.remove('is-disabled');
+    }
+    setClientInfo('name', selectedOption.dataset.name);
+    setClientInfo('email', selectedOption.dataset.email);
+    setClientInfo('phone', selectedOption.dataset.phone);
+    setClientInfo('nif', selectedOption.dataset.nif);
+    setClientInfo('balance', `${selectedOption.dataset.balance || '0'} HTG`);
+    setClientInfo('marital', selectedOption.dataset.marital);
+    setClientInfo('occupation', selectedOption.dataset.occupation);
+    setClientInfo('address', selectedOption.dataset.address);
+    setClientInfo('spouse', selectedOption.dataset.spouse);
+    setClientInfo('children', selectedOption.dataset.children || '0');
+    setClientInfo('emergency', selectedOption.dataset.emergency);
+    setClientInfo('emergencyPhone', selectedOption.dataset.emergencyPhone);
+}
+
+function rebuildPlanOptions(clientId) {
+    if (!planSelect) return;
+    const previousValue = planSelect.value;
+    planSelect.innerHTML = '';
+
+    initialPlanOptions
+        .filter(option => !option.value || option.clientId === clientId)
+        .forEach(option => {
+            const item = new Option(option.text, option.value);
+            item.dataset.clientId = option.clientId;
+            item.dataset.amount = option.amount;
+            item.dataset.period = option.period;
+            item.dataset.startDate = option.startDate;
+            item.dataset.endDate = option.endDate;
+            item.dataset.balance = option.balance;
+            item.dataset.savingsType = option.savingsType;
+            item.dataset.paidDays = option.paidDays;
+            item.dataset.paidNumbers = option.paidNumbers;
+            item.dataset.dueNumbers = option.dueNumbers;
+            item.dataset.paidCount = option.paidCount;
+            planSelect.add(item);
+        });
+
+    const selectedFromPost = initialPlanOptions.find(option => option.selected && (!option.value || option.clientId === clientId));
+    if (selectedFromPost && Array.from(planSelect.options).some(option => option.value === selectedFromPost.value)) {
+        planSelect.value = selectedFromPost.value;
+    } else if (Array.from(planSelect.options).some(option => option.value === previousValue)) {
+        planSelect.value = previousValue;
+    }
+    updatePlanTransactionFields();
+}
+
+function updatePlanTransactionFields() {
+    if (!planSelect || !amountInput || !planDaysField || !daysInput) return;
+    const selectedPlan = planSelect.selectedOptions[0];
+    const hasPlan = !!(selectedPlan && selectedPlan.value);
+    const isSavingsBook = hasPlan && selectedPlan.dataset.savingsType === 'irregular';
+    const isPlanBook = hasPlan && !isSavingsBook;
+    const isDeposit = selectedOperation() === 'credit';
+    const showDays = isPlanBook && isDeposit;
+
+    planDaysField.classList.toggle('is-hidden', !showDays);
+    daysInput.required = showDays;
+    if (!showDays) {
+        daysInput.value = '1';
+    }
+    amountInput.required = !hasPlan || isSavingsBook || !isDeposit;
+    amountInput.disabled = isPlanBook && isDeposit;
+
+    if (isPlanBook && isDeposit) {
+        amountInput.placeholder = `${selectedPlan.dataset.amount || ''} HTG pa jou`;
+        amountInput.value = '';
+    } else if (hasPlan && !isDeposit) {
+        amountInput.disabled = false;
+        amountInput.placeholder = 'Montan retrait sou kanè';
+    } else if (isSavingsBook) {
+        amountInput.disabled = false;
+        amountInput.placeholder = 'Montan lib pou kanè épargne';
+    } else {
+        amountInput.disabled = false;
+        amountInput.placeholder = '';
+    }
+    updatePlanDetailModal();
+}
+
+function setPlanInfo(name, value) {
+    const field = document.querySelector(`[data-plan-info="${name}"]`);
+    if (field) field.textContent = value || '-';
+}
+
+function setPlanBookHtml(html) {
+    const field = document.querySelector('[data-plan-info="paidDays"]');
+    if (field) field.innerHTML = html;
+}
+
+function parsePlanDate(value) {
+    if (!value) return null;
+    const parts = value.split('-').map(part => parseInt(part, 10));
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function addPlanDays(date, days) {
+    if (!date) return null;
+    const next = new Date(date.getTime());
+    next.setDate(next.getDate() + days);
+    return next;
+}
+
+function formatPlanDate(date) {
+    if (!date) return '-';
+    return date.toLocaleDateString('fr-FR', {day: '2-digit', month: '2-digit', year: 'numeric'});
+}
+
+function renderPlanBook(selectedPlan) {
+    const period = parseInt(selectedPlan.dataset.period || '0', 10);
+    const startDate = parsePlanDate(selectedPlan.dataset.startDate);
+    const endDate = parsePlanDate(selectedPlan.dataset.endDate);
+    const paidNumbers = new Set(
+        (selectedPlan.dataset.paidNumbers || '')
+            .split(',')
+            .map(value => parseInt(value, 10))
+            .filter(value => value > 0)
+    );
+    const dueNumbers = new Set(
+        (selectedPlan.dataset.dueNumbers || '')
+            .split(',')
+            .map(value => parseInt(value, 10))
+            .filter(value => value > 0)
+    );
+    if (!period) {
+        return '<span class="app-muted">Kanè sa a pa gen durée defini.</span>';
+    }
+    const days = [];
+    for (let day = 1; day <= period; day += 1) {
+        const paid = paidNumbers.has(day);
+        const due = dueNumbers.has(day);
+        const dayDate = day === period && endDate ? endDate : addPlanDays(startDate, day - 1);
+        const formattedDate = formatPlanDate(dayDate);
+        const stateClass = paid ? 'is-paid' : (due ? 'is-due' : '');
+        const stateTitle = `${paid ? 'Peye' : (due ? 'Dwe' : 'Poko peye')} - ${formattedDate}`;
+        days.push(`<span class="plan-book-day ${stateClass}" title="${stateTitle}"><span>Jour ${day}</span><small>${formattedDate}</small></span>`);
+    }
+    return `
+        <div class="plan-book-legend"><span class="paid">Peye</span><span class="due">Dwe</span><span>Poko peye</span></div>
+        <div class="plan-book-preview">${days.join('')}</div>
+    `;
+}
+
+function updatePlanDetailModal() {
+    if (!planSelect || !planDetailLink) return;
+    const selectedPlan = planSelect.selectedOptions[0];
+    if (!selectedPlan || !selectedPlan.value) {
+        planDetailLink.classList.add('is-disabled');
+        ['name', 'type', 'amount', 'balance', 'period', 'paidCount'].forEach(name => setPlanInfo(name, '-'));
+        setPlanBookHtml('Chwazi yon kanè.');
+        return;
+    }
+    planDetailLink.classList.remove('is-disabled');
+    const isSavingsBook = selectedPlan.dataset.savingsType === 'irregular';
+    const paidDays = (selectedPlan.dataset.paidDays || '').split('||').filter(Boolean);
+    setPlanInfo('name', selectedPlan.textContent.trim());
+    setPlanInfo('type', isSavingsBook ? 'Kanè épargne' : 'Kanè plan');
+    setPlanInfo('amount', isSavingsBook ? 'Montan lib' : `${selectedPlan.dataset.amount || '0'} HTG`);
+    setPlanInfo('balance', `${selectedPlan.dataset.balance || '0'} HTG`);
+    setPlanInfo('period', `${selectedPlan.dataset.period || '-'} jours (${selectedPlan.dataset.startDate || '-'} - ${selectedPlan.dataset.endDate || '-'})`);
+    setPlanInfo('paidCount', isSavingsBook ? 'Non applicable' : (selectedPlan.dataset.paidCount || '0'));
+    setPlanBookHtml(isSavingsBook ? 'Kanè épargne pa fonksyone pa jou.' : renderPlanBook(selectedPlan));
+}
+
+document.querySelectorAll('.client-search-select').forEach(wrapper => {
+    const input = wrapper.querySelector('.client-search-input');
+    const select = wrapper.querySelector('.client-search-dropdown');
+    const initialOptions = Array.from(select.options).map(option => ({
+        value: option.value,
+        text: option.textContent,
+    }));
+
+    input.addEventListener('input', () => {
+        const query = input.value.trim().toLowerCase();
+        const currentValue = select.value;
+        select.innerHTML = '';
+
+        initialOptions
+            .filter(option => !query || !option.value || option.text.toLowerCase().includes(query))
+            .forEach(option => select.add(new Option(option.text, option.value)));
+
+        if (Array.from(select.options).some(option => option.value === currentValue)) {
+            select.value = currentValue;
+        }
+        updateClientDetailLink(select);
+        rebuildPlanOptions(select.value);
+        updateRecentTransactions(select.value);
+    });
+
+    select.addEventListener('change', () => {
+        updateClientDetailLink(select);
+        rebuildPlanOptions(select.value);
+        updateRecentTransactions(select.value);
+    });
+    updateClientDetailLink(select);
+    rebuildPlanOptions(select.value);
+    updateRecentTransactions(select.value);
+});
+
+if (planSelect) {
+    planSelect.addEventListener('change', updatePlanTransactionFields);
+    updatePlanTransactionFields();
+}
+
+document.querySelectorAll('input[name="operation"]').forEach(input => {
+    input.addEventListener('change', () => {
+        updateWithdrawalAuthPanel();
+        updatePlanTransactionFields();
+    });
+});
+updateWithdrawalAuthPanel();
+
+if (biometricWithdrawalButton) {
+    biometricWithdrawalButton.addEventListener('click', async () => {
+        const clientSelect = document.querySelector('.client-search-dropdown');
+        const clientId = clientSelect ? clientSelect.value : '';
+        if (!clientId) {
+            setWithdrawalStatus('Chwazi kliyan an avan ou mande li mete dwèt li.', 'error');
+            return;
+        }
+        if (!window.PublicKeyCredential || !navigator.credentials) {
+            setWithdrawalStatus('Biometric lan pa disponib sou aparèy sa a.', 'error');
+            return;
+        }
+        try {
+            biometricWithdrawalButton.disabled = true;
+            setWithdrawalStatus('Mande kliyan an mete dwèt li sou biometric lan...', '');
+            const csrf = transactionForm.querySelector('[name=csrfmiddlewaretoken]').value;
+            const beginUrl = withdrawalAuthPanel.dataset.bioBeginUrl.replace('/0/', `/${clientId}/`);
+            const completeUrl = withdrawalAuthPanel.dataset.bioCompleteUrl.replace('/0/', `/${clientId}/`);
+            let response = await fetch(beginUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'},
+            });
+            let data = await response.json();
+            if (!response.ok || !data.ok) throw new Error(data.error || 'Preparation empreinte impossible.');
+            const credential = await navigator.credentials.get({publicKey: prepareRequestOptions(data.options)});
+            if (!credential) throw new Error('Kliyan an pa valide empreinte lan.');
+            const payload = {
+                id: credential.id,
+                rawId: bufferToB64u(credential.rawId),
+                type: credential.type,
+                response: {
+                    authenticatorData: bufferToB64u(credential.response.authenticatorData),
+                    clientDataJSON: bufferToB64u(credential.response.clientDataJSON),
+                    signature: bufferToB64u(credential.response.signature),
+                    userHandle: credential.response.userHandle ? bufferToB64u(credential.response.userHandle) : null,
+                },
+                clientExtensionResults: credential.getClientExtensionResults ? credential.getClientExtensionResults() : {},
+            };
+            response = await fetch(completeUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'X-CSRFToken': csrf, 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+                body: JSON.stringify(payload),
+            });
+            data = await response.json();
+            if (!response.ok || !data.ok) throw new Error(data.error || 'Verification empreinte echwe.');
+            biometricTokenInput.value = data.token;
+            setWithdrawalStatus('Empreinte kliyan an valide. Ou ka valide retrait la.', 'success');
+        } catch (error) {
+            if (biometricTokenInput) biometricTokenInput.value = '';
+            setWithdrawalStatus(error.message || 'Verification empreinte echwe.', 'error');
+        } finally {
+            biometricWithdrawalButton.disabled = false;
+        }
+    });
+}
+
+if (transactionForm) {
+    transactionForm.addEventListener('submit', event => {
+        if (selectedOperation() !== 'debit') return;
+        const hasSecret = secretCodeInput && secretCodeInput.value.trim();
+        const hasBio = biometricTokenInput && biometricTokenInput.value.trim();
+        if (!hasSecret && !hasBio) {
+            event.preventDefault();
+            setWithdrawalStatus('Pou retrait, kliyan an dwe mete code secret li oubyen mete dwèt li sou biometric lan.', 'error');
+        }
+    });
+}
+</script>
 {% endblock %}

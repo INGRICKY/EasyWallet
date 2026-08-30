@@ -1,169 +1,21 @@
-{% extends 'admins/base.html' %}
-{% load static %}
-
-{% block extra_css %}
-<style>
-.banner-grid {
-    display: grid;
-    grid-template-columns: minmax(320px, 420px) 1fr;
-    gap: 24px;
-}
-
-.banner-card,
-.banner-list-card {
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-    padding: 24px;
-}
-
-.banner-preview {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    border-radius: 14px;
-    background: #e2e8f0;
-}
-
-.status-pill {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.status-pill.active {
-    background: #dcfce7;
-    color: #166534;
-}
-
-.status-pill.inactive {
-    background: #fee2e2;
-    color: #991b1b;
-}
-</style>
-{% endblock %}
-
-{% block content %}
-<section id="main-content" class=" ">
-    <section class="wrapper main-wrapper" style=''>
-        <div class="page-title">
-            <div class="float-left">
-                <h1 class="title">Bannieres Home</h1>
-            </div>
-        </div>
-
-        <div class="clearfix"></div>
-
-        <div class="banner-grid">
-            <div class="banner-card">
-                <h3>{% if banner_to_edit %}Modifier la banniere{% else %}Nouvelle banniere{% endif %}</h3>
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    {% if banner_to_edit %}
-                        <input type="hidden" name="banner_id" value="{{ banner_to_edit.id }}">
-                    {% endif %}
-
-                    <div class="form-group">
-                        <label>Titre</label>
-                        {{ form.title }}
-                    </div>
-                    <div class="form-group">
-                        <label>Sous-titre</label>
-                        {{ form.subtitle }}
-                    </div>
-                    <div class="form-group">
-                        <label>Description</label>
-                        {{ form.description }}
-                    </div>
-                    <div class="form-group">
-                        <label>Image</label>
-                        {{ form.image }}
-                    </div>
-                    <div class="form-group">
-                        <label>Bouton principal</label>
-                        {{ form.primary_button_label }}
-                    </div>
-                    <div class="form-group">
-                        <label>URL bouton principal</label>
-                        {{ form.primary_button_url }}
-                    </div>
-                    <div class="form-group">
-                        <label>Bouton secondaire</label>
-                        {{ form.secondary_button_label }}
-                    </div>
-                    <div class="form-group">
-                        <label>URL bouton secondaire</label>
-                        {{ form.secondary_button_url }}
-                    </div>
-                    <div class="form-group">
-                        <label>Ordre</label>
-                        {{ form.order }}
-                    </div>
-                    <div class="form-group form-check">
-                        {{ form.is_active }}
-                        <label class="form-check-label">Banniere active</label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        {% if banner_to_edit %}Mettre a jour{% else %}Enregistrer{% endif %}
-                    </button>
-                    {% if banner_to_edit %}
-                        <a href="{% url 'manage_home_banners' %}" class="btn btn-light">Annuler</a>
-                    {% endif %}
-                </form>
-            </div>
-
-            <div class="banner-list-card">
-                <h3>Slides disponibles</h3>
-                <div class="table-responsive">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Ordre</th>
-                                <th>Preview</th>
-                                <th>Titre</th>
-                                <th>Statut</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for banner in banners %}
-                                <tr>
-                                    <td>{{ banner.order }}</td>
-                                    <td>
-                                        {% if banner.image %}
-                                            <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="banner-preview">
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <strong>{{ banner.title }}</strong><br>
-                                        <small class="text-muted">{{ banner.subtitle }}</small>
-                                    </td>
-                                    <td>
-                                        <span class="status-pill {% if banner.is_active %}active{% else %}inactive{% endif %}">
-                                            {% if banner.is_active %}Active{% else %}Inactive{% endif %}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <a href="{% url 'manage_home_banners' %}?edit={{ banner.id }}" class="btn btn-sm btn-primary">Modifier</a>
-                                        <form method="post" action="{% url 'delete_home_banner' banner.id %}" style="display:inline;">
-                                            {% csrf_token %}
-                                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            {% empty %}
-                                <tr>
-                                    <td colspan="5" class="text-center">Aucune banniere enregistree.</td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </section>
-</section>
+{% extends 'admins/base.html' %}{% load static %}
+{% block extra_css %}<style>
+.banner-pro{--p:var(--app-primary,#d8a933);--surface:var(--app-surface,#fff);--border:var(--app-border,#e5e7eb);--muted:var(--app-muted,#6b7280)}.head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.head h1{margin:0;font-size:clamp(24px,3vw,34px);font-weight:800}.sub{color:var(--muted);margin:5px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel,.slide{background:var(--surface);border:1px solid var(--border);border-radius:16px}.stat{padding:16px}.stat small{color:var(--muted);font-weight:700}.stat strong{display:block;font-size:25px}.workspace{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);gap:18px}.panel{padding:18px}.tabs{display:flex;overflow:auto;gap:5px;border-bottom:1px solid var(--border);margin-bottom:15px}.tab{border:0;background:transparent;padding:10px 12px;font-weight:700;white-space:nowrap;border-bottom:3px solid transparent}.tab.active{color:var(--p);border-color:var(--p)}.pane{display:none}.pane.active{display:block}.field{margin-bottom:13px}.field label{display:block;font-weight:700;margin-bottom:5px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.switchline{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--border);border-radius:11px}.btn-pro{min-height:40px;border-radius:10px;padding:9px 13px;font-weight:700;border:1px solid var(--border);background:transparent}.btn-pro.primary{background:var(--p);border-color:var(--p);color:#111}.actions{display:flex;gap:8px;flex-wrap:wrap}.preview-shell{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#111;position:relative;aspect-ratio:16/7}.preview-shell img{width:100%;height:100%;object-fit:cover}.preview-empty{height:100%;display:grid;place-items:center;color:#aaa}.preview-copy{position:absolute;inset:auto 18px 16px 18px;color:#fff;text-shadow:0 2px 12px #000}.preview-copy h3{margin:0 0 3px}.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:9px;align-items:end;margin-bottom:14px}.slides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.slide{overflow:hidden}.slide-media{aspect-ratio:16/7;background:#111}.slide-media img{width:100%;height:100%;object-fit:cover}.slide-body{padding:13px}.slide-head{display:flex;justify-content:space-between;gap:8px}.slide h3{font-size:16px;margin:0}.pill{padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800}.pill.live{background:#dcfce7;color:#166534}.pill.scheduled{background:#fef3c7;color:#92400e}.pill.expired,.pill.inactive{background:#f3f4f6;color:#6b7280}.meta{font-size:12px;color:var(--muted);margin-top:4px}.slide .actions{margin-top:11px}.danger{color:#b91c1c}.form-errors{color:#b91c1c}
+@media(max-width:1150px){.workspace{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,1fr)}}@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.slides,.filters,.grid2{grid-template-columns:1fr}.panel{padding:14px}.head{display:block}.actions .btn-pro{flex:1}}
+</style>{% endblock %}
+{% block content %}<section id="main-content"><section class="wrapper main-wrapper banner-pro">
+<div class="head"><div><h1>Bannières Home</h1><p class="sub">Pilotez les visuels desktop/mobile, les CTA, l'ordre et la programmation depuis un gestionnaire unique.</p></div><a href="{% url 'manage_home_banners' %}" class="btn-pro primary">+ Nouvelle bannière</a></div>
+<div class="stats"><div class="stat"><small>Total</small><strong>{{ banner_stats.total }}</strong></div><div class="stat"><small>En ligne</small><strong>{{ banner_stats.live }}</strong></div><div class="stat"><small>Planifiées</small><strong>{{ banner_stats.scheduled }}</strong></div><div class="stat"><small>Expirées</small><strong>{{ banner_stats.expired }}</strong></div></div>
+<div class="workspace"><div class="panel"><h2 style="margin-top:0">{% if banner_to_edit %}Modifier la bannière{% else %}Créer une bannière{% endif %}</h2><form method="post" enctype="multipart/form-data" id="bannerForm">{% csrf_token %}<input type="hidden" name="action" value="save">{% if banner_to_edit %}<input type="hidden" name="banner_id" value="{{ banner_to_edit.id }}">{% endif %}<div class="form-errors">{{ form.non_field_errors }}</div>
+<div class="tabs"><button type="button" class="tab active" data-tab="content">Contenu</button><button type="button" class="tab" data-tab="media">Médias</button><button type="button" class="tab" data-tab="cta">Actions</button><button type="button" class="tab" data-tab="schedule">Publication</button></div>
+<div class="pane active" data-pane="content"><div class="field"><label>Titre</label>{{ form.title }}{{ form.title.errors }}</div><div class="field"><label>Sous-titre</label>{{ form.subtitle }}</div><div class="field"><label>Description</label>{{ form.description }}</div></div>
+<div class="pane" data-pane="media"><div class="field"><label>Image desktop</label>{{ form.image }}{{ form.image.errors }}<small class="sub">Format paysage recommandé.</small></div><div class="field"><label>Image mobile</label>{{ form.mobile_image }}<small class="sub">Version verticale ou recadrée pour téléphone.</small></div><div class="field"><label>Texte alternatif</label>{{ form.image_alt }}</div></div>
+<div class="pane" data-pane="cta"><div class="grid2"><div class="field"><label>Bouton principal</label>{{ form.primary_button_label }}</div><div class="field"><label>URL principale</label>{{ form.primary_button_url }}</div><div class="field"><label>Bouton secondaire</label>{{ form.secondary_button_label }}</div><div class="field"><label>URL secondaire</label>{{ form.secondary_button_url }}</div></div></div>
+<div class="pane" data-pane="schedule"><div class="grid2"><div class="field"><label>Ordre</label>{{ form.order }}</div><div></div><div class="field"><label>Début publication</label>{{ form.publish_from }}</div><div class="field"><label>Fin publication</label>{{ form.publish_until }}</div></div><div class="switchline">{{ form.is_active }}<div><strong>Bannière active</strong><div class="meta">La programmation reste respectée même si cette option est active.</div></div></div></div>
+<div class="actions" style="margin-top:16px"><button class="btn-pro primary" type="submit">{% if banner_to_edit %}Enregistrer{% else %}Créer la bannière{% endif %}</button>{% if banner_to_edit %}<a class="btn-pro" href="{% url 'manage_home_banners' %}">Annuler</a>{% endif %}</div></form>
+<h3 style="margin-top:22px">Aperçu</h3><div class="preview-shell" id="livePreview">{% if banner_to_edit and banner_to_edit.image %}<img id="previewImg" src="{{ banner_to_edit.image.url }}" alt=""><div class="preview-empty" id="previewEmpty" hidden>Aperçu de l'image</div>{% else %}<img id="previewImg" alt="" hidden><div class="preview-empty" id="previewEmpty">Sélectionnez une image</div>{% endif %}<div class="preview-copy"><h3 id="previewTitle">{% if banner_to_edit %}{{ banner_to_edit.title }}{% else %}Titre de la bannière{% endif %}</h3><div id="previewSubtitle">{% if banner_to_edit %}{{ banner_to_edit.subtitle }}{% endif %}</div></div></div></div>
+<div class="panel"><div class="head"><div><h2 style="margin:0">Bibliothèque</h2><p class="sub">Dupliquez pour créer une variante sans toucher à la bannière en production.</p></div></div><form method="get" class="filters"><div class="field"><label>Recherche</label><input class="form-control" name="search" value="{{ request.GET.search }}" placeholder="Titre ou contenu"></div><div class="field"><label>Statut</label><select class="form-control" name="status"><option value="">Tous</option><option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Actives</option><option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactives</option></select></div><div class="field"><label>Du</label><input class="form-control" type="date" name="start_date" value="{{ request.GET.start_date }}"></div><div class="field"><label>Au</label><input class="form-control" type="date" name="end_date" value="{{ request.GET.end_date }}"></div><button class="btn-pro primary">Filtrer</button></form>
+<div class="slides">{% for banner in banners %}<article class="slide"><div class="slide-media">{% if banner.image %}<img src="{{ banner.image.url }}" alt="{{ banner.image_alt|default:banner.title }}">{% endif %}</div><div class="slide-body"><div class="slide-head"><div><h3>{{ banner.title }}</h3><div class="meta">Ordre {{ banner.order }} · {{ banner.updated_at|date:'d/m/Y H:i' }}</div></div><span class="pill {{ banner.publication_status }}">{{ banner.publication_status|capfirst }}</span></div><div class="meta">{{ banner.subtitle|truncatechars:80 }}</div><div class="actions"><a class="btn-pro" href="?edit={{ banner.id }}">Modifier</a><form method="post">{% csrf_token %}<input type="hidden" name="action" value="duplicate"><input type="hidden" name="action_banner_id" value="{{ banner.id }}"><button class="btn-pro">Dupliquer</button></form><form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="action_banner_id" value="{{ banner.id }}"><button class="btn-pro">{% if banner.is_active %}Désactiver{% else %}Activer{% endif %}</button></form><form method="post" action="{% url 'delete_home_banner' banner.id %}" onsubmit="return confirm('Supprimer définitivement cette bannière ?');">{% csrf_token %}<button class="btn-pro danger">Supprimer</button></form></div></div></article>{% empty %}<p>Aucune bannière trouvée.</p>{% endfor %}</div></div></div>
+</section></section>
+<script>(function(){const r=document.querySelector('.banner-pro');if(!r)return;r.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{r.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));r.querySelectorAll('.pane').forEach(p=>p.classList.toggle('active',p.dataset.pane===b.dataset.tab));}));const title=document.getElementById('id_title'),sub=document.getElementById('id_subtitle'),img=document.getElementById('id_image'),pt=document.getElementById('previewTitle'),ps=document.getElementById('previewSubtitle'),pi=document.getElementById('previewImg'),pe=document.getElementById('previewEmpty');if(title)title.addEventListener('input',()=>pt.textContent=title.value||'Titre de la bannière');if(sub)sub.addEventListener('input',()=>ps.textContent=sub.value);if(img)img.addEventListener('change',()=>{const f=img.files&&img.files[0];if(!f)return;pi.src=URL.createObjectURL(f);pi.hidden=false;pe.hidden=true;});})();</script>
 {% endblock %}

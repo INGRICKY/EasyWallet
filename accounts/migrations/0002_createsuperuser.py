@@ -8,6 +8,11 @@ def generate_superuser(apps, schema_editor):
     USERNAME = settings.ADMIN_USER
     PASSWORD = settings.ADMIN_PASSWORD
 
+    # Never create a privileged account from hard-coded/default credentials.
+    if not USERNAME or not PASSWORD:
+        logger.info("ADMIN_USER/ADMIN_PASSWORD not configured; skipping bootstrap superuser")
+        return
+
     user_model = apps.get_model("accounts", "User")
 
     if not user_model.objects.filter(email=USERNAME).exists():

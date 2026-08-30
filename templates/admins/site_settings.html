@@ -4,16 +4,33 @@
 {% block content %}
 <section id="main-content">
     <section class="wrapper main-wrapper">
+        <div class="settings-binder" data-settings-binder>
+            <div class="settings-binder__tabs" role="tablist" aria-label="Classeur des paramètres">
+                <button type="button" class="settings-binder__tab is-active" role="tab" aria-selected="true" data-settings-tab="general">
+                    <i class="fa fa-sliders"></i><span>Général</span>
+                </button>
+                <button type="button" class="settings-binder__tab" role="tab" aria-selected="false" data-settings-tab="theme">
+                    <i class="fa fa-moon-o"></i><span>Thème</span>
+                </button>
+                <button type="button" class="settings-binder__tab" role="tab" aria-selected="false" data-settings-tab="roles">
+                    <i class="fa fa-users"></i><span>Rôles</span>
+                </button>
+                <button type="button" class="settings-binder__tab" role="tab" aria-selected="false" data-settings-tab="access">
+                    <i class="fa fa-shield"></i><span>Droits d'accès</span>
+                </button>
+            </div>
+            <div class="settings-binder__body">
         <div class="banner-grid">
-            <div class="app-card">
+            <div class="app-card settings-binder__panel is-active" data-settings-panel="general" role="tabpanel">
                 <h1 style="margin-top: 0;">Parametres du site</h1>
-                <p class="app-muted">Marque, documents publics, theme TF et regles generales.</p>
+                <p class="app-muted">Marque, guide commun, politiques séparées, thème TF et règles générales.</p>
 
                 <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="site_settings">
                     <div class="grid-form">
                         {% for field in site_form %}
+                        {% if field.name != "appearance_mode" %}
                         <div class="field-group">
                             <label for="{{ field.id_for_label }}">
                                 {% if field.name == "site_name" %}{{ field.label }}
@@ -28,12 +45,15 @@
                                 {% elif field.name == "appearance_mode" %}{{ field.label }}
                                 {% elif field.name == "withdrawals_allowed_after_days" %}{{ field.label }}
                                 {% elif field.name == "help_document" %}{{ field.label }}
-                                {% elif field.name == "policy_document" %}{{ field.label }}
+                                {% elif field.name == "policy_client_document" %}{{ field.label }}
+                                {% elif field.name == "policy_agent_document" %}{{ field.label }}
+                                {% elif field.name == "policy_admin_document" %}{{ field.label }}
                                 {% else %}{{ field.label }}{% endif %}
                             </label>
                             {{ field }}
                             {% if field.errors %}{{ field.errors }}{% endif %}
                         </div>
+                        {% endif %}
                         {% endfor %}
                     </div>
                     <div class="app-actions" style="margin-top: 18px;">
@@ -45,7 +65,46 @@
                 </form>
             </div>
 
-            <div class="app-card">
+            <div class="app-card settings-binder__panel" data-settings-panel="theme" role="tabpanel" hidden>
+                <div class="theme-settings-head">
+                    <div>
+                        <span class="theme-settings-kicker">APPARENCE</span>
+                        <h2>Thème EasyWallet</h2>
+                        <p class="app-muted">Choisissez une apparence cohérente pour l'interface. Le mode sombre est conçu pour rester lisible pendant de longues sessions de travail.</p>
+                    </div>
+                    <span class="theme-current-pill"><i class="fa fa-adjust"></i> Actuel : {% if site_settings.appearance_mode == 'dark' %}Sombre{% else %}Clair{% endif %}</span>
+                </div>
+                <form method="post" class="theme-mode-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="appearance_settings">
+                    <div class="theme-mode-grid">
+                        <label class="theme-mode-card {% if site_settings.appearance_mode == 'dark' %}is-selected{% endif %}">
+                            <input type="radio" name="appearance_mode" value="dark" {% if site_settings.appearance_mode == 'dark' %}checked{% endif %}>
+                            <span class="theme-preview theme-preview--dark" aria-hidden="true">
+                                <span class="theme-preview__sidebar"></span><span class="theme-preview__topbar"></span>
+                                <span class="theme-preview__card one"></span><span class="theme-preview__card two"></span>
+                                <span class="theme-preview__line"></span><span class="theme-preview__accent"></span>
+                            </span>
+                            <span class="theme-mode-copy"><strong>TF Sombre</strong><small>Charbon profond, surfaces hiérarchisées et accent or maîtrisé.</small></span>
+                            <span class="theme-mode-check"><i class="fa fa-check"></i></span>
+                        </label>
+                        <label class="theme-mode-card {% if site_settings.appearance_mode == 'light' %}is-selected{% endif %}">
+                            <input type="radio" name="appearance_mode" value="light" {% if site_settings.appearance_mode == 'light' %}checked{% endif %}>
+                            <span class="theme-preview theme-preview--light" aria-hidden="true">
+                                <span class="theme-preview__sidebar"></span><span class="theme-preview__topbar"></span>
+                                <span class="theme-preview__card one"></span><span class="theme-preview__card two"></span>
+                                <span class="theme-preview__line"></span><span class="theme-preview__accent"></span>
+                            </span>
+                            <span class="theme-mode-copy"><strong>TF Clair</strong><small>Fond ivoire doux, cartes nettes et contraste confortable.</small></span>
+                            <span class="theme-mode-check"><i class="fa fa-check"></i></span>
+                        </label>
+                    </div>
+                    <div class="theme-settings-note"><i class="fa fa-info-circle"></i><span>Les préférences personnelles d'un utilisateur peuvent remplacer le thème global depuis son profil.</span></div>
+                    <div class="app-actions theme-save-row"><button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Enregistrer le thème</button></div>
+                </form>
+            </div>
+
+            <div class="app-card settings-binder__panel" data-settings-panel="roles" role="tabpanel" hidden>
                 <h2 style="margin-top: 0;">Controle des roles</h2>
                 <p class="app-muted">
                     {% if can_manage_roles %}
@@ -122,7 +181,7 @@
                 </div>
             </div>
 
-            <div class="app-card app-card--wide">
+            <div class="app-card app-card--wide settings-binder__panel" data-settings-panel="access" role="tabpanel" hidden>
                 <h2 style="margin-top: 0;">Droits d'acces</h2>
                 <p class="app-muted">
                     L'admin peut bloquer ou debloquer un utilisateur et cocher exactement les sections visibles dans son espace de travail.
@@ -255,10 +314,72 @@
                 </div>
             </div>
         </div>
+            </div>
+        </div>
     </section>
 </section>
 
 <style>
+.settings-binder {
+    width: 100%;
+    margin: 0 auto;
+}
+.settings-binder__tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 0 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.settings-binder__tabs::-webkit-scrollbar { display: none; }
+.settings-binder__tab {
+    min-height: 46px;
+    padding: 10px 18px;
+    border: 1px solid rgba(15,23,42,.12);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    background: rgba(248,250,252,.82);
+    color: #64748b;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.settings-binder__tab i { margin-right: 7px; }
+.settings-binder__tab:hover { color: #0f172a; background: #fff; }
+.settings-binder__tab.is-active {
+    position: relative;
+    z-index: 2;
+    background: #fff;
+    color: var(--primary-color, #c99112);
+    transform: translateY(1px);
+}
+.settings-binder__body {
+    position: relative;
+    border: 1px solid rgba(15,23,42,.12);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 14px 36px rgba(15,23,42,.06);
+    overflow: hidden;
+}
+.settings-binder__body .banner-grid { display: block; }
+.settings-binder__panel {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+.settings-binder__panel[hidden] { display: none !important; }
+@media (max-width: 767px) {
+    .settings-binder__tabs { padding: 0 6px; gap: 4px; }
+    .settings-binder__tab { min-height: 42px; padding: 9px 12px; font-size: 13px; }
+    .settings-binder__tab i { margin-right: 5px; }
+    .settings-binder__body { border-radius: 14px; }
+}
+
 .app-card--wide {
     grid-column: 1 / -1;
 }
@@ -468,6 +589,32 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const binderTabs = Array.from(document.querySelectorAll('[data-settings-tab]'));
+    const binderPanels = Array.from(document.querySelectorAll('[data-settings-panel]'));
+
+    function openSettingsTab(name, updateHash) {
+        if (!binderTabs.length || !binderPanels.length) return;
+        binderTabs.forEach(function (tab) {
+            const active = tab.dataset.settingsTab === name;
+            tab.classList.toggle('is-active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        binderPanels.forEach(function (panel) {
+            const active = panel.dataset.settingsPanel === name;
+            panel.hidden = !active;
+            panel.classList.toggle('is-active', active);
+        });
+        if (updateHash && window.history && history.replaceState) {
+            history.replaceState(null, '', '#' + name);
+        }
+    }
+
+    binderTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () { openSettingsTab(tab.dataset.settingsTab, true); });
+    });
+    const requestedTab = (window.location.hash || '').replace('#', '');
+    openSettingsTab(['general', 'roles', 'access'].indexOf(requestedTab) !== -1 ? requestedTab : 'general', false);
+
     const roleItems = Array.from(document.querySelectorAll('[data-role-item]'));
     const roleSearchInput = document.querySelector('[data-role-filter-search]');
     const roleTypeSelect = document.querySelector('[data-role-filter-type]');
@@ -587,5 +734,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     applyFilters();
 });
+</script>
+
+<style>
+.theme-settings-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:24px}.theme-settings-head h2{margin:4px 0 6px}.theme-settings-kicker{font-size:11px;font-weight:900;letter-spacing:.16em;color:var(--brand-primary)}.theme-current-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border-soft);border-radius:999px;background:rgba(var(--brand-primary-rgb),.08);font-size:12px;font-weight:800;white-space:nowrap}.theme-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.theme-mode-card{position:relative;display:grid;grid-template-columns:160px minmax(0,1fr) 28px;gap:18px;align-items:center;padding:16px;border:1px solid var(--border-soft);border-radius:18px;background:var(--surface-card);cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}.theme-mode-card:hover{transform:translateY(-1px);border-color:rgba(var(--brand-primary-rgb),.5)}.theme-mode-card.is-selected{border-color:var(--brand-primary);box-shadow:0 0 0 3px rgba(var(--brand-primary-rgb),.10)}.theme-mode-card>input{position:absolute;opacity:0;pointer-events:none}.theme-preview{position:relative;display:block;height:104px;border-radius:13px;overflow:hidden;border:1px solid rgba(127,127,127,.22)}.theme-preview--dark{background:#0b0d0c}.theme-preview--light{background:#f5f3ec}.theme-preview__sidebar{position:absolute;inset:0 auto 0 0;width:27%;background:#070806}.theme-preview--light .theme-preview__sidebar{background:#fff}.theme-preview__topbar{position:absolute;left:27%;right:0;top:0;height:22%;background:#151816;border-bottom:1px solid rgba(216,169,51,.18)}.theme-preview--light .theme-preview__topbar{background:#fff;border-color:#e3dfd3}.theme-preview__card{position:absolute;top:35%;height:42%;border-radius:7px;background:#171a18;border:1px solid rgba(216,169,51,.12)}.theme-preview--light .theme-preview__card{background:#fff;border-color:#e3dfd3}.theme-preview__card.one{left:35%;width:25%}.theme-preview__card.two{left:65%;width:25%}.theme-preview__line{position:absolute;left:35%;right:10%;bottom:12%;height:5px;border-radius:99px;background:rgba(127,127,127,.25)}.theme-preview__accent{position:absolute;left:6%;top:12%;width:14%;height:8px;border-radius:99px;background:#d8a933}.theme-mode-copy{display:flex;flex-direction:column;gap:5px;min-width:0}.theme-mode-copy strong{font-size:16px}.theme-mode-copy small{color:var(--muted-text-color)!important;line-height:1.45}.theme-mode-check{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--border-soft);color:transparent}.theme-mode-card.is-selected .theme-mode-check{background:var(--brand-primary);border-color:var(--brand-primary);color:#11120f}.theme-settings-note{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:12px;background:rgba(var(--brand-primary-rgb),.07);border:1px solid var(--border-soft);font-size:13px;color:var(--muted-text-color)}.theme-settings-note i{color:var(--brand-primary);margin-top:2px}.theme-save-row{margin-top:18px}@media(max-width:850px){.theme-mode-grid{grid-template-columns:1fr}.theme-settings-head{flex-direction:column}.theme-mode-card{grid-template-columns:130px minmax(0,1fr) 28px}}@media(max-width:520px){.theme-mode-card{grid-template-columns:1fr 28px}.theme-preview{grid-column:1/-1}.theme-mode-copy{grid-column:1}.theme-mode-check{grid-column:2;grid-row:2}}
+</style>
+<script>
+(function(){document.querySelectorAll('.theme-mode-card input[type="radio"]').forEach(function(input){input.addEventListener('change',function(){document.querySelectorAll('.theme-mode-card').forEach(function(card){card.classList.remove('is-selected')});if(input.checked)input.closest('.theme-mode-card').classList.add('is-selected')})})})();
 </script>
 {% endblock %}

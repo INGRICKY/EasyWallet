@@ -1,5 +1,7 @@
+from django.db.models import Q
+
 from accounts.models import ChatMessage, ProfileType
-from savings.models import Pocket, PocketAdmin
+from savings.models import PassbookPrintedEntry, Pocket, PocketAdmin, Status, TansactionType, Transaction
 
 from .models import SiteSettings
 
@@ -42,6 +44,11 @@ def global_site_context(request):
         "theme_palette": theme_palette,
         "accessible_sections": accessible_sections,
         "chat_unread_count": 0,
+        "topbar_chat_preview": [],
+        "topbar_notifications_preview": [],
+        "topbar_documents_preview": [],
+        "topbar_print_preview": [],
+        "topbar_print_count": 0,
         "admin_pocket_amount": 0,
         "agent_pocket_amount": 0,
     }
@@ -53,6 +60,56 @@ def global_site_context(request):
         recipient=user,
         is_read=False,
     ).count()
+    context["topbar_chat_preview"] = ChatMessage.objects.select_related("sender").filter(
+        recipient=user,
+        is_read=False,
+    ).order_by("-created_at", "-pk")[:4]
+
+    pending_notifications = Transaction.objects.select_related("user", "sender", "recipient").filter(
+        status__in=[Status.PENDING, Status.WAITING_VALIDATION],
+    )
+    if getattr(profile, "type", None) not in {ProfileType.ADMIN, ProfileType.SUPERADMIN}:
+        pending_notifications = pending_notifications.filter(
+            Q(user=user)
+            | Q(sender=user)
+            | Q(recipient=user)
+            | Q(meta_data__withdrawal_dict__user=user.pk)
+            | Q(meta_data__transfer_dict__send_user=user.pk)
+            | Q(meta_data__transfer_dict__receive_user=user.pk)
+        )
+    context["topbar_notifications_preview"] = pending_notifications.order_by("-created_at", "-pk")[:4]
+
+    documents_preview = []
+    if site_settings.help_document:
+        documents_preview.append({"label": "Guide d’utilisation", "url": site_settings.help_document.url})
+
+    profile_type = getattr(profile, "type", None)
+    policy_document = None
+    policy_label = None
+    if profile_type == ProfileType.USER:
+        policy_document = site_settings.policy_client_document
+        policy_label = "Politique client"
+    elif profile_type == ProfileType.AGENT:
+        policy_document = site_settings.policy_agent_document
+        policy_label = "Politique agent / employé"
+    elif profile_type in {ProfileType.ADMIN, ProfileType.SUPERADMIN}:
+        policy_document = site_settings.policy_admin_document
+        policy_label = "Politique administration"
+
+    if policy_document:
+        documents_preview.append({"label": policy_label, "url": policy_document.url})
+    context["topbar_documents_preview"] = documents_preview
+
+    printed_entries = PassbookPrintedEntry.objects.select_related(
+        "plan",
+        "plan__user",
+        "transaction",
+        "printed_by",
+    )
+    if getattr(profile, "type", None) not in {ProfileType.ADMIN, ProfileType.SUPERADMIN}:
+        printed_entries = printed_entries.filter(plan__user=user)
+    context["topbar_print_count"] = printed_entries.count()
+    context["topbar_print_preview"] = printed_entries.order_by("-printed_at", "-pk")[:4]
 
     profile = getattr(user, "profile", None)
     profile_type = getattr(profile, "type", None)

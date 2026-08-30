@@ -10,12 +10,12 @@ import json
 User = get_user_model()
 from django.db import transaction
 from django.db.models import Q
-from datetime import timedelta
+from datetime import datetime, timedelta
 from .models import (
     PocketAdmin, Pocket, SavingPlans, Deposit,
     Withdrawal, Transfer, Transaction, TansactionType, Status, SavingAccount, UserFee,
     PlanConfiguration, PayrollEntry, PayrollEventType, PayrollRole, credit_admin_pocket,
-    get_or_create_system_admin_pocket
+    get_or_create_system_admin_pocket, PassbookPrintedEntry, PassbookPrinterSettings
 )
 from .forms import (
     PocketAdminForm, PocketForm, SavingPlansForm,
@@ -296,10 +296,14 @@ def get_withdrawn_days(plan):
 
 
 def get_plan_day_statuses(plan):
+    plan_start = timezone.localtime(plan.start_at or plan.created_at).date()
+    plan_end = timezone.localtime(plan.end_at).date() if plan.end_at else plan_start + timedelta(days=max((plan.period or 1) - 1, 0))
+
     day_statuses = {
         day: {
             'day': day,
             'label': f'Jour {day}',
+            'date': plan_end if day == plan.period else plan_start + timedelta(days=day - 1),
             'amount': calculate_irregular_day_amount(plan.amount, day) if plan.savings_type == 'irregular' else plan.amount,
             'expected_amount': calculate_irregular_day_amount(plan.amount, day) if plan.savings_type == 'irregular' else plan.amount,
             'is_paid': False,
@@ -380,7 +384,40 @@ def get_withdrawable_paid_days(plan):
 
 
 def get_current_plan_balance(plan):
-    return sum(item['expected_amount'] for item in get_plan_day_statuses(plan) if item['is_paid'])
+    if plan.savings_type == 'irregular':
+        balance = 0.0
+        transactions = Transaction.objects.filter(
+            status=Status.COMPLETE,
+            type__in=[TansactionType.DEPOSIT, TansactionType.WITHDRAWAL, TansactionType.TRANSFER],
+        ).order_by('created_at', 'pk')
+        for transaction_obj in transactions:
+            meta_data = transaction_obj.meta_data or {}
+            if transaction_obj.type == TansactionType.DEPOSIT:
+                payload = meta_data.get('deposit_dict', {}) or {}
+                if _payload_plan_matches(payload, plan):
+                    balance += _payload_amount(payload)
+                continue
+            if transaction_obj.type == TansactionType.WITHDRAWAL:
+                payload = meta_data.get('withdrawal_dict', {}) or {}
+                if _payload_plan_matches(payload, plan):
+                    balance -= _payload_amount(payload)
+                continue
+            payload = meta_data.get('transfer_dict', {}) or {}
+            if _payload_plan_matches(payload, plan):
+                balance -= _payload_amount(payload)
+        return round(balance, 2)
+    balance = sum(item['expected_amount'] for item in get_plan_day_statuses(plan) if item['is_paid'])
+    completed_withdrawals = Transaction.objects.filter(
+        type=TansactionType.WITHDRAWAL,
+        status=Status.COMPLETE,
+    ).order_by('created_at', 'pk')
+    for transaction_obj in completed_withdrawals:
+        payload = (transaction_obj.meta_data or {}).get('withdrawal_dict', {}) or {}
+        if not payload.get('free_amount'):
+            continue
+        if _payload_plan_matches(payload, plan):
+            balance -= _payload_amount(payload)
+    return round(balance, 2)
 
 
 def get_plan_payroll_percentages(plan, event_type):
@@ -519,7 +556,7 @@ def apply_withdrawal_financial_effects(plan, pocket, user, amount):
 
 def sync_plan_balance(plan):
     current_balance = get_current_plan_balance(plan)
-    should_end = get_completed_days(plan) >= plan.period
+    should_end = False if plan.savings_type == 'irregular' else get_completed_days(plan) >= plan.period
     fields_to_update = []
 
     if plan.balance != current_balance:
@@ -703,6 +740,12 @@ def _payload_amount(payload):
 
 
 def _build_passbook_entries(plan):
+    """Construit les lignes du livret comme un carnet bancaire.
+
+    Une transaction qui couvre plusieurs jours produit une ligne par jour, dans
+    l'ordre chronologique. La date de transaction reste la date reelle de
+    paiement; la date fixee correspond a l'echeance contractuelle du jour.
+    """
     transactions = Transaction.objects.filter(
         status=Status.COMPLETE,
         type__in=[TansactionType.DEPOSIT, TansactionType.WITHDRAWAL, TansactionType.TRANSFER],
@@ -710,45 +753,148 @@ def _build_passbook_entries(plan):
 
     entries = []
     running_balance = 0.0
+    plan_start = timezone.localtime(plan.start_at or plan.created_at)
+
     for transaction_obj in transactions:
         meta_data = transaction_obj.meta_data or {}
-        label = transaction_obj.get_type_display()
-        debit = 0.0
-        credit = 0.0
+        tx_date = timezone.localtime(transaction_obj.created_at)
+        code = transaction_obj.transaction_code or transaction_obj.order_id
 
         if transaction_obj.type == TansactionType.DEPOSIT:
             payload = meta_data.get("deposit_dict", {}) or {}
             if not _payload_plan_matches(payload, plan):
                 continue
-            credit = _payload_amount(payload)
-            label = "Depot"
-        elif transaction_obj.type == TansactionType.WITHDRAWAL:
+            if plan.savings_type == 'irregular' and payload.get("free_amount"):
+                total = _payload_amount(payload)
+                running_balance += total
+                entries.append({
+                    "date": tx_date, "code": code, "label": "Depot",
+                    "fixed_date": None, "paid_day": "-", "amount": total, "balance": running_balance,
+                })
+                continue
+            target_days = _deposit_target_days_from_payload(plan, payload, 1)
+            if not target_days:
+                continue
+            total = _payload_amount(payload)
+            amounts = []
+            for day_number in target_days:
+                amount = calculate_irregular_day_amount(plan.amount, day_number) if plan.savings_type == 'irregular' else float(plan.amount)
+                amounts.append(float(amount))
+            # Preserve exact transaction total if legacy metadata differs slightly.
+            if amounts and total and abs(sum(amounts) - total) > 0.001:
+                amounts[-1] += total - sum(amounts)
+            for day_number, amount in zip(target_days, amounts):
+                running_balance += amount
+                entries.append({
+                    "date": tx_date, "code": code, "label": "Depot",
+                    "fixed_date": plan_start + timedelta(days=day_number - 1),
+                    "paid_day": f"Jour {day_number}", "amount": amount, "balance": running_balance,
+                })
+            continue
+
+        if transaction_obj.type == TansactionType.WITHDRAWAL:
             payload = meta_data.get("withdrawal_dict", {}) or {}
             if not _payload_plan_matches(payload, plan):
                 continue
-            debit = _payload_amount(payload)
-            label = "Retrait"
-        elif transaction_obj.type == TansactionType.TRANSFER:
-            payload = meta_data.get("transfer_dict", {}) or {}
-            if not _payload_plan_matches(payload, plan):
+            if payload.get("free_amount"):
+                total = _payload_amount(payload)
+                running_balance -= total
+                entries.append({
+                    "date": tx_date, "code": code, "label": "Retrait",
+                    "fixed_date": None, "paid_day": "-", "amount": -total, "balance": running_balance,
+                })
                 continue
-            debit = _payload_amount(payload)
-            receiver_label = transaction_obj.recipient_display
-            label = f"Virement vers {receiver_label}"
-        else:
+            selected_days = _coerce_days_list(payload.get('selected_days'))
+            total = _payload_amount(payload)
+            if selected_days:
+                per_day = total / len(selected_days) if selected_days else total
+                for day_number in sorted(selected_days):
+                    running_balance -= per_day
+                    entries.append({
+                        "date": tx_date, "code": code, "label": "Retrait",
+                        "fixed_date": plan_start + timedelta(days=day_number - 1),
+                        "paid_day": f"Jour {day_number}", "amount": -per_day, "balance": running_balance,
+                    })
+            else:
+                running_balance -= total
+                entries.append({"date": tx_date, "code": code, "label": "Retrait", "fixed_date": None, "paid_day": "-", "amount": -total, "balance": running_balance})
             continue
 
-        running_balance += credit - debit
-        entries.append({
-            "date": timezone.localtime(transaction_obj.created_at),
-            "code": transaction_obj.transaction_code or transaction_obj.order_id,
-            "label": label,
-            "debit": debit,
-            "credit": credit,
-            "balance": running_balance,
-        })
+        payload = meta_data.get("transfer_dict", {}) or {}
+        if not _payload_plan_matches(payload, plan):
+            continue
+        total = _payload_amount(payload)
+        running_balance -= total
+        entries.append({"date": tx_date, "code": code, "label": f"Virement vers {transaction_obj.recipient_display}", "fixed_date": None, "paid_day": "-", "amount": -total, "balance": running_balance})
 
+    # Stable physical-line identity: transaction id + index inside that transaction.
+    per_transaction_index = {}
+    for entry in entries:
+        tx_id = entry.pop("_transaction_id", None)
+        if tx_id is None:
+            # Resolve by transaction code for entries built above.
+            tx = next((t for t in transactions if (t.transaction_code or t.order_id) == entry["code"]), None)
+            tx_id = tx.pk if tx else None
+        idx = per_transaction_index.get(tx_id, 0)
+        entry["transaction_id"] = tx_id
+        entry["entry_index"] = idx
+        per_transaction_index[tx_id] = idx + 1
     return entries, running_balance
+
+
+def _passbook_print_pages(pending_entries, printed_count, rows_per_page):
+    """Split pending lines exactly as they must occupy the physical booklet pages."""
+    rows_per_page = max(1, min(int(rows_per_page or 10), 40))
+    occupied = printed_count % rows_per_page
+    first_capacity = rows_per_page - occupied if occupied else rows_per_page
+    pages, cursor = [], 0
+    capacity = first_capacity
+    page_number = (printed_count // rows_per_page) + 1
+    while cursor < len(pending_entries):
+        chunk = pending_entries[cursor:cursor + capacity]
+        pages.append({
+            "number": page_number,
+            "start_line": (occupied + 1) if not pages else 1,
+            "entries": chunk,
+        })
+        cursor += len(chunk)
+        page_number += 1
+        occupied = 0
+        capacity = rows_per_page
+    return pages
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def passbook_printer_calibration(request):
+    settings_obj, _ = PassbookPrinterSettings.objects.get_or_create(user=request.user)
+    if request.method == "POST":
+        decimal_fields = ["page_width_mm", "page_height_mm", "top_offset_mm", "left_offset_mm", "right_margin_mm", "bottom_margin_mm", "row_height_mm", "font_size_pt"]
+        try:
+            from decimal import Decimal
+            for field in decimal_fields:
+                if field in request.POST:
+                    value = Decimal(request.POST[field])
+                    if value < 0:
+                        raise ValueError
+                    setattr(settings_obj, field, value)
+            rows = int(request.POST.get("rows_per_page", settings_obj.rows_per_page))
+            if rows < 1 or rows > 40:
+                raise ValueError
+            settings_obj.rows_per_page = rows
+            settings_obj.show_print_header = request.POST.get("show_print_header") == "on"
+            settings_obj.save()
+            messages.success(request, "Calibration de l'imprimante livret enregistree.")
+            return redirect("passbook_printer_calibration")
+        except (ValueError, TypeError, ArithmeticError):
+            messages.error(request, "Valeurs de calibration invalides.")
+    page_width_mm = max(settings_obj.page_width_mm, settings_obj.page_height_mm)
+    page_height_mm = min(settings_obj.page_width_mm, settings_obj.page_height_mm)
+    return render(request, "saving_plans/passbook_calibration.html", {
+        "printer": settings_obj,
+        "page_width_mm": page_width_mm,
+        "page_height_mm": page_height_mm,
+    })
 
 
 @login_required
@@ -762,11 +908,105 @@ def saving_plan_passbook(request, pk):
         return redirect("saving_plans_list")
 
     entries, computed_balance = _build_passbook_entries(plan)
+    printed = set(PassbookPrintedEntry.objects.filter(plan=plan).values_list("transaction_id", "entry_index"))
+    for entry in entries:
+        entry["is_printed"] = (entry["transaction_id"], entry["entry_index"]) in printed
+    pending_entries = [entry for entry in entries if not entry["is_printed"]]
+    printer, _ = PassbookPrinterSettings.objects.get_or_create(user=request.user)
+    page_width_mm = max(printer.page_width_mm, printer.page_height_mm)
+    page_height_mm = min(printer.page_width_mm, printer.page_height_mm)
+    printed_count = len(entries) - len(pending_entries)
+    print_pages = _passbook_print_pages(pending_entries, printed_count, printer.rows_per_page)
     return render(request, "saving_plans/passbook.html", {
         "plan": plan,
         "entries": entries,
+        "pending_entries": pending_entries,
+        "pending_count": len(pending_entries),
         "computed_balance": computed_balance,
+        "printer": printer,
+        "page_width_mm": page_width_mm,
+        "page_height_mm": page_height_mm,
+        "print_pages": print_pages,
+        "printed_count": printed_count,
     })
+
+
+@login_required
+@require_http_methods(["POST"])
+def saving_plan_passbook_confirm_print(request, pk):
+    plan = get_object_or_404(SavingPlans, pk=pk)
+    if not _can_access_plan(request.user, plan):
+        messages.error(request, "Vous n'avez pas acces a ce livret.")
+        return redirect("saving_plans_list")
+
+    entries, _ = _build_passbook_entries(plan)
+    already = set(PassbookPrintedEntry.objects.filter(plan=plan).values_list("transaction_id", "entry_index"))
+    created = 0
+    with transaction.atomic():
+        for entry in entries:
+            key = (entry["transaction_id"], entry["entry_index"])
+            if entry["transaction_id"] and key not in already:
+                _, was_created = PassbookPrintedEntry.objects.get_or_create(
+                    plan=plan, transaction_id=entry["transaction_id"], entry_index=entry["entry_index"],
+                    defaults={"printed_by": request.user},
+                )
+                created += int(was_created)
+    messages.success(request, f"{created} nouvelle(s) ligne(s) marquee(s) comme imprimee(s).")
+    return redirect("saving_plan_passbook", pk=plan.pk)
+
+
+def _parse_history_date(value):
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return None
+
+
+@login_required
+def passbook_print_history(request):
+    search = (request.GET.get("search") or "").strip()
+    start_date = _parse_history_date(request.GET.get("start_date"))
+    end_date = _parse_history_date(request.GET.get("end_date"))
+
+    printed_entries = PassbookPrintedEntry.objects.select_related(
+        "plan",
+        "plan__user",
+        "transaction",
+        "printed_by",
+    ).order_by("-printed_at", "-pk")
+
+    if not _is_admin_like(request.user):
+        printed_entries = printed_entries.filter(plan__user=request.user)
+
+    if search:
+        printed_entries = printed_entries.filter(
+            Q(plan__user__first_name__icontains=search)
+            | Q(plan__user__last_name__icontains=search)
+            | Q(plan__user__email__icontains=search)
+            | Q(plan__user__telephone__icontains=search)
+            | Q(plan__user__nif_or_cin__icontains=search)
+            | Q(plan__plan_type__icontains=search)
+            | Q(transaction__code__icontains=search)
+        )
+    if start_date:
+        printed_entries = printed_entries.filter(printed_at__date__gte=start_date)
+    if end_date:
+        printed_entries = printed_entries.filter(printed_at__date__lte=end_date)
+
+    base_template = "admins/base.html" if _is_admin_like(request.user) else "base.html"
+    return render(
+        request,
+        "saving_plans/print_history.html",
+        {
+            "base_template": base_template,
+            "printed_entries": printed_entries[:300],
+            "printed_lines_count": printed_entries.count(),
+            "printed_plans_count": printed_entries.values("plan_id").distinct().count(),
+            "printed_transactions_count": printed_entries.values("transaction_id").distinct().count(),
+        },
+    )
 
 @login_required
 @require_http_methods(["GET", "POST"])
@@ -936,52 +1176,59 @@ def deposit_create(request):
             book_fee_paid = sync_plan_activation(plan)
             plan_total = get_plan_total_amount(plan)
             is_due_day_payment = payment_mode == 'due_day'
+            is_free_savings_deposit = plan.savings_type == 'irregular' and not is_due_day_payment
             due_days = get_due_days(plan)
             pending_days = get_pending_days(plan)
             payable_days = due_days if is_due_day_payment else pending_days
             paid_days_count = get_completed_days(plan)
             remaining_days = len(payable_days)
             total_deposited = plan.balance
-            
-            if is_due_day_payment and not due_days:
-                return JsonResponse({'error': 'Aucun jour du disponible pour ce plan.'}, status=400)
 
-            if not is_due_day_payment and not pending_days:
+            if is_free_savings_deposit:
+                payment_times = 1
+                selected_payable_days = []
+                start_day = None
+                end_day = None
+                total_deposit_amount = amount
+            elif is_due_day_payment and not due_days:
+                return JsonResponse({'error': 'Aucun jour du disponible pour ce plan.'}, status=400)
+            elif not is_due_day_payment and not pending_days:
                 if due_days:
                     return JsonResponse({'error': 'Les jours en attente de recharge sont termines. Utilisez le paiement du jour du pour regler les jours dus.'}, status=400)
                 return JsonResponse({'error': 'This plan is already completed'}, status=400)
 
-            if is_due_day_payment:
+            if is_due_day_payment and not is_free_savings_deposit:
                 payment_times = 1
             
-            if payment_times > remaining_days:
+            if not is_free_savings_deposit and payment_times > remaining_days:
                 return JsonResponse({
                     'error': f"Le nombre de jours a payer depasse les jours restants ({remaining_days})."
                 }, status=400)
 
-            selected_payable_days = payable_days[:payment_times]
-            start_day = selected_payable_days[0]['day']
-            end_day = selected_payable_days[-1]['day']
-            expected_next_amount = selected_payable_days[0]['expected_amount']
+            if not is_free_savings_deposit:
+                selected_payable_days = payable_days[:payment_times]
+                start_day = selected_payable_days[0]['day']
+                end_day = selected_payable_days[-1]['day']
+                expected_next_amount = selected_payable_days[0]['expected_amount']
 
-            if is_due_day_payment:
-                amount = expected_next_amount
+                if is_due_day_payment:
+                    amount = expected_next_amount
 
-            if plan.savings_type == 'irregular' and amount != expected_next_amount:
-                return JsonResponse({
-                    'error': f"Montant invalide pour le prochain jour a regler ({start_day}). Le montant attendu est {expected_next_amount} HTG."
-                }, status=400)
+                if plan.savings_type == 'irregular' and amount != expected_next_amount:
+                    return JsonResponse({
+                        'error': f"Montant invalide pour le prochain jour a regler ({start_day}). Le montant attendu est {expected_next_amount} HTG."
+                    }, status=400)
 
-            total_deposit_amount = sum(item['expected_amount'] for item in selected_payable_days) if (plan.savings_type == 'irregular' or is_due_day_payment) else amount * payment_times
+                total_deposit_amount = sum(item['expected_amount'] for item in selected_payable_days) if (plan.savings_type == 'irregular' or is_due_day_payment) else amount * payment_times
 
             remaining_amount = plan_total - total_deposited
             
-            if total_deposit_amount > remaining_amount:
+            if not is_free_savings_deposit and total_deposit_amount > remaining_amount:
                 return JsonResponse({
                     'error': f'Total deposit ({total_deposit_amount} HTG) exceeds remaining amount ({remaining_amount} HTG)'
                 }, status=400)
             
-            if not plan.is_active and not book_fee_paid:
+            if not is_free_savings_deposit and not plan.is_active and not book_fee_paid:
                 return JsonResponse({'error': 'Book payment is required before recharging this plan'}, status=400)
             
             # Get pocket
@@ -1020,6 +1267,7 @@ def deposit_create(request):
             deposit_dict['start_day'] = start_day
             deposit_dict['end_day'] = end_day
             deposit_dict['target_days'] = [item['day'] for item in selected_payable_days]
+            deposit_dict['free_amount'] = is_free_savings_deposit
             deposit_dict['paid_days_before'] = paid_days_count
             deposit_dict['payment_mode'] = payment_mode
             deposit_dict['payment_mode_label'] = 'Paiement jour du' if is_due_day_payment else 'Recharge'
@@ -1041,7 +1289,7 @@ def deposit_create(request):
                 "Depot enregistre",
                 actor=request.user,
                 details=(
-                    f"{'1 jour du regle' if is_due_day_payment else f'{payment_times} jour(s) regle(s)'} "
+                    f"{'Depot libre' if is_free_savings_deposit else ('1 jour du regle' if is_due_day_payment else f'{payment_times} jour(s) regle(s)')} "
                     f"pour {plan.user.get_full_name() or plan.user.email}."
                 ),
             )
@@ -1288,9 +1536,9 @@ def api_plan_detail(request, plan_id):
             'easywallet_to_gourde_rate': plan.easywallet_to_gourde_rate,
             'is_active': plan.is_active,
             'is_end': plan.is_end,
-            'created_at': plan.created_at.isoformat(),
-            'start_at': plan.start_at.isoformat() if plan.start_at else None,
-            'end_at': plan.end_at.isoformat() if plan.end_at else None,
+            'created_at': timezone.localtime(plan.created_at).isoformat(),
+            'start_at': timezone.localtime(plan.start_at).isoformat() if plan.start_at else None,
+            'end_at': timezone.localtime(plan.end_at).isoformat() if plan.end_at else None,
         }
         return JsonResponse(plan_data)
     except SavingPlans.DoesNotExist:
@@ -1314,7 +1562,7 @@ def api_plan_deposits(request, plan_id):
                 'amount': deposit.amount,
                 'payment_times': deposit.payment_times,
                 'total_amount': deposit.amount * deposit.payment_times,
-                'created_at': deposit.created_at.strftime('%Y-%m-%d %H:%M'),
+                'created_at': timezone.localtime(deposit.created_at).strftime('%Y-%m-%d %H:%M'),
             })
         
         return JsonResponse(deposits_data, safe=False)
@@ -1387,11 +1635,11 @@ def withdrawal_create(request):
             })
 
         try:
-            expected_secret_code = str(getattr(request.user.user_code, 'secret_code', '') or '').strip()
+            user_code = request.user.user_code
         except Exception:
-            expected_secret_code = ''
+            user_code = None
 
-        if not submitted_secret_code or submitted_secret_code != expected_secret_code:
+        if not submitted_secret_code or user_code is None or not user_code.check_secret_code(submitted_secret_code):
             return render(request, 'user-account/withdrawal_request.html', {
                 'my_plans': my_plans,
                 'error_message': "Code secret incorrect.",
@@ -1563,4 +1811,3 @@ def transfer_delete(request, pk):
         transfer.delete()
         return redirect('transfer_list')
     return render(request, 'transfer/confirm_delete.html', {'object': transfer})  
-

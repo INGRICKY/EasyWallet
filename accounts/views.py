@@ -6,13 +6,18 @@ from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from datetime import datetime
+from collections.abc import Mapping
+from enum import Enum
 import json
 
 from savings.models import (
     AgentPayroll,
     Deposit,
     Pocket,
+    PayrollEntry,
+    PayrollRole,
     SavingAccount,
     SavingPlans,
     Status,
@@ -43,10 +48,8 @@ def profile(request):
         user=user,
         defaults={"type": ProfileType.USER},
     )
-    try:
-        secret_code = user.user_code.secret_code
-    except ObjectDoesNotExist:
-        secret_code = None
+    # Never expose the stored transaction PIN (hashed or legacy).
+    secret_code = None
 
     if request.method == "POST":
         action = request.POST.get("action")
@@ -292,15 +295,15 @@ def notifications_view(request):
         form = UserCodeForm(request.POST)
         submitted_secret_code = str(request.POST.get('secret_code', '')).strip()
         try:
-            expected_secret_code = str(getattr(request.user.user_code, 'secret_code', '') or '').strip()
+            user_code = request.user.user_code
         except ObjectDoesNotExist:
-            expected_secret_code = ''
+            user_code = None
 
         if not submitted_secret_code:
             messages.error(request, "Veuillez entrer votre code secret.")
             return redirect('notifications')
 
-        if submitted_secret_code == expected_secret_code:
+        if user_code is not None and user_code.check_secret_code(submitted_secret_code):
             if request.POST.get('plan'):
                 try:
                     data = Transaction.objects.select_for_update().get(
@@ -441,9 +444,28 @@ def agent_space_view(request):
 @login_required
 def admin_space_view(request):
     transactions = Transaction.objects.order_by('-created_at')[:8]
+    plans_qs = SavingPlans.objects.all()
+    today = timezone.localdate()
+    week_start = today - timezone.timedelta(days=today.weekday())
+    today_book_fees = UserFee.objects.filter(created_at__date=today).aggregate(total=Sum('amount'))['total'] or 0
+    today_admin_commissions = PayrollEntry.objects.filter(
+        role=PayrollRole.ADMIN,
+        created_at__date=today,
+    ).aggregate(total=Sum('payroll_amount'))['total'] or 0
+    week_book_fees = UserFee.objects.filter(created_at__date__gte=week_start).aggregate(total=Sum('amount'))['total'] or 0
+    week_admin_commissions = PayrollEntry.objects.filter(
+        role=PayrollRole.ADMIN,
+        created_at__date__gte=week_start,
+    ).aggregate(total=Sum('payroll_amount'))['total'] or 0
     admin_context = {
         'total_users': User.objects.filter(profile__type=ProfileType.USER).count(),
         'total_agents': User.objects.filter(profile__type=ProfileType.AGENT).count(),
+        'total_saving_plans': plans_qs.count(),
+        'active_saving_plans': plans_qs.filter(is_active=True).count(),
+        'regular_saving_plans': plans_qs.filter(savings_type='regular').count(),
+        'irregular_saving_plans': plans_qs.filter(savings_type='irregular').count(),
+        'today_admin_gain': today_book_fees + today_admin_commissions,
+        'week_admin_gain': week_book_fees + week_admin_commissions,
         'pending_agent_requests': Transaction.objects.filter(
             type=TansactionType.AGENT_REQUEST,
             status=Status.PENDING,
@@ -460,6 +482,26 @@ def admin_space_view(request):
     return render(request, 'admins/admin_space.html', admin_context)
 
 
+def _is_chat_admin(user):
+    profile_type = getattr(getattr(user, "profile", None), "type", None)
+    return bool(user.is_superuser or profile_type in {ProfileType.ADMIN, ProfileType.SUPERADMIN})
+
+
+def _can_chat_with(sender, recipient):
+    if not sender or not recipient or sender.pk == recipient.pk:
+        return False
+    return _is_chat_admin(sender) or _is_chat_admin(recipient)
+
+
+def _chat_contact_queryset_for_user(user):
+    contacts = User.objects.exclude(pk=user.pk).select_related("profile")
+    if _is_chat_admin(user):
+        return contacts.order_by("first_name", "last_name", "email")
+    return contacts.filter(
+        Q(is_superuser=True) | Q(profile__type__in=[ProfileType.ADMIN, ProfileType.SUPERADMIN])
+    ).order_by("first_name", "last_name", "email")
+
+
 def _chat_contacts_for_user(user):
     contact_ids = set(
         ChatMessage.objects.filter(Q(sender=user) | Q(recipient=user))
@@ -471,15 +513,11 @@ def _chat_contacts_for_user(user):
         flattened_ids.add(recipient_id)
     flattened_ids.discard(user.id)
 
-    contacts = User.objects.exclude(pk=user.pk).select_related('profile').order_by(
-        'first_name', 'last_name', 'email'
-    )
+    contacts = list(_chat_contact_queryset_for_user(user))
     if flattened_ids:
         prioritized = [contact for contact in contacts if contact.id in flattened_ids]
         remaining = [contact for contact in contacts if contact.id not in flattened_ids]
         contacts = prioritized + remaining
-    else:
-        contacts = list(contacts)
 
     unread_map = {
         item['sender_id']: item['count']
@@ -498,8 +536,13 @@ def chat_view(request):
     selected_user = None
     selected_user_id = request.GET.get('user')
     if selected_user_id:
-        selected_user = get_object_or_404(User, pk=selected_user_id)
+        selected_candidate = get_object_or_404(User, pk=selected_user_id)
+        if _can_chat_with(request.user, selected_candidate):
+            selected_user = selected_candidate
     elif contacts:
+        selected_user = contacts[0]
+
+    if not selected_user and contacts:
         selected_user = contacts[0]
 
     messages_list = []
@@ -530,6 +573,9 @@ def chat_view(request):
 @login_required
 def chat_messages_api(request, user_id):
     other_user = get_object_or_404(User, pk=user_id)
+    if not _can_chat_with(request.user, other_user):
+        return JsonResponse({'error': 'Conversation non autorisee.'}, status=403)
+
     messages_qs = ChatMessage.objects.filter(
         Q(sender=request.user, recipient=other_user)
         | Q(sender=other_user, recipient=request.user)
@@ -569,6 +615,9 @@ def chat_send_api(request):
         return JsonResponse({'error': 'Recipient and message are required.'}, status=400)
 
     recipient = get_object_or_404(User, pk=recipient_id)
+    if not _can_chat_with(request.user, recipient):
+        return JsonResponse({'error': 'Vous pouvez ecrire uniquement a un admin.'}, status=403)
+
     chat_message = ChatMessage.objects.create(
         sender=request.user,
         recipient=recipient,
@@ -593,6 +642,7 @@ def site_documents_view(request):
         {
             'site_settings': site_settings,
             'base_template': base_template,
+            'profile_type': getattr(getattr(request.user, 'profile', None), 'type', None),
         },
     )
 
@@ -638,3 +688,158 @@ def subscriptions_view(request):
         },
     ]
     return render(request, "user-account/subscriptions.html", {"subscription_plans": plans})
+
+# --- Biométrie WebAuthn (empreinte/Face ID/Windows Hello) ---
+# Le navigateur/OS garde la donnée biométrique. EasyWallet ne stocke que la clé publique.
+import base64
+import json
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+from django.utils import timezone
+from django.conf import settings
+from fido2.server import Fido2Server
+from fido2 import cbor
+from fido2.webauthn import PublicKeyCredentialRpEntity
+from .models import BiometricCredential
+
+
+def _b64u(data):
+    if isinstance(data, str):
+        return data
+    if isinstance(data, memoryview):
+        data = data.tobytes()
+    return base64.urlsafe_b64encode(bytes(data)).rstrip(b'=').decode('ascii')
+
+
+def _unb64u(value):
+    value = value.encode('ascii') if isinstance(value, str) else value
+    return base64.urlsafe_b64decode(value + b'=' * (-len(value) % 4))
+
+
+def _webauthn_json_value(value):
+    """Convert python-fido2 mappings to plain JSON values.
+
+    python-fido2 2.x exposes WebAuthn dataclasses as Mapping objects whose
+    JSON keys are camelCase.  Keeping the conversion here avoids coupling the
+    browser code to the exact Mapping implementation/version.
+    """
+    if isinstance(value, memoryview):
+        value = value.tobytes()
+    if isinstance(value, (bytes, bytearray)):
+        return _b64u(value)
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, Mapping):
+        return {str(k): _webauthn_json_value(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_webauthn_json_value(v) for v in value]
+    return value
+
+
+def _webauthn_creation_options_json(options):
+    """Return a stable browser-facing {publicKey: ...} envelope.
+
+    Accepts both the standardized python-fido2 2.x shape and older/snake-case
+    variants so a dependency mismatch cannot silently produce an undefined
+    ``publicKey`` in JavaScript.
+    """
+    data = _webauthn_json_value(options)
+    if not isinstance(data, dict):
+        raise ValueError('Options WebAuthn invalides renvoyees par le serveur.')
+
+    public_key = data.get('publicKey') or data.get('public_key')
+    if public_key is None and 'challenge' in data:
+        public_key = data
+    public_key = _webauthn_json_value(public_key)
+    if not isinstance(public_key, dict):
+        raise ValueError('Options WebAuthn sans bloc publicKey.')
+
+    # Compatibility aliases for older/custom serializers.
+    aliases = {
+        'pub_key_cred_params': 'pubKeyCredParams',
+        'exclude_credentials': 'excludeCredentials',
+        'authenticator_selection': 'authenticatorSelection',
+        'attestation_formats': 'attestationFormats',
+    }
+    for old, new in aliases.items():
+        if old in public_key and new not in public_key:
+            public_key[new] = public_key.pop(old)
+
+    user = public_key.get('user')
+    if isinstance(user, dict) and 'display_name' in user and 'displayName' not in user:
+        user['displayName'] = user.pop('display_name')
+
+    auth_selection = public_key.get('authenticatorSelection')
+    if isinstance(auth_selection, dict):
+        for old, new in {
+            'authenticator_attachment': 'authenticatorAttachment',
+            'resident_key': 'residentKey',
+            'user_verification': 'userVerification',
+            'require_resident_key': 'requireResidentKey',
+        }.items():
+            if old in auth_selection and new not in auth_selection:
+                auth_selection[new] = auth_selection.pop(old)
+
+    if not public_key.get('challenge'):
+        raise ValueError('Challenge WebAuthn absent.')
+    if not isinstance(public_key.get('user'), dict) or not public_key['user'].get('id'):
+        raise ValueError('Identifiant utilisateur WebAuthn absent.')
+    if not public_key.get('pubKeyCredParams'):
+        raise ValueError('Algorithmes WebAuthn absents.')
+
+    return {'publicKey': public_key}
+
+
+def _webauthn_server(request):
+    rp_id = getattr(settings, 'WEBAUTHN_RP_ID', None) or request.get_host().split(':')[0]
+    rp_name = getattr(settings, 'WEBAUTHN_RP_NAME', 'EasyWallet')
+    return Fido2Server(PublicKeyCredentialRpEntity(id=rp_id, name=rp_name))
+
+
+@login_required
+def biometric_settings(request):
+    return render(request, 'user-account/biometric.html', {
+        'credentials': request.user.biometric_credentials.all().order_by('-created_at')
+    })
+
+
+@login_required
+@require_POST
+def biometric_register_begin(request):
+    server = _webauthn_server(request)
+    existing = [{'type': 'public-key', 'id': bytes(c.credential_id)} for c in request.user.biometric_credentials.all()]
+    options, state = server.register_begin(
+        {'id': str(request.user.pk).encode(), 'name': request.user.email,
+         'displayName': request.user.get_full_name() or request.user.email},
+        credentials=existing,
+        user_verification='required',
+        authenticator_attachment='platform',
+    )
+    request.session['webauthn_register_state'] = state
+    public = _webauthn_creation_options_json(options)
+    return JsonResponse({'ok': True, 'options': public})
+
+
+@login_required
+@require_POST
+def biometric_register_complete(request):
+    server = _webauthn_server(request)
+    payload = json.loads(request.body.decode())
+    state = request.session.pop('webauthn_register_state', None)
+    if not state: return JsonResponse({'ok': False, 'error': 'Session biométrique expirée.'}, status=400)
+    auth_data = server.register_complete(state, payload)
+    credential = auth_data.credential_data
+    BiometricCredential.objects.update_or_create(
+        credential_id=bytes(credential.credential_id),
+        defaults={'user': request.user, 'public_key': cbor.encode(dict(credential.public_key)), 'sign_count': auth_data.counter or 0,
+                  'name': payload.get('device_name') or 'Appareil biométrique'}
+    )
+    return JsonResponse({'ok': True})
+
+
+@login_required
+@require_POST
+def biometric_delete(request, credential_id):
+    request.user.biometric_credentials.filter(pk=credential_id).delete()
+    return JsonResponse({'ok': True})

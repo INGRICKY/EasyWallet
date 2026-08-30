@@ -21,7 +21,7 @@ class CustomUserChangeForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ['email', 'first_name', 'last_name', 'identity_photo', 'id_document_photo']
+        fields = ['email', 'first_name', 'last_name', 'identity_photo', 'id_document_photo', 'id_document_back_photo']
         exclude = []
 
 
@@ -32,6 +32,7 @@ class CustomSignupForm(SignupForm):
     nif_or_cin = forms.CharField(required=True)
     identity_photo = forms.ImageField(required=False)
     id_document_photo = forms.ImageField(required=False)
+    id_document_back_photo = forms.ImageField(required=False)
     secret_code = forms.CharField(required=True)
 
     def __init__(self, *args, **kwargs):
@@ -47,13 +48,13 @@ class CustomSignupForm(SignupForm):
         user.nif_or_cin = self.cleaned_data['nif_or_cin']
         user.identity_photo = self.cleaned_data.get('identity_photo')
         user.id_document_photo = self.cleaned_data.get('id_document_photo')
+        user.id_document_back_photo = self.cleaned_data.get('id_document_back_photo')
         user.save()
 
         # Create related objects
-        UserCode.objects.update_or_create(
-            user=user,
-            defaults={'secret_code': self.cleaned_data['secret_code']}
-        )
+        user_code, _ = UserCode.objects.get_or_create(user=user)
+        user_code.set_secret_code(self.cleaned_data['secret_code'])
+        user_code.save(update_fields=['secret_code'])
         SavingAccount.objects.get_or_create(user=user)
 
         # If an ID document is provided at signup, create AgentInfo automatically.
@@ -64,14 +65,15 @@ class CustomSignupForm(SignupForm):
 class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'telephone', 'nif_or_cin', 'identity_photo', 'id_document_photo']
+        fields = ['first_name', 'last_name', 'telephone', 'nif_or_cin', 'identity_photo', 'id_document_photo', 'id_document_back_photo']
         labels = {
             'first_name': 'Prenom',
             'last_name': 'Nom',
             'telephone': 'Telephone',
             'nif_or_cin': 'NIF/CIN',
             'identity_photo': "Photo d'identite",
-            'id_document_photo': "Photo de piece d'identification",
+            'id_document_photo': "Piece d'identification - recto",
+            'id_document_back_photo': "Piece d'identification - verso",
         }
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),
@@ -80,6 +82,7 @@ class UserUpdateForm(forms.ModelForm):
             'nif_or_cin': forms.TextInput(attrs={'class': 'form-control'}),
             'identity_photo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
             'id_document_photo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'id_document_back_photo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
         }
 
 

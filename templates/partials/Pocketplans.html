@@ -26,6 +26,13 @@
     margin-bottom: 4px;
 }
 
+.day-date {
+    color: #6b7280;
+    font-size: 0.78em;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
 .deposit-amount {
     font-size: 0.8em;
     color: #4CAF50;
@@ -96,6 +103,7 @@
                             {% for item in plan_context %}
                                 <div class="day-cell {% if forloop.counter|divisibleby:7 %}end-week{% endif %}">
                                     <div class="day-number">{{ item.label }}</div>
+                                    <div class="day-date">{{ item.date|date:"d/m/Y" }}</div>
                                     <div class="deposit-amount {% if item.is_due %}due{% elif not item.is_paid %}pending{% endif %}">
                                         payer {{ item.expected_amount }} HTG
                                     </div>

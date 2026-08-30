@@ -1,6 +1,108 @@
 {% extends 'admins/base.html' %}
 
 {% block content %}
+
+<style>
+.smart-scan-frame{position:relative;max-width:520px;border-radius:16px;overflow:hidden;background:#111}.smart-scan-frame video{display:block;width:100%;aspect-ratio:1.586/1;object-fit:cover}.scan-corner{position:absolute;width:34px;height:34px;border-color:var(--app-primary,#c89112);border-style:solid;pointer-events:none}.scan-corner.tl{left:12px;top:12px;border-width:3px 0 0 3px}.scan-corner.tr{right:12px;top:12px;border-width:3px 3px 0 0}.scan-corner.bl{left:12px;bottom:12px;border-width:0 0 3px 3px}.scan-corner.br{right:12px;bottom:12px;border-width:0 3px 3px 0}.document-scan-status{display:block;margin-top:8px}.document-scan-field.scan-ready .smart-scan-frame{box-shadow:0 0 0 3px rgba(46,125,50,.28)}
+.ocr-panel{margin-top:12px;padding:12px;border:1px solid var(--app-border,#ddd);border-radius:12px;background:var(--app-surface,#fff)}.ocr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ocr-value{font-weight:600;overflow-wrap:anywhere}@media(max-width:600px){.ocr-grid{grid-template-columns:1fr}}
+.biometric-enroll-card{padding:14px;border:1px solid var(--border-soft,#ddd);border-radius:8px;background:rgba(var(--brand-primary-rgb),.045)}.biometric-enroll-card label{display:flex;gap:10px;align-items:flex-start;font-weight:700}.biometric-enroll-card input{margin-top:4px}.biometric-enroll-card small{display:block;margin-top:6px}
+
+.strict-identity-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.strict-badge{font-size:.72rem;font-weight:800;letter-spacing:.08em;padding:6px 9px;border-radius:999px;background:rgba(185,28,28,.09);color:#b91c1c;border:1px solid rgba(185,28,28,.18)}
+.identity-check-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.verify-step{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--app-border,#ddd);border-radius:12px;background:var(--app-surface,#fff);opacity:.58}.verify-step>span{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:var(--app-muted-surface,#eee);font-weight:800}.verify-step small{display:block;margin-top:2px;color:var(--app-muted,#6b7280)}.verify-step.is-current{opacity:1;border-color:var(--app-primary,#c89112);box-shadow:0 0 0 2px rgba(200,145,18,.12)}.verify-step.is-complete{opacity:1;border-color:rgba(22,163,74,.35);background:rgba(22,163,74,.06)}.verify-step.is-complete>span{background:#15803d;color:#fff}.security-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,.045);border:1px solid var(--app-border,#ddd);font-size:.88rem}.strict-scan-actions{justify-content:flex-start}.scan-validation-badge{padding:6px 9px;border-radius:999px;font-size:.76rem;font-weight:700;background:rgba(100,116,139,.12);color:#64748b}.scan-validation-badge.is-valid{background:rgba(22,163,74,.1);color:#15803d}.strict-submit-summary{padding:14px;border:1px solid var(--app-border,#ddd);border-radius:12px;background:rgba(15,23,42,.025)}.strict-check-row{display:flex;gap:8px;align-items:center;margin-top:6px}.strict-check-row.is-valid{color:#15803d;font-weight:700}.strict-biometric-panel{max-width:880px;margin:0 auto}.strict-security-card{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--app-border,#ddd);border-radius:14px;background:rgba(15,23,42,.025);margin-top:16px}.security-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:14px;background:rgba(200,145,18,.12);font-size:1.5rem}.biometric-device-box{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:16px;padding:16px;border:1px solid var(--app-border,#ddd);border-radius:14px}.biometric-status{margin-top:12px;padding:11px 12px;border-radius:10px;background:rgba(100,116,139,.08)}.biometric-status.is-working{background:rgba(200,145,18,.10)}.biometric-status.is-success{background:rgba(22,163,74,.09);color:#166534}.biometric-status.is-error{background:rgba(220,38,38,.08);color:#b91c1c}
+@media(max-width:720px){.identity-check-flow{grid-template-columns:1fr}.strict-security-card{flex-direction:column}.biometric-device-box .btn{width:100%}}
+</style>
+
+{% if biometric_enrollment_mode and created_client %}
+<section id="main-content">
+  <section class="wrapper main-wrapper app-page-shell">
+    <div class="app-panel strict-biometric-panel">
+      <div class="identity-check-flow identity-check-flow--final">
+        <div class="verify-step is-complete"><span>1</span><div><strong>Carte recto</strong><small>Scannée et validée</small></div></div>
+        <div class="verify-step is-complete"><span>2</span><div><strong>Carte verso</strong><small>Scannée et validée</small></div></div>
+        <div class="verify-step is-current" id="bioStep"><span>3</span><div><strong>Empreinte</strong><small>Obligatoire avant activation</small></div></div>
+      </div>
+      <div class="strict-security-card">
+        <div class="security-icon">🔐</div>
+        <div>
+          <h1 style="margin:0 0 8px">Finaliser l'identité biométrique</h1>
+          <p class="app-muted" style="margin:0">Client : <strong>{{ created_client.get_full_name }}</strong></p>
+          <p style="margin:10px 0 0">Le compte a été créé en attente, mais il reste <strong>inactif</strong> tant que l'empreinte biométrique n'est pas enregistrée.</p>
+        </div>
+      </div>
+      <form id="biometricCsrfForm" style="display:none">{% csrf_token %}</form>
+      <div class="biometric-device-box">
+        <div>
+          <strong>Étape obligatoire</strong>
+          <p class="app-muted" style="margin:4px 0 0">Demandez au client d'utiliser le capteur biométrique de cet appareil (empreinte, Face ID ou Windows Hello selon le matériel).</p>
+        </div>
+        <button type="button" id="enrollFingerprint" class="btn btn-primary">Enregistrer l'empreinte</button>
+      </div>
+      <div id="bioStatus" class="biometric-status" role="status" aria-live="polite">En attente de l'empreinte.</div>
+      <div class="app-actions" style="margin-top:16px">
+        <a id="finishIdentity" class="btn btn-success" href="{% url 'admin_user_detail' created_client.id %}" hidden>Identité validée — ouvrir le dossier</a>
+        <a class="btn btn-outline-secondary" href="{% url 'client_list' %}">Retour aux clients</a>
+      </div>
+      <div class="security-note"><strong>Sécurité :</strong> EasyWallet ne stocke jamais l'image brute de l'empreinte. WebAuthn conserve uniquement une clé publique liée au dispositif sécurisé.</div>
+    </div>
+  </section>
+</section>
+<script>
+function ewB64uToBuffer(value){
+  if(value instanceof ArrayBuffer) return new Uint8Array(value);
+  if(ArrayBuffer.isView(value)) return value;
+  if(typeof value!=='string' || !value){throw new Error('Valeur WebAuthn binaire invalide.');}
+  let text=value.replace(/-/g,'+').replace(/_/g,'/');
+  while(text.length%4) text+='=';
+  return Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+}
+function ewPrepareCreationOptions(payload){
+  if(!payload || typeof payload!=='object') throw new Error('Réponse biométrique vide ou invalide.');
+  if(payload.ok===false) throw new Error(payload.error||'Préparation biométrique refusée.');
+  const envelope=(payload.options && typeof payload.options==='object') ? payload.options : payload;
+  const source=envelope.publicKey || envelope.public_key || (envelope.challenge ? envelope : null);
+  if(!source || typeof source!=='object'){
+    throw new Error(payload.error||'Réponse WebAuthn invalide : publicKey absent. Rechargez la page puis réessayez.');
+  }
+  if(!source.challenge) throw new Error('Réponse WebAuthn invalide : challenge absent.');
+  if(!source.user || !source.user.id) throw new Error('Réponse WebAuthn invalide : utilisateur absent.');
+  const publicKey={...source,user:{...source.user}};
+  publicKey.challenge=ewB64uToBuffer(publicKey.challenge);
+  publicKey.user.id=ewB64uToBuffer(publicKey.user.id);
+  publicKey.excludeCredentials=(publicKey.excludeCredentials||publicKey.exclude_credentials||[]).map(item=>({
+    ...item,
+    id: ewB64uToBuffer(item.id)
+  }));
+  delete publicKey.exclude_credentials;
+  return {publicKey};
+}
+function bufToB64u(b){let x='';new Uint8Array(b).forEach(v=>x+=String.fromCharCode(v));return btoa(x).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+document.addEventListener('DOMContentLoaded',()=>{
+  const btn=document.getElementById('enrollFingerprint');
+  const st=document.getElementById('bioStatus');
+  const finish=document.getElementById('finishIdentity');
+  const step=document.getElementById('bioStep');
+  btn.addEventListener('click', async()=>{
+    try{
+      if(!window.PublicKeyCredential || !navigator.credentials){throw new Error('Biométrie WebAuthn non disponible sur cet appareil ou contexte non sécurisé.');}
+      btn.disabled=true; st.className='biometric-status is-working'; st.textContent='Vérification biométrique en cours…';
+      const csrf=document.querySelector('#biometricCsrfForm [name=csrfmiddlewaretoken]').value;
+      let r=await fetch('{% url "client_biometric_begin" created_client.id %}',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':csrf,'X-Requested-With':'XMLHttpRequest'}});
+      const payload=await r.json();
+      if(!r.ok || payload.ok===false) throw new Error(payload.error||'Impossible de préparer la biométrie.');
+      const creationOptions=ewPrepareCreationOptions(payload);
+      const c=await navigator.credentials.create(creationOptions);
+      if(!c) throw new Error('Aucune donnée biométrique reçue. Opération annulée.');
+      const registrationPayload={id:c.id,rawId:bufToB64u(c.rawId),type:c.type,response:{clientDataJSON:bufToB64u(c.response.clientDataJSON),attestationObject:bufToB64u(c.response.attestationObject)},clientExtensionResults:c.getClientExtensionResults?c.getClientExtensionResults():{}};
+      r=await fetch('{% url "client_biometric_complete" created_client.id %}',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':csrf,'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify(registrationPayload)});
+      const done=await r.json(); if(!r.ok)throw new Error(done.error||'Enregistrement biométrique impossible.');
+      st.className='biometric-status is-success'; st.textContent='Empreinte enregistrée. Identité vérifiée et compte activé.';
+      step.classList.remove('is-current'); step.classList.add('is-complete'); step.querySelector('small').textContent='Enregistrée avec succès';
+      btn.hidden=true; finish.hidden=false;
+    }catch(e){btn.disabled=false; st.className='biometric-status is-error'; st.textContent='Échec : '+e.message;}
+  });
+});
+</script>
+{% else %}
 <section id="main-content">
     <section class="wrapper main-wrapper app-page-shell">
         <div class="app-panel">
@@ -12,7 +114,7 @@
                 <a href="{% url 'client_list' %}" class="btn btn-outline-secondary">Retour aux clients</a>
             </div>
 
-            <form method="post" enctype="multipart/form-data" class="grid-form">
+            <form id="strictClientForm" method="post" enctype="multipart/form-data" class="grid-form" data-strict-identity="true">
                 {% csrf_token %}
                 <div class="field-group">
                     <label for="first_name">Prenom</label>
@@ -38,14 +140,134 @@
                     <label for="password">Mot de passe</label>
                     <input id="password" name="password" class="form-control" placeholder="Laisser vide pour generer automatiquement">
                 </div>
+
+                <div class="field-group profile-card--wide"><h3>Statut et informations familiales (KYC)</h3></div>
+                <div class="field-group"><label>Date de naissance</label><input type="date" name="date_of_birth" class="form-control" value="{{ form_data.date_of_birth }}"></div>
+                <div class="field-group"><label>Sexe</label><select name="gender" class="form-control"><option value="">-- Choisir --</option><option value="F" {% if form_data.gender == "F" %}selected{% endif %}>Femme</option><option value="M" {% if form_data.gender == "M" %}selected{% endif %}>Homme</option><option value="OTHER" {% if form_data.gender == "OTHER" %}selected{% endif %}>Autre / non precise</option></select></div>
+                <div class="field-group"><label>Etat civil</label><select name="marital_status" class="form-control"><option value="">-- Choisir --</option><option value="CELIBATAIRE" {% if form_data.marital_status == "CELIBATAIRE" %}selected{% endif %}>Celibataire</option><option value="MARIE" {% if form_data.marital_status == "MARIE" %}selected{% endif %}>Marie(e)</option><option value="UNION_LIBRE" {% if form_data.marital_status == "UNION_LIBRE" %}selected{% endif %}>Union libre</option><option value="DIVORCE" {% if form_data.marital_status == "DIVORCE" %}selected{% endif %}>Divorce(e)</option><option value="VEUF" {% if form_data.marital_status == "VEUF" %}selected{% endif %}>Veuf/Veuve</option></select></div>
+                <div class="field-group"><label>Profession / activite</label><input name="occupation" class="form-control" value="{{ form_data.occupation }}"></div>
+                <div class="field-group profile-card--wide"><label>Adresse complete</label><input name="address" class="form-control" value="{{ form_data.address }}"></div>
+                <div class="field-group"><label>Nom du pere</label><input name="father_name" class="form-control" value="{{ form_data.father_name }}"></div>
+                <div class="field-group"><label>Nom de la mere</label><input name="mother_name" class="form-control" value="{{ form_data.mother_name }}"></div>
+                <div class="field-group"><label>Conjoint(e), si applicable</label><input name="spouse_name" class="form-control" value="{{ form_data.spouse_name }}"></div>
+                <div class="field-group"><label>Telephone conjoint(e)</label><input name="spouse_phone" class="form-control" value="{{ form_data.spouse_phone }}"></div>
+                <div class="field-group"><label>Date de mariage</label><input type="date" name="marriage_date" class="form-control" value="{{ form_data.marriage_date }}"></div>
+                <div class="field-group"><label>Nombre de pitit</label><input type="number" min="0" name="children_count" class="form-control" value="{{ form_data.children_count }}"></div>
+                <div class="field-group profile-card--wide"><label>Non pitit yo</label><textarea name="children_names" class="form-control" rows="2" placeholder="Ekri non pitit yo, separe ak vigil si gen plizye">{{ form_data.children_names }}</textarea></div>
+                <div class="field-group"><label>Moun sou responsabilite li</label><input type="number" min="0" name="dependents_count" class="form-control" value="{{ form_data.dependents_count }}"></div>
+                <div class="field-group"><label>Nivo etid</label><select name="education_level" class="form-control"><option value="">-- Choisir --</option><option value="AUCUN" {% if form_data.education_level == "AUCUN" %}selected{% endif %}>Aucun</option><option value="PRIMAIRE" {% if form_data.education_level == "PRIMAIRE" %}selected{% endif %}>Primaire</option><option value="SECONDAIRE" {% if form_data.education_level == "SECONDAIRE" %}selected{% endif %}>Secondaire</option><option value="UNIVERSITAIRE" {% if form_data.education_level == "UNIVERSITAIRE" %}selected{% endif %}>Universitaire</option><option value="PROFESSIONNEL" {% if form_data.education_level == "PROFESSIONNEL" %}selected{% endif %}>Formation professionnelle</option><option value="AUTRE" {% if form_data.education_level == "AUTRE" %}selected{% endif %}>Autre</option></select></div>
+                <div class="field-group"><label>Situation logement</label><select name="housing_status" class="form-control"><option value="">-- Choisir --</option><option value="PROPRIETAIRE" {% if form_data.housing_status == "PROPRIETAIRE" %}selected{% endif %}>Proprietaire</option><option value="LOCATAIRE" {% if form_data.housing_status == "LOCATAIRE" %}selected{% endif %}>Locataire</option><option value="FAMILLE" {% if form_data.housing_status == "FAMILLE" %}selected{% endif %}>Chez la famille</option><option value="AUTRE" {% if form_data.housing_status == "AUTRE" %}selected{% endif %}>Autre</option></select></div>
+                <div class="field-group"><label>Personne a contacter en urgence</label><input name="emergency_contact_name" class="form-control" value="{{ form_data.emergency_contact_name }}"></div>
+                <div class="field-group"><label>Telephone urgence</label><input name="emergency_contact_phone" class="form-control" value="{{ form_data.emergency_contact_phone }}"></div>
+                <div class="field-group"><label>Lien avec le client</label><input name="emergency_contact_relationship" class="form-control" value="{{ form_data.emergency_contact_relationship }}"></div>
+
                 <div class="field-group">
                     <label for="identity_photo">Photo d'identite</label>
                     <input id="identity_photo" type="file" name="identity_photo" class="form-control" accept="image/*">
                 </div>
-                <div class="field-group">
-                    <label for="id_document_photo">Piece d'identification</label>
-                    <input id="id_document_photo" type="file" name="id_document_photo" class="form-control" accept="image/*">
+                <div class="field-group profile-card--wide webcam-capture">
+  <label>Webcam — photo du client</label>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">
+    <video class="clientCamera" autoplay playsinline style="width:280px;max-width:100%;border-radius:12px;background:#111"></video>
+    <canvas class="clientCanvas" style="display:none"></canvas>
+    <img class="cameraPreview" alt="Aperçu" style="display:none;width:180px;border-radius:12px">
+  </div>
+  <input type="hidden" name="camera_photo" class="cameraPhotoInput">
+  <div style="margin-top:10px"><button type="button" class="btn btn-outline-secondary startCamera">Activer webcam</button> <button type="button" class="btn btn-outline-primary takePhoto" disabled>Prendre la photo</button></div>
+  <small>La caméra exige HTTPS (ou localhost) et l'autorisation du navigateur.</small>
+</div>
+
+
+                <div class="field-group profile-card--wide">
+                    <div class="strict-identity-header">
+                        <div>
+                            <h3 style="margin:0">Vérification d'identité obligatoire</h3>
+                            <small>Ordre strict : 1) scanner le recto, 2) scanner le verso, 3) créer le dossier, 4) enregistrer l'empreinte biométrique avant activation.</small>
+                        </div>
+                        <span class="strict-badge">MODE STRICT</span>
+                    </div>
+                    <div class="identity-check-flow" id="identityCheckFlow">
+                        <div class="verify-step is-current" id="rectoStep"><span>1</span><div><strong>Recto</strong><small>À scanner en direct</small></div></div>
+                        <div class="verify-step" id="versoStep"><span>2</span><div><strong>Verso</strong><small>Bloqué jusqu'au recto</small></div></div>
+                        <div class="verify-step" id="bioPreviewStep"><span>3</span><div><strong>Empreinte</strong><small>Après création</small></div></div>
+                    </div>
+                    <div class="security-note"><strong>Contrôle :</strong> les deux faces doivent provenir du scanner en direct, être nettes, complètes, non expirées et passer le contrôle KYC. Un simple fichier importé ne valide pas l'identité en mode strict.</div>
                 </div>
+                <div class="field-group"><label>Type de piece</label><select name="id_document_type" class="form-control" required><option value="">Choisir</option><option value="CIN">CIN</option><option value="NIF">NIF</option><option value="PASSPORT">Passeport</option><option value="DRIVER_LICENSE">Permis de conduire</option><option value="OTHER">Autre</option></select></div>
+                <div class="field-group"><label>Numero du document</label><input name="id_document_number" class="form-control" value="{{ form_data.id_document_number }}" required></div>
+                <div class="field-group"><label>Date d'emission</label><input type="date" name="id_document_issue_date" class="form-control" value="{{ form_data.id_document_issue_date }}"></div>
+                <div class="field-group"><label>Date d'expiration</label><input type="date" name="id_document_expiry_date" class="form-control" value="{{ form_data.id_document_expiry_date }}" required></div>
+                <div class="field-group profile-card--wide">
+                    <div class="ocr-panel" id="kycOcrPanel">
+                        <strong>Lecture intelligente OCR</strong>
+                        <div class="app-muted" id="ocrStatus">Scannez le recto et le verso. EasyWallet lira automatiquement les donnees visibles et les comparera au formulaire.</div>
+                        <div class="ocr-grid" style="margin-top:8px">
+                            <div>Nom detecte: <span class="ocr-value" id="ocrName">—</span></div>
+                            <div>Numero detecte: <span class="ocr-value" id="ocrNumber">—</span></div>
+                            <div>Naissance detectee: <span class="ocr-value" id="ocrBirth">—</span></div>
+                            <div>Expiration detectee: <span class="ocr-value" id="ocrExpiry">—</span></div>
+                        </div>
+                    </div>
+                    <input type="hidden" name="ocr_document_number" id="ocr_document_number">
+                    <input type="hidden" name="ocr_full_name" id="ocr_full_name">
+                    <input type="hidden" name="ocr_birth_date" id="ocr_birth_date">
+                    <input type="hidden" name="ocr_expiry_date" id="ocr_expiry_date">
+                    <input type="hidden" name="ocr_confidence" id="ocr_confidence">
+                    <input type="hidden" name="ocr_raw_text" id="ocr_raw_text">
+                </div>
+
+                <div class="field-group">
+                    <label for="id_document_photo">Piece d’identification — Recto</label>
+                    <div class="camera-upload-field document-scan-field">
+                        <div class="camera-upload-actions strict-scan-actions">
+                            <input id="id_document_photo" type="file" name="id_document_photo" class="document-scan-input" accept="image/*" hidden tabindex="-1">
+                            <button type="button" class="btn btn-primary startCamera">Scanner le recto en direct</button>
+                            <span class="scan-validation-badge" data-scan-badge>Non scanné</span>
+                        </div>
+                        <input type="hidden" name="id_document_live_recto" value="0" class="liveScanFlag" data-side="recto">
+                        <div class="camera-upload-panel" data-scan-document="true" data-auto-scan="true">
+                            <div class="smart-scan-frame"><video class="clientCamera" autoplay playsinline></video><span class="scan-corner tl"></span><span class="scan-corner tr"></span><span class="scan-corner bl"></span><span class="scan-corner br"></span></div>
+                            <canvas class="clientCanvas" style="display:none"></canvas>
+                            <img class="cameraPreview" alt="Apercu piece d’identification — recto">
+                            <input type="hidden" name="id_document_camera_photo" class="cameraPhotoInput">
+                            <div class="camera-upload-controls"><button type="button" class="btn btn-outline-primary takePhoto" disabled>Capturer maintenant</button><button type="button" class="btn btn-light closeCamera">Fermer</button></div>
+                        </div>
+                        <small class="app-muted document-scan-status">Le scanner detecte la piece, la recadre et retire automatiquement l'arriere-plan.</small>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label for="id_document_back_photo">Piece d’identification — Verso</label>
+                    <div class="camera-upload-field document-scan-field">
+                        <div class="camera-upload-actions strict-scan-actions">
+                            <input id="id_document_back_photo" type="file" name="id_document_back_photo" class="document-scan-input" accept="image/*" hidden tabindex="-1">
+                            <button type="button" class="btn btn-primary startCamera" data-requires-recto="true" disabled>Scanner le verso en direct</button>
+                            <span class="scan-validation-badge" data-scan-badge>Non scanné</span>
+                        </div>
+                        <input type="hidden" name="id_document_live_verso" value="0" class="liveScanFlag" data-side="verso">
+                        <div class="camera-upload-panel" data-scan-document="true" data-auto-scan="true">
+                            <div class="smart-scan-frame"><video class="clientCamera" autoplay playsinline></video><span class="scan-corner tl"></span><span class="scan-corner tr"></span><span class="scan-corner bl"></span><span class="scan-corner br"></span></div>
+                            <canvas class="clientCanvas" style="display:none"></canvas>
+                            <img class="cameraPreview" alt="Apercu piece d’identification — verso">
+                            <input type="hidden" name="id_document_back_camera_photo" class="cameraPhotoInput">
+                            <div class="camera-upload-controls"><button type="button" class="btn btn-outline-primary takePhoto" disabled>Capturer maintenant</button><button type="button" class="btn btn-light closeCamera">Fermer</button></div>
+                        </div>
+                        <small class="app-muted document-scan-status">Le scanner detecte la piece, la recadre et retire automatiquement l'arriere-plan.</small>
+                    </div>
+                </div>
+                <div class="field-group profile-card--wide"><h3>Droit de signature secondaire</h3><small>Personne autorisee a effectuer un retrait apres le titulaire du compte.</small></div>
+                <div class="field-group"><label>Nom complet du signataire</label><input name="signatory_full_name" class="form-control" value="{{ form_data.signatory_full_name }}"></div>
+                <div class="field-group"><label>Lien avec le titulaire</label><input name="signatory_relationship" class="form-control" value="{{ form_data.signatory_relationship }}"></div>
+                <div class="field-group"><label>CIN/NIF du signataire</label><input name="signatory_identification_number" class="form-control" value="{{ form_data.signatory_identification_number }}"></div>
+                <div class="field-group"><label>Photo du signataire</label><input type="file" name="signatory_photo" accept="image/*" class="form-control"></div>
+                <div class="field-group"><label>Specimen de signature</label><input type="file" name="signatory_signature" accept="image/*" class="form-control"></div>
+
+                <div class="field-group profile-card--wide biometric-enroll-card biometric-required-card">
+                    <h3>Empreinte biométrique obligatoire</h3>
+                    <input type="hidden" name="enroll_biometric" value="1">
+                    <p style="margin:4px 0 0">Après validation des deux scans, EasyWallet crée le dossier en état <strong>inactif</strong>, puis ouvre immédiatement l'étape biométrique. Le compte ne sera activé qu'après succès.</p>
+                    <small>L'empreinte brute n'est jamais stockée. EasyWallet utilise WebAuthn et conserve uniquement une clé publique.</small>
+                </div>
+
                 <div class="field-group profile-card--wide">
                     <label for="plan_configuration">Plan initial</label>
                     <select id="plan_configuration" name="plan_configuration" class="form-control">
@@ -55,11 +277,427 @@
                         {% endfor %}
                     </select>
                 </div>
+                <div class="field-group profile-card--wide strict-submit-summary" id="strictSubmitSummary">
+                    <strong>Avant de continuer</strong>
+                    <div class="strict-check-row"><span id="rectoCheckIcon">○</span> Recto scanné en direct</div>
+                    <div class="strict-check-row"><span id="versoCheckIcon">○</span> Verso scanné en direct</div>
+                    <div class="strict-check-row"><span>○</span> Empreinte obligatoire à l'étape suivante</div>
+                </div>
                 <div class="app-actions profile-card--wide">
-                    <button type="submit" class="btn btn-primary">Creer le client</button>
+                    <button type="submit" id="createClientStrict" class="btn btn-primary" disabled>Valider les scans pour continuer</button>
                 </div>
             </form>
         </div>
     </section>
 </section>
+
+<style>
+.camera-upload-field {
+    display: grid;
+    gap: 8px;
+}
+
+.camera-upload-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.camera-upload-actions .form-control {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.camera-upload-panel {
+    display: none;
+    grid-template-columns: minmax(160px, 220px) minmax(110px, 140px) auto;
+    gap: 10px;
+    align-items: end;
+    padding: 10px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    background: rgba(var(--brand-primary-rgb), 0.035);
+}
+
+.camera-upload-panel.is-open {
+    display: grid;
+}
+
+.camera-upload-panel video,
+.camera-upload-panel img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #111;
+}
+
+.camera-upload-panel img {
+    display: none;
+}
+
+.camera-upload-panel .cameraPreview.has-photo {
+    display: block;
+}
+
+.camera-upload-panel.has-capture {
+    grid-template-columns: minmax(160px, 240px) auto;
+}
+
+.camera-upload-panel.has-capture video.clientCamera,
+.camera-upload-panel.has-capture .smart-scan-frame {
+    display: none;
+}
+
+.camera-upload-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+@media (max-width: 575px) {
+    .camera-upload-panel {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+document.querySelectorAll('.webcam-capture').forEach(box=>{
+ const video=box.querySelector('.clientCamera'), canvas=box.querySelector('.clientCanvas'), input=box.querySelector('.cameraPhotoInput'), preview=box.querySelector('.cameraPreview'), start=box.querySelector('.startCamera'), take=box.querySelector('.takePhoto'); let stream;
+ start.onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=stream;take.disabled=false;}catch(e){alert('Impossible d’ouvrir la webcam: '+e.message)}};
+ take.onclick=()=>{canvas.width=video.videoWidth||640;canvas.height=video.videoHeight||480;canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);input.value=canvas.toDataURL('image/jpeg',.88);preview.src=input.value;preview.style.display='block';if(stream)stream.getTracks().forEach(t=>t.stop());};
+});
+
+const loadDataUrlImage = (dataUrl) => new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = dataUrl;
+});
+
+const fileToDataUrl = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+});
+
+const dataUrlToFile = async (dataUrl, fileName) => {
+    const response = await fetch(dataUrl);
+    const blob = await response.blob();
+    return new File([blob], fileName, {type: blob.type || 'image/jpeg'});
+};
+
+const averageCornerColor = (context, width, height) => {
+    const size = Math.max(12, Math.floor(Math.min(width, height) * 0.06));
+    const corners = [[0, 0], [width - size, 0], [0, height - size], [width - size, height - size]];
+    let r = 0, g = 0, b = 0, count = 0;
+    corners.forEach(([x, y]) => {
+        const data = context.getImageData(x, y, size, size).data;
+        for (let i = 0; i < data.length; i += 16) {
+            r += data[i];
+            g += data[i + 1];
+            b += data[i + 2];
+            count += 1;
+        }
+    });
+    return [r / count, g / count, b / count];
+};
+
+const scanDocumentDataUrl = async (dataUrl, status, options = {}) => {
+    const {strict = false, details = false} = options;
+    const image = await loadDataUrlImage(dataUrl);
+    const maxSide = 900;
+    const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+    const scanCanvas = document.createElement('canvas');
+    scanCanvas.width = Math.max(1, Math.round(image.width * scale));
+    scanCanvas.height = Math.max(1, Math.round(image.height * scale));
+    const scanContext = scanCanvas.getContext('2d', {willReadFrequently: true});
+    scanContext.drawImage(image, 0, 0, scanCanvas.width, scanCanvas.height);
+    const background = averageCornerColor(scanContext, scanCanvas.width, scanCanvas.height);
+    const data = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height).data;
+    const cols = new Uint16Array(scanCanvas.width);
+    const rows = new Uint16Array(scanCanvas.height);
+    const backgroundBrightness = (background[0] + background[1] + background[2]) / 3;
+    let hits = 0;
+
+    for (let y = 0; y < scanCanvas.height; y += 1) {
+        for (let x = 0; x < scanCanvas.width; x += 1) {
+            const i = (y * scanCanvas.width + x) * 4;
+            const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+            const diff = Math.abs(data[i] - background[0]) + Math.abs(data[i + 1] - background[1]) + Math.abs(data[i + 2] - background[2]);
+            const looksLikeDocument = diff > 70 && (
+                brightness > backgroundBrightness + 22 ||
+                brightness > 115 ||
+                Math.abs(brightness - backgroundBrightness) > 45
+            );
+            if (looksLikeDocument) {
+                cols[x] += 1;
+                rows[y] += 1;
+                hits += 1;
+            }
+        }
+    }
+
+    const colThreshold = Math.max(6, Math.floor(scanCanvas.height * 0.035));
+    const rowThreshold = Math.max(6, Math.floor(scanCanvas.width * 0.035));
+    const findStart = (items, threshold) => {
+        let run = 0;
+        for (let i = 0; i < items.length; i += 1) {
+            run = items[i] >= threshold ? run + 1 : 0;
+            if (run >= 5) return i - run + 1;
+        }
+        return -1;
+    };
+    const findEnd = (items, threshold) => {
+        let run = 0;
+        for (let i = items.length - 1; i >= 0; i -= 1) {
+            run = items[i] >= threshold ? run + 1 : 0;
+            if (run >= 5) return i + run - 1;
+        }
+        return -1;
+    };
+
+    let minX = findStart(cols, colThreshold);
+    let maxX = findEnd(cols, colThreshold);
+    let minY = findStart(rows, rowThreshold);
+    let maxY = findEnd(rows, rowThreshold);
+    const foundWidth = maxX - minX;
+    const foundHeight = maxY - minY;
+    const areaRatio = foundWidth * foundHeight / (scanCanvas.width * scanCanvas.height);
+    const aspectRatio = foundWidth / Math.max(1, foundHeight);
+    const fillRatio = hits / Math.max(1, foundWidth * foundHeight);
+    const touchesEdge = minX < scanCanvas.width * 0.005 || minY < scanCanvas.height * 0.005 || maxX > scanCanvas.width * 0.995 || maxY > scanCanvas.height * 0.995;
+    const looksLikeCard = aspectRatio >= 1.05 && aspectRatio <= 2.25 && areaRatio >= (strict ? 0.09 : 0.06) && areaRatio <= (strict ? 0.95 : 0.98) && fillRatio >= 0.045 && (!strict || !touchesEdge);
+    if (!hits || minX < 0 || minY < 0 || !looksLikeCard) {
+        if (status) status.textContent = strict ? 'Mete kat la antye nan kad la epi kenbe l estab.' : 'Scan termine: pyès la pa t ase separe ak background nan.';
+        return details ? {ok: false, dataUrl, box: null} : dataUrl;
+    }
+
+    const pad = Math.round(Math.min(scanCanvas.width, scanCanvas.height) * (strict ? 0.035 : 0.025));
+    minX = Math.max(0, minX - pad);
+    minY = Math.max(0, minY - pad);
+    maxX = Math.min(scanCanvas.width, maxX + pad);
+    maxY = Math.min(scanCanvas.height, maxY + pad);
+
+    const cropCanvas = document.createElement('canvas');
+    cropCanvas.width = Math.round((maxX - minX) / scale);
+    cropCanvas.height = Math.round((maxY - minY) / scale);
+    cropCanvas.getContext('2d').drawImage(image, Math.round(minX / scale), Math.round(minY / scale), cropCanvas.width, cropCanvas.height, 0, 0, cropCanvas.width, cropCanvas.height);
+    const scannedDataUrl = cropCanvas.toDataURL('image/jpeg', .92);
+    const box = {
+        x: minX / scanCanvas.width,
+        y: minY / scanCanvas.height,
+        w: (maxX - minX) / scanCanvas.width,
+        h: (maxY - minY) / scanCanvas.height,
+    };
+    if (status) status.textContent = 'Piece scannee: background retire.';
+    return details ? {ok: true, dataUrl: scannedDataUrl, box} : scannedDataUrl;
+};
+
+const replaceFileInputWithDataUrl = async (fileInput, dataUrl, originalName) => {
+    if (!window.DataTransfer) return;
+    const fileName = (originalName || 'piece-identification.jpg').replace(/\.[^.]+$/, '') + '-scan.jpg';
+    const file = await dataUrlToFile(dataUrl, fileName);
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileInput.files = transfer.files;
+};
+
+document.querySelectorAll('.camera-upload-field').forEach(field => {
+    const panel = field.querySelector('.camera-upload-panel');
+    const video = field.querySelector('.clientCamera');
+    const canvas = field.querySelector('.clientCanvas');
+    const input = field.querySelector('.cameraPhotoInput');
+    const preview = field.querySelector('.cameraPreview');
+    const start = field.querySelector('.startCamera');
+    const take = field.querySelector('.takePhoto');
+    const close = field.querySelector('.closeCamera');
+    const fileInput = field.querySelector('input[type="file"]');
+    const liveFlag = field.querySelector('.liveScanFlag');
+    const scanBadge = field.querySelector('[data-scan-badge]');
+    const status = field.querySelector('.document-scan-status');
+    const shouldScanDocument = panel && panel.dataset.scanDocument === 'true';
+    let stream;
+    let autoTimer;
+    let scanningFrame = false;
+
+    const markLiveScan = (valid) => {
+        if (liveFlag) liveFlag.value = valid ? '1' : '0';
+        if (scanBadge) {
+            scanBadge.textContent = valid ? 'Scanné et validé' : 'Non scanné';
+            scanBadge.classList.toggle('is-valid', valid);
+        }
+        const side = liveFlag && liveFlag.dataset.side;
+        if (side === 'recto') {
+            const step = document.getElementById('rectoStep');
+            const versoStep = document.getElementById('versoStep');
+            const versoButton = document.querySelector('[data-requires-recto="true"]');
+            if (valid && step) { step.classList.remove('is-current'); step.classList.add('is-complete'); step.querySelector('small').textContent='Scan validé'; }
+            if (valid && versoStep) { versoStep.classList.add('is-current'); versoStep.style.opacity='1'; versoStep.querySelector('small').textContent='Prêt à scanner'; }
+            if (versoButton) versoButton.disabled = !valid;
+        } else if (side === 'verso') {
+            const step = document.getElementById('versoStep');
+            const bio = document.getElementById('bioPreviewStep');
+            if (valid && step) { step.classList.remove('is-current'); step.classList.add('is-complete'); step.querySelector('small').textContent='Scan validé'; }
+            if (valid && bio) { bio.classList.add('is-current'); bio.style.opacity='1'; bio.querySelector('small').textContent='Étape suivante'; }
+        }
+        updateStrictSubmitState();
+    };
+
+    const clearAutoScan = () => {
+        if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+        scanningFrame = false;
+    };
+
+    const stopCamera = () => {
+        clearAutoScan();
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        video.srcObject = null;
+        take.disabled = true;
+    };
+
+    start.onclick = async () => {
+        try {
+            document.querySelectorAll('.camera-upload-panel.is-open').forEach(openPanel => {
+                if (openPanel !== panel) {
+                    const closeButton = openPanel.querySelector('.closeCamera');
+                    if (closeButton) closeButton.click();
+                }
+            });
+            stopCamera();
+            field.classList.remove('scan-ready');
+            panel.classList.add('is-open');
+            panel.classList.remove('has-capture');
+            stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
+            video.srcObject = stream;
+            take.disabled = false;
+            if (shouldScanDocument && panel.dataset.autoScan === 'true') {
+                if (status) status.textContent = 'Detection automatique: placez toute la piece dans le cadre...';
+                let attempts = 0;
+                let stableFrames = 0;
+                let lastBox = null;
+                const boxDelta = (a, b) => Math.max(
+                    Math.abs(a.x - b.x),
+                    Math.abs(a.y - b.y),
+                    Math.abs(a.w - b.w),
+                    Math.abs(a.h - b.h)
+                );
+                autoTimer = setInterval(async () => {
+                    if (!stream || attempts++ > 30 || !video.videoWidth) {
+                        if (status && stream) status.textContent = 'Kat la pa t byen detekte. Eseye rapwoche l epi peze Capturer.';
+                        clearAutoScan();
+                        return;
+                    }
+                    if (scanningFrame) return;
+                    scanningFrame = true;
+                    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+                    const original = canvas.toDataURL('image/jpeg', .86);
+                    try {
+                        const result = await scanDocumentDataUrl(original, null, {strict: true, details: true});
+                        if (result.ok) {
+                            stableFrames = lastBox && boxDelta(lastBox, result.box) < 0.07 ? stableFrames + 1 : 1;
+                            lastBox = result.box;
+                            field.classList.add('scan-ready');
+                            if (status) status.textContent = `Piece detectee - kenbe l estab (${stableFrames}/2)...`;
+                            if (stableFrames >= 2) {
+                                clearAutoScan(); input.value = result.dataUrl; preview.src = result.dataUrl; preview.classList.add('has-photo'); panel.classList.add('has-capture');
+                                if (fileInput) fileInput.value = '';
+                                if (status) status.textContent = 'Scan automatique terminé : pièce recadrée et validée.';
+                                markLiveScan(true);
+                                stopCamera();
+                            }
+                        } else {
+                            stableFrames = 0;
+                            lastBox = null;
+                            field.classList.remove('scan-ready');
+                            if (status) status.textContent = 'Mete kat la antye nan kad la epi kenbe l estab.';
+                        }
+                    } finally {
+                        scanningFrame = false;
+                    }
+                }, 650);
+            }
+        } catch (error) {
+            stopCamera();
+            panel.classList.remove('is-open');
+            alert('Impossible d’ouvrir la webcam: ' + error.message);
+        }
+    };
+
+    take.onclick = async () => {
+        if (!video.videoWidth || !video.videoHeight) {
+            if (status) status.textContent = 'Kamera a poko pare. Tann imaj la pare epi rekaptire.';
+            return;
+        }
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        if (status) status.textContent = 'Scan piece en cours...';
+        const originalData = canvas.toDataURL('image/jpeg', .88);
+        const result = await scanDocumentDataUrl(originalData, null, {strict: true, details: true});
+        if (!result.ok) {
+            markLiveScan(false);
+            if (status) status.textContent = 'Scan refusé : placez toute la carte dans le cadre, sans reflet, puis recommencez.';
+            return;
+        }
+        input.value = result.dataUrl;
+        preview.src = result.dataUrl;
+        preview.classList.add('has-photo');
+        panel.classList.add('has-capture');
+        if (fileInput) fileInput.value = '';
+        if (status) status.textContent = 'Capture validée : carte recadrée et prête pour le contrôle KYC.';
+        markLiveScan(true);
+        stopCamera();
+    };
+
+    close.onclick = () => {
+        stopCamera();
+        panel.classList.remove('is-open');
+    };
+
+    if (fileInput) fileInput.addEventListener('change', async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        markLiveScan(false);
+        if (status) status.textContent = 'Import de fichier non accepté en mode strict. Utilisez Scanner en direct.';
+        fileInput.value = '';
+    });
+});
+
+
+function updateStrictSubmitState(){
+    const form=document.getElementById('strictClientForm'); if(!form) return;
+    const recto=form.querySelector('[name="id_document_live_recto"]')?.value==='1';
+    const verso=form.querySelector('[name="id_document_live_verso"]')?.value==='1';
+    const btn=document.getElementById('createClientStrict');
+    const r=document.getElementById('rectoCheckIcon')?.parentElement;
+    const v=document.getElementById('versoCheckIcon')?.parentElement;
+    if(r){r.classList.toggle('is-valid',recto); document.getElementById('rectoCheckIcon').textContent=recto?'✓':'○';}
+    if(v){v.classList.toggle('is-valid',verso); document.getElementById('versoCheckIcon').textContent=verso?'✓':'○';}
+    if(btn){btn.disabled=!(recto&&verso); btn.textContent=(recto&&verso)?'Créer le client et continuer vers l’empreinte':'Valider les deux scans pour continuer';}
+}
+const strictForm=document.getElementById('strictClientForm');
+if(strictForm){
+    strictForm.addEventListener('submit',(event)=>{
+        const recto=strictForm.querySelector('[name="id_document_live_recto"]')?.value==='1';
+        const verso=strictForm.querySelector('[name="id_document_live_verso"]')?.value==='1';
+        if(!recto||!verso){event.preventDefault(); alert('Vérification obligatoire : scannez le recto puis le verso en direct avant de créer le client.'); return;}
+        const expiry=strictForm.querySelector('[name="id_document_expiry_date"]')?.value;
+        if(!expiry){event.preventDefault(); alert("La date d'expiration de la pièce est obligatoire.");}
+    });
+    updateStrictSubmitState();
+}
+</script>
+{% endif %}
 {% endblock %}

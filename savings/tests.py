@@ -1,7 +1,7 @@
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
-from accounts.models import ChatMessage, ProfileType, User
+from accounts.models import ChatMessage, ProfileType, User, UserCode
 from agent.models import AgentInfo, Status as AgentStatus
 from savings.models import (
     AgentPayroll,
@@ -520,6 +520,9 @@ class WithdrawalFlowTests(TestCase):
         client_user.profile.type = ProfileType.USER
         client_user.profile.save(update_fields=["type"])
         account = SavingAccount.objects.create(user=client_user, amount=75)
+        user_code = UserCode.objects.create(user=client_user)
+        user_code.set_secret_code("1234")
+        user_code.save(update_fields=["secret_code"])
 
         from admins.views import _admin_apply_client_account_transaction
 
@@ -530,6 +533,7 @@ class WithdrawalFlowTests(TestCase):
                 "operation": "debit",
                 "amount": "25",
                 "note": "Retrait cash",
+                "secret_code": "1234",
             },
         )
         request.user = admin_user

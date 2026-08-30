@@ -1,5 +1,42 @@
 {% load static %}
 
+<style>
+    .page-sidebar .menu-section {
+        margin: 16px 8px 7px !important;
+        padding: 0 6px !important;
+        color: var(--ew-muted, #6b7280) !important;
+        font-size: 10px !important;
+        font-weight: 900 !important;
+        letter-spacing: .08em !important;
+        line-height: 1.1 !important;
+        text-transform: uppercase !important;
+        pointer-events: none;
+    }
+
+    .page-sidebar .menu-section:first-child {
+        margin-top: 4px !important;
+    }
+
+    .page-sidebar .menu-section::after {
+        content: "";
+        display: block;
+        height: 1px;
+        margin-top: 7px;
+        background: var(--border-soft, rgba(15, 23, 42, .10));
+    }
+
+    body.desktop-sidebar-collapsed .page-sidebar .menu-section {
+        display: none !important;
+    }
+
+    @media (max-width: 991.98px) {
+        .page-sidebar .menu-section {
+            margin: 17px 4px 8px !important;
+            color: rgba(17, 18, 15, .58) !important;
+        }
+    }
+</style>
+
 <div class="page-sidebar app-sidebar">
     <div class="page-sidebar-wrapper" id="main-menu-wrapper">
         <div class="profile-info row g-0">
@@ -25,6 +62,10 @@
         </div>
 
         <ul class="wraplist">
+            {% if 'admin_space' in accessible_sections or 'subscriptions' in accessible_sections %}
+            <li class="menu-section">Tableau de bord</li>
+            {% endif %}
+
             {% if 'admin_space' in accessible_sections %}
             <li>
                 <a href="{% url 'admin_space' %}" class="wallet-card-link">
@@ -43,6 +84,10 @@
                     <span class="title">Abonnement</span>
                 </a>
             </li>
+            {% endif %}
+
+            {% if 'admin_users' in accessible_sections or 'admin_agents' in accessible_sections or 'employee_payroll' in accessible_sections or 'admin_clients' in accessible_sections %}
+            <li class="menu-section">Gestion</li>
             {% endif %}
 
             {% if 'admin_users' in accessible_sections %}
@@ -81,11 +126,15 @@
             </li>
             {% endif %}
 
+            {% if 'admin_pockets' in accessible_sections or 'admin_transactions' in accessible_sections or 'admin_reports' in accessible_sections %}
+            <li class="menu-section">Operations</li>
+            {% endif %}
+
             {% if 'admin_pockets' in accessible_sections %}
             <li>
                 <a href="{% url 'pocket_list' %}">
-                    <i class="fa fa-archive"></i>
-                    <span class="title">Pockets</span>
+                    <i class="fa fa-book"></i>
+                    <span class="title">Carnets</span>
                 </a>
             </li>
             {% endif %}
@@ -106,6 +155,10 @@
                     <span class="title">Rapport financier</span>
                 </a>
             </li>
+            {% endif %}
+
+            {% if 'admin_plans' in accessible_sections or 'admin_settings' in accessible_sections %}
+            <li class="menu-section">Configuration</li>
             {% endif %}
 
             {% if 'admin_plans' in accessible_sections %}
@@ -130,6 +183,10 @@
                     <span class="title">Parametres</span>
                 </a>
             </li>
+            {% endif %}
+
+            {% if 'chat' in accessible_sections or 'documents' in accessible_sections or 'admin_space' in accessible_sections or 'home' in accessible_sections %}
+            <li class="menu-section">Communication</li>
             {% endif %}
 
             {% if 'chat' in accessible_sections %}
@@ -176,7 +233,8 @@
     <div class="project-info">
         <div class="block1">
             <div class="data">
-                <a href="{% url 'account_logout' %}">
+                <a href="{% url 'account_logout' %}" class="sidebar-logout-link">
+                    <i class="fa fa-sign-out"></i>
                     <span class="title">Deconnexion</span>
                 </a>
             </div>

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container" style="max-width:900px;padding:32px 15px">
+  <h2>Empreinte biométrique</h2>
+  <p>EasyWallet utilise WebAuthn: votre empreinte, visage ou code Windows Hello reste dans votre appareil. Le serveur conserve uniquement une clé publique.</p>
+  <button id="registerBio" class="btn btn-primary">Ajouter cet appareil</button>
+  <hr>
+  {% for c in credentials %}<div style="padding:12px;border-bottom:1px solid #ddd"><strong>{{ c.name }}</strong> — {{ c.created_at|date:'Y-m-d H:i' }}</div>{% empty %}<p>Aucun appareil biométrique enregistré.</p>{% endfor %}
+</div>
+<script>
+const csrf='{{ csrf_token }}';
+function ewB64uToBuffer(value){
+  if(value instanceof ArrayBuffer) return new Uint8Array(value);
+  if(ArrayBuffer.isView(value)) return value;
+  if(typeof value!=='string' || !value) throw new Error('Valeur WebAuthn binaire invalide.');
+  let text=value.replace(/-/g,'+').replace(/_/g,'/'); while(text.length%4) text+='=';
+  return Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+}
+function ewBufferToB64u(buffer){
+  let text=''; new Uint8Array(buffer).forEach(v=>text+=String.fromCharCode(v));
+  return btoa(text).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function ewPrepareCreationOptions(payload){
+  if(!payload || typeof payload!=='object') throw new Error('Réponse biométrique invalide.');
+  if(payload.ok===false) throw new Error(payload.error||'Préparation biométrique refusée.');
+  const envelope=payload.options||payload;
+  const source=envelope.publicKey||envelope.public_key||(envelope.challenge?envelope:null);
+  if(!source) throw new Error(payload.error||'Réponse WebAuthn invalide : publicKey absent.');
+  if(!source.challenge || !source.user || !source.user.id) throw new Error('Options WebAuthn incomplètes.');
+  const publicKey={...source,user:{...source.user}};
+  publicKey.challenge=ewB64uToBuffer(publicKey.challenge);
+  publicKey.user.id=ewB64uToBuffer(publicKey.user.id);
+  publicKey.excludeCredentials=(publicKey.excludeCredentials||publicKey.exclude_credentials||[]).map(item=>({...item,id:ewB64uToBuffer(item.id)}));
+  delete publicKey.exclude_credentials;
+  return {publicKey};
+}
+document.getElementById('registerBio').onclick=async()=>{
+ try {
+  if(!window.PublicKeyCredential || !navigator.credentials) throw new Error('WebAuthn indisponible. Utilisez HTTPS ou localhost et un navigateur compatible.');
+  const r=await fetch('{% url "biometric_register_begin" %}',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':csrf,'X-Requested-With':'XMLHttpRequest'}});
+  const payload=await r.json();
+  if(!r.ok || payload.ok===false) throw new Error(payload.error||'Préparation biométrique refusée.');
+  const c=await navigator.credentials.create(ewPrepareCreationOptions(payload));
+  if(!c) throw new Error('Opération biométrique annulée.');
+  const result={id:c.id,rawId:ewBufferToB64u(c.rawId),type:c.type,response:{clientDataJSON:ewBufferToB64u(c.response.clientDataJSON),attestationObject:ewBufferToB64u(c.response.attestationObject)},clientExtensionResults:c.getClientExtensionResults?c.getClientExtensionResults():{}};
+  const done=await fetch('{% url "biometric_register_complete" %}',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':csrf,'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify(result)});
+  const donePayload=await done.json();
+  if(!done.ok || donePayload.ok===false) throw new Error(donePayload.error||'Enregistrement refusé.');
+  location.reload();
+ } catch(e){ alert('Biométrie : '+e.message); }
+};
+</script>
+{% endblock %}

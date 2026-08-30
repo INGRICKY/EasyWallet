@@ -1,0 +1,176 @@
+<style>
+.has-auto-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.has-auto-icon .auto-icon {
+    flex: 0 0 auto;
+    line-height: 1;
+}
+
+.has-auto-icon .auto-icon-label {
+    min-width: 0;
+}
+
+.responsive-filter-open.has-auto-icon,
+.transaction-filter-open.has-auto-icon {
+    display: none;
+}
+
+@media (max-width: 1200px) {
+    .responsive-filter-open.has-auto-icon,
+    .transaction-filter-open.has-auto-icon {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 768px) {
+    .icon-priority {
+        width: 42px;
+        min-width: 42px;
+        height: 42px;
+        padding-right: 0 !important;
+        padding-left: 0 !important;
+        gap: 0;
+    }
+
+    .icon-priority .auto-icon-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .icon-priority .auto-icon {
+        font-size: 16px;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var iconRules = [
+        ['nouvel|nouveau|ajouter|ajoute|creer|create', 'fa-plus'],
+        ['modifier|mettre a jour|edit', 'fa-pencil'],
+        ['supprimer|delete', 'fa-trash'],
+        ['filtrer|filter', 'fa-filter'],
+        ['reinitialiser|reset', 'fa-refresh'],
+        ['ok|appliquer|valider|enregistrer|confirmer|envoyer|connexion|submit', 'fa-check'],
+        ['annuler|cancel', 'fa-ban'],
+        ['retour|back', 'fa-arrow-left'],
+        ['imprimer|print', 'fa-print'],
+        ['historique|history', 'fa-history'],
+        ['profil|profile|compte', 'fa-user-circle'],
+        ['transaction|transactions|mouvement', 'fa-exchange'],
+        ['depot|deposit|recharge', 'fa-arrow-down'],
+        ['retrait|withdrawal', 'fa-arrow-up'],
+        ['payroll', 'fa-money'],
+        ['kanè|carnet|plan', 'fa-book'],
+        ['chat|message', 'fa-comments'],
+        ['notification', 'fa-bell'],
+        ['document|pdf', 'fa-file-pdf-o'],
+        ['fermer|close', 'fa-times'],
+        ['voir|detail|details|apercu|consulter', 'fa-eye'],
+        ['scanner|capturer|webcam|photo', 'fa-camera'],
+        ['empreinte|biometric', 'fa-hand-paper-o'],
+        ['signature|signataire', 'fa-pencil-square-o'],
+        ['email', 'fa-envelope'],
+        ['mot de passe|password', 'fa-lock'],
+    ];
+
+    function normalizeText(value) {
+        return (value || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function resolveIcon(label, element) {
+        var text = normalizeText(label + ' ' + (element.getAttribute('href') || ''));
+        for (var i = 0; i < iconRules.length; i += 1) {
+            if (new RegExp(iconRules[i][0], 'i').test(text)) {
+                return iconRules[i][1];
+            }
+        }
+        return '';
+    }
+
+    function shouldPrioritizeIcon(element) {
+        return !!element.closest(
+            '.app-actions, .app-table, .styled-table, .table, .modal-footer, ' +
+            '.user-row-actions, .client-filter-actions, .transaction-filter-actions, ' +
+            '.payroll-filter-grid, .filter-grid, .client-plan-footer, .admin-modal-actions, ' +
+            '.action-row, .plan-filter-actions, .notification-filter-actions, ' +
+            '.pocket-filter-actions, .banner-filter-actions, .signature-card-actions, ' +
+            '.signature-form-actions, .camera-upload-actions, .camera-upload-controls, ' +
+            '.client-transaction-action'
+        );
+    }
+
+    function textFromDirectNodes(element) {
+        var text = '';
+        element.childNodes.forEach(function(node) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                text += node.textContent;
+            }
+        });
+        return text.trim();
+    }
+
+    var actionSelector = [
+        'a.btn',
+        'button.btn',
+        'button[type="submit"]',
+        'button[type="button"]',
+        '.create-btn',
+        '.btn-primary-custom',
+        '.btn-secondary-custom',
+        '.table-action',
+        '.profile-edit-btn',
+        '.sidebar-logout-link',
+        '.app-actions a',
+        '.app-actions button',
+        '.action-row a',
+        '.action-row button',
+        '.app-table a',
+        '.app-table button',
+        '.styled-table a',
+        '.styled-table button',
+        '.table a',
+        '.table button',
+        '.modal-footer a',
+        '.modal-footer button'
+    ].join(', ');
+
+    document.querySelectorAll(actionSelector).forEach(function(element) {
+        if (element.tagName === 'INPUT') return;
+        if (element.classList.contains('has-auto-icon')) return;
+        if (element.classList.contains('close') || element.classList.contains('btn-close')) return;
+        if (element.closest('.topbar, .page-topbar, .navbar, .nav-tabs')) return;
+        if (element.querySelector && element.querySelector('.fa, .bi, .auto-icon')) return;
+
+        var label = element.value || textFromDirectNodes(element) || element.textContent.trim() || element.getAttribute('aria-label') || '';
+        var icon = resolveIcon(label, element);
+        if (!icon) return;
+
+        if (!element.getAttribute('aria-label')) {
+            element.setAttribute('aria-label', label);
+        }
+
+        element.classList.add('has-auto-icon');
+        if (shouldPrioritizeIcon(element)) {
+            element.classList.add('icon-priority');
+        }
+
+        var existingHtml = element.innerHTML;
+        element.innerHTML = '<i class="fa ' + icon + ' auto-icon" aria-hidden="true"></i><span class="auto-icon-label">' + existingHtml + '</span>';
+    });
+});
+</script>

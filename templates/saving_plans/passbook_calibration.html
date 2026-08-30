@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<section id="main-content"><section class="wrapper main-wrapper app-page-shell">
+<div class="app-panel">
+  <div class="passbook-title"><div><h1 class="title">Calibration imprimante livret</h1><p class="app-muted">Ajustez ces valeurs une fois par poste/imprimante. Utilisez d'abord une feuille test avant le livret reel.</p></div></div>
+  <form method="post" class="app-form">{% csrf_token %}
+    <div class="print-meta-grid">
+      <label>Largeur page (mm)<input class="form-control" type="number" step="0.1" min="50" name="page_width_mm" value="{{ printer.page_width_mm }}"></label>
+      <label>Hauteur page (mm)<input class="form-control" type="number" step="0.1" min="50" name="page_height_mm" value="{{ printer.page_height_mm }}"></label>
+      <label>Decalage haut (mm)<input class="form-control" type="number" step="0.1" min="0" name="top_offset_mm" value="{{ printer.top_offset_mm }}"></label>
+      <label>Decalage gauche (mm)<input class="form-control" type="number" step="0.1" min="0" name="left_offset_mm" value="{{ printer.left_offset_mm }}"></label>
+      <label>Marge droite (mm)<input class="form-control" type="number" step="0.1" min="0" name="right_margin_mm" value="{{ printer.right_margin_mm }}"></label>
+      <label>Marge basse (mm)<input class="form-control" type="number" step="0.1" min="0" name="bottom_margin_mm" value="{{ printer.bottom_margin_mm }}"></label>
+      <label>Hauteur d'une ligne (mm)<input class="form-control" type="number" step="0.1" min="3" name="row_height_mm" value="{{ printer.row_height_mm }}"></label>
+      <label>Lignes par page<input class="form-control" type="number" min="1" max="40" name="rows_per_page" value="{{ printer.rows_per_page }}"></label>
+      <label>Taille texte (pt)<input class="form-control" type="number" step="0.1" min="5" name="font_size_pt" value="{{ printer.font_size_pt }}"></label>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:24px"><input type="checkbox" name="show_print_header" {% if printer.show_print_header %}checked{% endif %}> Imprimer l'entete (decocher si le livret est pre-imprime)</label>
+    </div>
+    <div class="app-actions"><button class="btn btn-primary" type="submit">Enregistrer calibration</button><button class="btn btn-light" type="button" onclick="window.print()">Imprimer feuille test</button></div>
+  </form>
+  <div class="calibration-test print-only" style="--pb-width:{{ page_width_mm }}mm;--pb-height:{{ page_height_mm }}mm;--pb-top:{{ printer.top_offset_mm }}mm;--pb-left:{{ printer.left_offset_mm }}mm;--pb-right:{{ printer.right_margin_mm }}mm;--pb-bottom:{{ printer.bottom_margin_mm }}mm;--pb-row:{{ printer.row_height_mm }}mm;--pb-font:{{ printer.font_size_pt }}pt">
+    <div class="calibration-ruler">TEST EASYWALLET — si cette ligne tombe au bon endroit, le decalage haut/gauche est correct.</div>
+    <table class="passbook-print-table"><thead><tr><th>Date</th><th>Transaction</th><th>Date fixee</th><th>Jour</th><th>Montant</th><th>Solde</th></tr></thead><tbody>
+    {% for i in "1234567890123456789012345678901234567890"|make_list %}{% if forloop.counter <= printer.rows_per_page %}<tr><td>__/__/____</td><td>TEST {{ forloop.counter }}</td><td>__/__/____</td><td>J{{ forloop.counter }}</td><td>0.00</td><td>0.00</td></tr>{% endif %}{% endfor %}
+    </tbody></table>
+  </div>
+</div></section></section>
+<style>@media print{@page{size:{{ page_width_mm }}mm {{ page_height_mm }}mm;margin:0}.calibration-test{display:block!important;width:var(--pb-width);height:var(--pb-height);box-sizing:border-box;padding:var(--pb-top) var(--pb-right) var(--pb-bottom) var(--pb-left);font-size:var(--pb-font)}.calibration-test tr{height:var(--pb-row)}body>*:not(#main-content){display:none!important}}</style>
+{% endblock %}

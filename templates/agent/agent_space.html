@@ -1,314 +1,254 @@
 {% extends 'agent/base.html' %}
-{% load static %}
 {% load access_control %}
+
+{% block extra_css %}
+<style>
+.agent-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.agent-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 150px;
+    padding: 28px 32px;
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    border-radius: 12px;
+    background:
+        linear-gradient(135deg, rgba(var(--brand-primary-rgb), 0.10), transparent 54%),
+        #fff;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.05);
+}
+
+.agent-hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+}
+
+.agent-hero p {
+    max-width: 680px;
+    margin: 0;
+    color: #657065;
+    line-height: 1.55;
+}
+
+.agent-balance-card {
+    min-width: 220px;
+    padding: 18px 22px;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    box-shadow: 0 16px 34px rgba(var(--brand-primary-rgb), 0.2);
+}
+
+.agent-balance-card span {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.agent-balance-card strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.agent-code-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid rgba(var(--brand-primary-rgb), 0.24);
+    border-radius: 999px;
+    color: var(--brand-secondary);
+    background: rgba(var(--brand-primary-rgb), 0.10);
+    font-weight: 900;
+}
+
+.agent-section {
+    padding: 18px;
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.045);
+}
+
+.agent-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.agent-section-title h2 {
+    margin: 0;
+    font-size: 1.45rem;
+}
+
+.agent-section-title p {
+    margin: 4px 0 0;
+    color: #657065;
+}
+
+.agent-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.agent-action-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 112px;
+    padding: 18px;
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    border-radius: 10px;
+    color: #06101f;
+    background: #fff;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.agent-action-card:hover {
+    color: #06101f;
+    border-color: rgba(var(--brand-primary-rgb), 0.32);
+    box-shadow: 0 16px 30px rgba(var(--brand-primary-rgb), 0.12);
+    transform: translateY(-2px);
+}
+
+.agent-action-icon {
+    width: 62px;
+    height: 62px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border-radius: 12px;
+    color: #fff;
+    background: #5bbf72;
+    font-size: 1.55rem;
+}
+
+.agent-action-icon.gold {
+    background: var(--brand-primary);
+    color: #11120f;
+}
+
+.agent-action-card h3 {
+    margin: 0 0 5px;
+    font-size: 1.35rem;
+}
+
+.agent-action-card p {
+    margin: 0;
+    color: #657065;
+    line-height: 1.45;
+}
+
+@media (max-width: 992px) {
+    .agent-hero {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 22px;
+    }
+
+    .agent-balance-card {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .agent-actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .agent-action-card {
+        min-height: 96px;
+        padding: 14px;
+    }
+
+    .agent-action-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 1.25rem;
+    }
+
+    .agent-action-card h3 {
+        font-size: 1.08rem;
+    }
+}
+</style>
+{% endblock %}
+
 {% block content %}
-
-        <!--  SIDEBAR - END -->
-        <!-- START CONTENT -->
-        <section id="main-content" class=" ">
-            <section class="wrapper main-wrapper" style=''>
-
-                <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
-                    <div class="page-title">
-
-                        <div class="float-left">
-                            <h1 class="title">Espace Agent</h1>  
-                        </div>
-
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="agent-dashboard">
+            <div class="agent-hero">
+                <div>
+                    <h1>Espace caissier</h1>
+                    <p>Suivez vos operations, creditez les clients et validez les demandes de retrait depuis un espace clair.</p>
+                    {% if request.user.agent_info.agent_code %}
+                    <div class="agent-code-pill" style="margin-top: 14px;">
+                        <i class="fa fa-id-badge"></i>
+                        <span>Code agent: {{ request.user.agent_info.agent_code }}</span>
                     </div>
+                    {% endif %}
                 </div>
-                
-                <div class="clearfix"></div>
-
-                {% if request.user.agent_info.agent_code %}
-                <div class="col-xl-12">
-                    <div class="alert alert-info">
-                        <strong>Votre code agent :</strong> {{ request.user.agent_info.agent_code }}
-                    </div>
+                <div class="agent-balance-card">
+                    <span>Solde espace caissier</span>
+                    <strong>{{ agent_pocket_amount|floatformat:0 }} HTG</strong>
                 </div>
-                {% endif %}
-
-                <div class="col-xl-12">
-                    <section class="box" style="background-color: unset">
-                        <header class="panel_header">
-                            <h2 class="title float-left">Operations</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                            </div>
-                        </header>
-
-                        <div class="content-body" style="padding: 10px; background-color: unset">
-
-                            <div class="row">
-
-                                {% comment %} <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'agent_space' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-user-plus icon-md icon-rounded icon-purple'></i>
-                                            <div class="stats">
-                                                <h4><strong>Créer un nouvel utilisateur</strong></h4>
-                                                <span>Cliquer pour créer un nouvel utilisateur</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div> {% endcomment %}
-                               
-                                {% if accessible_sections|has_section:"agent_space" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'deposit_create' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-money icon-md icon-rounded icon-success'></i>
-                                            <div class="stats">
-                                                <h4><strong>Recharger un utilisateur</strong></h4>
-                                                <span>Cliquer pour recharger un utilisateur</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
-
-                                {% if accessible_sections|has_section:"notifications" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'agent_notifications' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-money icon-md icon-rounded icon-success'></i>
-                                            <div class="stats">
-                                                <h4><strong>Valider les retraits</strong></h4>
-                                                <span>Consulter les demandes envoyees par les utilisateurs</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
-                                
-                                {% comment %} <button type="button"class="btn btn-primary btn-corner" data-toggle="modal" href="#ultraModal-{{t.pk}}" > {{user.profile.type}} Devenir Agent</button>
-                                {% endif %} {% endcomment %}
-
-                            </div> <!-- End .row -->	
-                        </div>
-                    </section>
-                </div>
-
-                {% comment %} <div class="col-xl-12">
-                    <section class="box ">
-    
-                        <div class="content-body" style="padding: 10px">    
-                            <div class="row justify-content-end">
-                                <div class=" right15 left15">
-                                    <button type="button" class="btn btn-primary btn-corner">Faire un retrait</button>
-                                </div>
-                                <div class=" right15">
-                                    <button type="button" class="btn btn-primary btn-corner">Faire un transfert</button>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </div> {% endcomment %}
-            </section>
-        </section>
-
-        <!-- END CONTENT -->
-        <div class="page-chatapi hideit">
-
-            <div class="search-bar">
-                <input type="text" placeholder="Search" class="form-control">
             </div>
 
-            <div class="chat-wrapper">
-                <h4 class="group-head">Groups</h4>
-                <ul class="group-list list-unstyled">
-                    <li class="group-row">
-                        <div class="group-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Work</a></h4>
-                        </div>
-                    </li>
-                    <li class="group-row">
-                        <div class="group-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Friends</a></h4>
-                        </div>
-                    </li>
+            <div class="agent-section">
+                <div class="agent-section-title">
+                    <div>
+                        <h2>Operations</h2>
+                        <p>Acces rapides aux actions principales du caissier.</p>
+                    </div>
+                </div>
 
-                </ul>
+                <div class="agent-actions-grid">
+                    {% if accessible_sections|has_section:"agent_space" %}
+                    <a href="{% url 'deposit_create' %}" class="agent-action-card">
+                        <span class="agent-action-icon">
+                            <i class="fa fa-money"></i>
+                        </span>
+                        <span>
+                            <h3>Transaction client</h3>
+                            <p>Depot, rechargement et operations client.</p>
+                        </span>
+                    </a>
+                    {% endif %}
 
-
-                <h4 class="group-head">Favourites</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_1' data-user-id='1'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clarine Vassar</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_2' data-user-id='2'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Brooks Latshaw</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_3' data-user-id='3'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clementina Brodeur</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">More Contacts</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_4' data-user-id='4'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Carri Busey</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_5' data-user-id='5'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Melissa Dock</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_6' data-user-id='6'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Verdell Rea</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_7' data-user-id='7'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Linette Lheureux</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_8' data-user-id='8'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Araceli Boatright</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_9' data-user-id='9'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clay Peskin</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_10' data-user-id='10'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Loni Tindall</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_11' data-user-id='11'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Tanisha Kimbro</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_12' data-user-id='12'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Jovita Tisdale</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
+                    {% if accessible_sections|has_section:"notifications" %}
+                    <a href="{% url 'agent_notifications' %}" class="agent-action-card">
+                        <span class="agent-action-icon gold">
+                            <i class="fa fa-check-square-o"></i>
+                        </span>
+                        <span>
+                            <h3>Valider les retraits</h3>
+                            <p>Consulter les demandes envoyees par les utilisateurs.</p>
+                        </span>
+                    </a>
+                    {% endif %}
+                </div>
             </div>
-
         </div>
-
-
-        <div class="chatapi-windows ">
-
-
-        </div>   
-     </div>
- 
-
-
-
-
-
-
-
+    </section>
+</section>
 {% endblock %}

@@ -1,128 +1,858 @@
 {% extends 'admins/base.html' %}
 {% load static %}
 {% load access_control %}
+
 {% block extra_css %}
 <style>
-.styled-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 25px 0;
-    font-size: 0.9em;
-    min-width: 400px;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
-    border-radius: 5px;
+.carnet-page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
     overflow: hidden;
 }
 
-.styled-table thead tr {
-    background-color: var(--brand-secondary);
-    color: #ffffff;
-    text-align: left;
-    font-weight: bold;
+.carnet-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
 }
 
-.styled-table th,
-.styled-table td {
-    padding: 12px 15px;
+.carnet-header h1 {
+    margin: 0 0 6px;
 }
 
-.styled-table tbody tr {
-    border-bottom: 1px solid #dddddd;
+.carnet-header p {
+    margin: 0;
+    color: #657065;
 }
 
-.styled-table tbody tr:nth-of-type(even) {
-    background-color: #f3f3f3;
+.carnet-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
-.styled-table tbody tr:last-of-type {
-    border-bottom: 2px solid rgba(var(--brand-primary-rgb), 0.5);
+.carnet-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
 }
 
-.styled-table tbody tr:hover {
-    background-color: rgba(var(--brand-primary-rgb), 0.08);
+.carnet-summary-card {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 78px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+}
+
+.carnet-summary-icon {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
     color: var(--brand-secondary);
-    font-weight: bold;
+    background: rgba(var(--brand-primary-rgb), 0.12);
+    flex: 0 0 auto;
 }
 
-/* Caption styling */
-.styled-table caption {
-    font-size: 1.2em;
-    margin-bottom: 10px;
-    font-weight: bold;
-    color: #333;
+.carnet-summary-label {
+    display: block;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #657065;
+    font-weight: 800;
 }
 
-.create-btn {
-    background-color: var(--brand-primary);
-    color: white;
-    padding: 10px 15px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.9em;
-    margin-bottom: 15px;
-    text-decoration: none;
-    display: inline-block;
+.carnet-summary-value {
+    display: block;
+    margin-top: 3px;
+    color: #06101f;
+    font-weight: 900;
+    font-size: 1.35rem;
 }
 
-.create-btn:hover {
-    background-color: var(--brand-secondary);
+.carnet-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    align-items: end;
 }
 
-.secondary-action {
-    background-color: #1f2937;
+.carnet-filter-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+    min-width: 0;
 }
 
-.table-action {
-    margin: 0 6px 0 0;
-    padding: 7px 10px;
-    font-size: 0.82em;
+.carnet-filter-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.carnet-rich-select {
+    position: relative;
+}
+
+.carnet-rich-select-toggle {
+    width: 100%;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 13px;
+    color: #06101f;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+.carnet-rich-select-toggle:focus {
+    outline: 2px solid rgba(var(--brand-primary-rgb), 0.28);
+    outline-offset: 2px;
+}
+
+.carnet-rich-select-menu {
+    position: absolute;
+    z-index: 80;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    display: none;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
+}
+
+.carnet-rich-select.is-open .carnet-rich-select-menu {
+    display: block;
+}
+
+.carnet-rich-option,
+.carnet-rich-group-toggle {
+    width: 100%;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 9px;
+    color: #06101f;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: left;
+}
+
+.carnet-rich-option:hover,
+.carnet-rich-group-toggle:hover,
+.carnet-rich-option.is-selected {
+    background: rgba(var(--brand-primary-rgb), 0.1);
+    color: var(--brand-secondary);
+}
+
+.carnet-rich-option .fa-check {
+    opacity: 0;
+    font-size: 0.78rem;
+}
+
+.carnet-rich-option.is-selected .fa-check {
+    opacity: 1;
+}
+
+.carnet-rich-group-options {
+    display: none;
+    margin: 2px 0 4px 9px;
+    padding-left: 8px;
+    border-left: 1px solid rgba(var(--brand-primary-rgb), 0.24);
+}
+
+.carnet-rich-group-options .carnet-rich-option {
+    min-height: 31px;
+    color: #4b5563;
+    font-size: 0.86rem;
+    font-weight: 650;
+}
+
+.carnet-rich-group.is-expanded .carnet-rich-group-options {
+    display: block;
+}
+
+.carnet-rich-group.is-expanded .carnet-rich-group-toggle .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+.carnet-rich-group-toggle .fa-chevron-down {
+    transition: transform 0.16s ease;
+}
+
+.carnet-table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.carnet-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 980px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.carnet-table thead {
+    background: #eef0f2;
+}
+
+.carnet-table th,
+.carnet-table td {
+    padding: 13px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+}
+
+.carnet-table th {
+    font-weight: 900;
+    color: #06101f;
+}
+
+.client-cell strong {
+    display: block;
+}
+
+.client-cell small,
+.muted-text {
+    color: #657065;
+}
+
+.carnet-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-weight: 800;
+    background: rgba(var(--brand-primary-rgb), 0.13);
+    color: var(--brand-secondary);
+}
+
+.carnet-badge.green {
+    background: #dff4e8;
+    color: #08723d;
+}
+
+.carnet-badge.gray {
+    background: #eceff1;
+    color: #475569;
+}
+
+.carnet-badge.red {
+    background: #fde2e2;
+    color: #b42318;
+}
+
+.carnet-row-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.carnet-icon-button {
+    width: 42px;
+    height: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.carnet-icon-button span {
+    display: none;
+}
+
+.carnet-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: #657065;
+}
+
+.carnet-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(6, 16, 31, 0.56);
+    backdrop-filter: blur(3px);
+}
+
+.carnet-modal-backdrop.is-open {
+    display: flex;
+}
+
+.carnet-modal {
+    width: min(980px, 100%);
+    max-height: min(86vh, 760px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+}
+
+.carnet-modal-header,
+.carnet-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #faf7ef;
+}
+
+.carnet-modal-footer {
+    border-top: 1px solid #e5e7eb;
+    border-bottom: 0;
+    background: #fff;
+}
+
+.carnet-modal-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.carnet-modal-close {
+    border: 0;
+    background: transparent;
+    color: #657065;
+    font-size: 1.3rem;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.carnet-modal-body {
+    overflow: auto;
+    padding: 18px;
+}
+
+.carnet-modal-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.carnet-modal-meta div {
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fbfbfa;
+}
+
+.carnet-modal-meta span {
+    display: block;
+    color: #657065;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.carnet-modal-meta strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 1.05rem;
+}
+
+.carnet-days-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+}
+
+.carnet-day {
+    min-height: 70px;
+    padding: 9px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.carnet-day strong,
+.carnet-day small {
+    display: block;
+}
+
+.carnet-day small {
+    color: #657065;
+}
+
+.carnet-day.paid {
+    border-color: #8ed8aa;
+    background: #e8f8ef;
+}
+
+.carnet-day.due {
+    border-color: #f2a6a6;
+    background: #fde2e2;
+}
+
+.carnet-day.pending {
+    background: #fff;
+}
+
+.carnet-modal-source {
+    display: none;
+}
+
+@media (max-width: 1200px) {
+    .carnet-header {
+        flex-direction: column;
+    }
+
+    .carnet-actions {
+        width: 100%;
+        justify-content: stretch;
+    }
+
+    .carnet-actions .btn {
+        flex: 1 1 0;
+        white-space: nowrap;
+    }
+
+    .carnet-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .carnet-filter-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+@media (max-width: 640px) {
+    .carnet-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .carnet-actions {
+        flex-direction: column;
+    }
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<section id="main-content" class=" ">
-    <section class="wrapper main-wrapper app-page-shell" style=''>
-        {% if accessible_sections|has_section:"admin_pockets" %}
-        <a href="{% url 'create_pocket' %}" class="create-btn">Créer un nouveau Pocket</a>
-        <a href="{% url 'fund_pocket' %}" class="create-btn secondary-action">Transaction</a>
-        {% endif %}
-        
-        <table class="styled-table">
-            <caption>Pocket Information</caption>
-            <thead>
-                <tr>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nom de l'employe</th>
-                        <th>Admin</th>
-                        <th>Montant</th>
-                        <th>Date de création</th>
-                        <th>Actions</th>
-                    </tr>
-                </tr>
-            </thead>
-            <tbody>
-                {% for pocket in pockets %}
-                    <tr>
-                        <td>{{ pocket.id }}</td>
-                        <td>{{ pocket.agent.get_full_name }} ({{ pocket.agent.email }})</td>
-                        <td>{{ pocket.admin_user.get_full_name }}</td>
-                        <td>{{ pocket.amount }}</td>
-                        <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
-                        <td>
-                            <a href="{% url 'admin_user_detail' pocket.agent.id %}" class="create-btn table-action">Profil employe</a>
-                            <a href="{% url 'fund_pocket' %}" class="create-btn table-action secondary-action">Transaction</a>
-                        </td>
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="6">Aucune pochette trouvée.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-card carnet-page">
+            <div class="carnet-header">
+                <div>
+                    <h1>Carnets</h1>
+                    <p>Tous les dossiers de kanè clients: plan, epay, statut et solde.</p>
+                </div>
+                <div class="carnet-actions">
+                    {% if accessible_sections|has_section:"admin_transactions" %}
+                    <a href="{% url 'fund_pocket' %}" class="btn btn-primary">
+                        <i class="fa fa-exchange"></i>
+                        <span>Nouvelle transaction</span>
+                    </a>
+                    {% endif %}
+                    {% if accessible_sections|has_section:"admin_plans" %}
+                    <a href="{% url 'manage_plan_configurations' %}" class="btn btn-outline-secondary">
+                        <i class="fa fa-sliders"></i>
+                        <span>Parametre plans</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="carnet-summary-grid">
+                <div class="carnet-summary-card">
+                    <span class="carnet-summary-icon"><i class="fa fa-book"></i></span>
+                    <span>
+                        <span class="carnet-summary-label">Carnets</span>
+                        <span class="carnet-summary-value">{{ total_plans }}</span>
+                    </span>
+                </div>
+                <div class="carnet-summary-card">
+                    <span class="carnet-summary-icon"><i class="fa fa-check-square-o"></i></span>
+                    <span>
+                        <span class="carnet-summary-label">Actifs</span>
+                        <span class="carnet-summary-value">{{ active_plans }}</span>
+                    </span>
+                </div>
+                <div class="carnet-summary-card">
+                    <span class="carnet-summary-icon"><i class="fa fa-calendar-check-o"></i></span>
+                    <span>
+                        <span class="carnet-summary-label">Kanè plan</span>
+                        <span class="carnet-summary-value">{{ regular_plans }}</span>
+                    </span>
+                </div>
+                <div class="carnet-summary-card">
+                    <span class="carnet-summary-icon"><i class="fa fa-university"></i></span>
+                    <span>
+                        <span class="carnet-summary-label">Kanè epay</span>
+                        <span class="carnet-summary-value">{{ irregular_plans }}</span>
+                    </span>
+                </div>
+                <div class="carnet-summary-card">
+                    <span class="carnet-summary-icon"><i class="fa fa-money"></i></span>
+                    <span>
+                        <span class="carnet-summary-label">Solde total</span>
+                        <span class="carnet-summary-value">{{ total_balance|floatformat:2 }} HTG</span>
+                    </span>
+                </div>
+            </div>
+
+            <form method="get" class="carnet-filter-grid" data-responsive-filter-form data-responsive-filter-title="Filtrer carnets">
+                <div class="field-group">
+                    <label for="search">Recherche</label>
+                    <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Client, telephone, NIF/CIN, kanè">
+                </div>
+                <div class="field-group">
+                    <label for="savings_type">Type kanè</label>
+                    <input id="savings_type" type="hidden" name="savings_type" value="{{ request.GET.savings_type }}">
+                    <div class="carnet-rich-select" data-carnet-rich-select>
+                        <button type="button" class="carnet-rich-select-toggle" aria-haspopup="listbox" aria-expanded="false">
+                            <span data-carnet-rich-label>
+                                {% if request.GET.savings_type == "regular" %}
+                                    Regulier
+                                {% elif request.GET.savings_type == "irregular" %}
+                                    Irregulier
+                                {% elif request.GET.savings_type == "kane_plan" %}
+                                    Kanè plan
+                                {% elif request.GET.savings_type == "kane_epay" %}
+                                    Kanè epay
+                                {% else %}
+                                    Tous
+                                {% endif %}
+                            </span>
+                            <i class="fa fa-chevron-down"></i>
+                        </button>
+                        <div class="carnet-rich-select-menu" role="listbox">
+                            <button type="button" class="carnet-rich-option {% if not request.GET.savings_type %}is-selected{% endif %}" data-rich-value="" data-rich-label="Tous">
+                                <span>Tous</span>
+                                <i class="fa fa-check"></i>
+                            </button>
+                            <div class="carnet-rich-group {% if request.GET.savings_type == 'regular' or request.GET.savings_type == 'irregular' or request.GET.savings_type == 'kane_plan' %}is-expanded{% endif %}">
+                                <button type="button" class="carnet-rich-group-toggle">
+                                    <span><i class="fa fa-calendar-check-o"></i> Kanè plan</span>
+                                    <i class="fa fa-chevron-down"></i>
+                                </button>
+                                <div class="carnet-rich-group-options">
+                                    <button type="button" class="carnet-rich-option {% if request.GET.savings_type == 'regular' %}is-selected{% endif %}" data-rich-value="regular" data-rich-label="Regulier">
+                                        <span>Regulier</span>
+                                        <i class="fa fa-check"></i>
+                                    </button>
+                                    <button type="button" class="carnet-rich-option {% if request.GET.savings_type == 'irregular' %}is-selected{% endif %}" data-rich-value="irregular" data-rich-label="Irregulier">
+                                        <span>Irregulier</span>
+                                        <i class="fa fa-check"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" class="carnet-rich-option {% if request.GET.savings_type == 'kane_epay' %}is-selected{% endif %}" data-rich-value="kane_epay" data-rich-label="Kanè epay">
+                                <span><i class="fa fa-university"></i> Kanè epay</span>
+                                <i class="fa fa-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label for="status">Statut</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>Actif</option>
+                        <option value="inactive" {% if request.GET.status == "inactive" %}selected{% endif %}>Inactif</option>
+                        <option value="ended" {% if request.GET.status == "ended" %}selected{% endif %}>Termine</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="min_balance">Solde min</label>
+                    <input id="min_balance" type="number" step="0.01" name="min_balance" value="{{ request.GET.min_balance }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="max_balance">Solde max</label>
+                    <input id="max_balance" type="number" step="0.01" name="max_balance" value="{{ request.GET.max_balance }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="start_date">Date debut</label>
+                    <input id="start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="end_date">Date fin</label>
+                    <input id="end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                </div>
+                <div class="carnet-filter-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'pocket_list' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+
+            <div class="carnet-table-wrap">
+                <table class="carnet-table">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Type kanè</th>
+                            <th>Montant/jour</th>
+                            <th>Duree</th>
+                            <th>Solde</th>
+                            <th>Statut</th>
+                            <th>Creation</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for plan in plans %}
+                        <tr>
+                            <td class="client-cell">
+                                <strong>{{ plan.user.get_full_name|default:plan.user.email }}</strong>
+                                <small>{{ plan.user.telephone|default:"-" }}{% if plan.user.nif_or_cin %} - {{ plan.user.nif_or_cin }}{% endif %}</small>
+                            </td>
+                            <td>
+                                <span class="carnet-badge">
+                                    {% if plan.savings_type == "regular" %}
+                                        <i class="fa fa-calendar-check-o"></i> Kanè plan
+                                    {% else %}
+                                        <i class="fa fa-university"></i> Kanè epay
+                                    {% endif %}
+                                </span>
+                                <div class="muted-text">{{ plan.plan_type|default:plan.get_savings_type_display }}</div>
+                            </td>
+                            <td>{{ plan.amount }} HTG</td>
+                            <td>
+                                {% if plan.savings_type == "irregular" %}
+                                    Libre
+                                {% else %}
+                                    {{ plan.period }} jours
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ plan.balance|floatformat:2 }} HTG</strong></td>
+                            <td>
+                                {% if plan.is_end %}
+                                    <span class="carnet-badge red">Termine</span>
+                                {% elif plan.is_active %}
+                                    <span class="carnet-badge green">Actif</span>
+                                {% else %}
+                                    <span class="carnet-badge gray">Inactif</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ plan.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <div class="carnet-row-actions">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm carnet-icon-button carnet-open-modal" data-carnet-target="carnet-modal-{{ plan.id }}" title="Gade kanè a">
+                                        <i class="fa fa-eye"></i>
+                                        <span>Gade</span>
+                                    </button>
+                                    <a href="{% url 'admin_user_detail' plan.user.id %}#client-carnets" class="btn btn-primary btn-sm">
+                                        <i class="fa fa-address-book-o"></i>
+                                        <span>Dossier client</span>
+                                    </a>
+                                    {% if accessible_sections|has_section:"admin_transactions" %}
+                                    <a href="{% url 'fund_pocket' %}?client_id={{ plan.user.id }}&plan_id={{ plan.id }}" class="btn btn-outline-secondary btn-sm">
+                                        <i class="fa fa-exchange"></i>
+                                        <span>Transaction</span>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="carnet-empty">Aucun carnet trouve.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% for plan in plans %}
+            <div id="carnet-modal-{{ plan.id }}" class="carnet-modal-source">
+                <div class="carnet-modal-meta">
+                    <div>
+                        <span>Client</span>
+                        <strong>{{ plan.user.get_full_name|default:plan.user.email }}</strong>
+                    </div>
+                    <div>
+                        <span>Type kanè</span>
+                        <strong>{% if plan.savings_type == "regular" %}Kanè plan{% else %}Kanè epay{% endif %}</strong>
+                    </div>
+                    <div>
+                        <span>Montant</span>
+                        <strong>{{ plan.amount }} HTG{% if plan.savings_type == "regular" %} / jour{% endif %}</strong>
+                    </div>
+                    <div>
+                        <span>Solde</span>
+                        <strong>{{ plan.balance|floatformat:2 }} HTG</strong>
+                    </div>
+                    <div>
+                        <span>Date debut</span>
+                        <strong>{{ plan.display_start_at|date:"Y-m-d" }}</strong>
+                    </div>
+                    <div>
+                        <span>Date fin</span>
+                        <strong>{{ plan.display_end_at|date:"Y-m-d"|default:"Libre" }}</strong>
+                    </div>
+                </div>
+
+                {% if plan.savings_type == "regular" %}
+                <div class="carnet-days-grid">
+                    {% for day in plan.carnet_days %}
+                    <div class="carnet-day {{ day.state_class }}">
+                        <strong>{{ day.label }}</strong>
+                        <small>{{ day.date|date:"Y-m-d" }}</small>
+                        <small>{{ day.state_label }}</small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="muted-text">Kanè epay la fonksyone tankou epay lib. Gade tranzaksyon yo pou mouvman depo ak retrè yo.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
     </section>
 </section>
+
+<div class="carnet-modal-backdrop" id="carnetDetailModal" aria-hidden="true">
+    <div class="carnet-modal" role="dialog" aria-modal="true" aria-labelledby="carnetDetailTitle">
+        <div class="carnet-modal-header">
+            <h2 class="carnet-modal-title" id="carnetDetailTitle">Kanè</h2>
+            <button type="button" class="carnet-modal-close" data-carnet-close aria-label="Fermer">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        <div class="carnet-modal-body" id="carnetDetailBody"></div>
+        <div class="carnet-modal-footer">
+            <span class="muted-text">Blan: poko peye. Wouj: dwe. Vèt: peye.</span>
+            <button type="button" class="btn btn-primary" data-carnet-close>OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-carnet-rich-select]').forEach(function (select) {
+        const toggle = select.querySelector('.carnet-rich-select-toggle');
+        const label = select.querySelector('[data-carnet-rich-label]');
+        const input = document.getElementById('savings_type');
+
+        if (!toggle || !label || !input) {
+            return;
+        }
+
+        function closeSelect() {
+            select.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+
+        toggle.addEventListener('click', function () {
+            const isOpen = select.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        select.querySelectorAll('.carnet-rich-group-toggle').forEach(function (groupToggle) {
+            groupToggle.addEventListener('click', function () {
+                const group = groupToggle.closest('.carnet-rich-group');
+                if (group) {
+                    group.classList.toggle('is-expanded');
+                }
+            });
+        });
+
+        select.querySelectorAll('.carnet-rich-option').forEach(function (option) {
+            option.addEventListener('click', function () {
+                input.value = option.dataset.richValue || '';
+                label.textContent = option.dataset.richLabel || 'Tous';
+                select.querySelectorAll('.carnet-rich-option').forEach(function (item) {
+                    item.classList.remove('is-selected');
+                });
+                option.classList.add('is-selected');
+                closeSelect();
+            });
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!select.contains(event.target)) {
+                closeSelect();
+            }
+        });
+    });
+
+    const modal = document.getElementById('carnetDetailModal');
+    const body = document.getElementById('carnetDetailBody');
+    const title = document.getElementById('carnetDetailTitle');
+
+    if (!modal || !body || !title) {
+        return;
+    }
+
+    function closeModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        body.innerHTML = '';
+    }
+
+    document.querySelectorAll('.carnet-open-modal').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const source = document.getElementById(button.dataset.carnetTarget);
+            if (!source) {
+                return;
+            }
+            title.textContent = 'Kanè #' + button.dataset.carnetTarget.replace('carnet-modal-', '');
+            body.innerHTML = source.innerHTML;
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+        });
+    });
+
+    modal.querySelectorAll('[data-carnet-close]').forEach(function (button) {
+        button.addEventListener('click', closeModal);
+    });
+
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+            closeModal();
+        }
+    });
+});
+</script>
 {% endblock %}

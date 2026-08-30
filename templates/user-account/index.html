@@ -10,14 +10,44 @@
     display: grid;
     grid-template-columns: 1.15fr 0.85fr;
     gap: 18px;
+    align-items: stretch;
+}
+
+.client-dashboard-page {
+    max-width: 1380px;
+    margin: 0 auto;
+}
+
+.client-dashboard-page .app-panel {
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 8px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.07);
 }
 
 .client-account-hero {
+    position: relative;
+    overflow: hidden;
     border-radius: 8px;
     padding: 22px;
     color: #fff;
-    background: linear-gradient(135deg, #10140f 0%, #263225 55%, #c49322 100%);
-    box-shadow: 0 18px 38px rgba(17, 18, 15, 0.16);
+    background:
+        linear-gradient(135deg, rgba(16, 20, 15, 0.96) 0%, rgba(38, 50, 37, 0.95) 58%, rgba(196, 147, 34, 0.92) 100%);
+    box-shadow: 0 18px 38px rgba(17, 18, 15, 0.18);
+}
+
+.client-account-hero::after {
+    content: "";
+    position: absolute;
+    inset: auto -28px -54px auto;
+    width: 220px;
+    height: 220px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+}
+
+.client-account-hero > * {
+    position: relative;
+    z-index: 1;
 }
 
 .client-account-hero h1 {
@@ -78,9 +108,10 @@
 .client-metric-card,
 .client-plan-card,
 .client-transaction-row {
-    border: 1px solid #e5e7eb;
+    border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 8px;
     background: #fff;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
 }
 
 .client-action-card {
@@ -90,6 +121,15 @@
     padding: 14px;
     color: inherit;
     text-decoration: none;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.client-action-card:hover {
+    color: inherit;
+    text-decoration: none;
+    transform: translateY(-2px);
+    border-color: rgba(var(--brand-primary-rgb), 0.45);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1);
 }
 
 .client-action-card i {
@@ -124,6 +164,7 @@
 
 .client-metric-card {
     padding: 14px;
+    min-height: 92px;
 }
 
 .client-metric-card span {
@@ -160,6 +201,13 @@
 
 .client-plan-card {
     padding: 15px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.client-plan-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(var(--brand-primary-rgb), 0.35);
+    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.1);
 }
 
 .client-plan-card-header {
@@ -222,6 +270,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 12px;
+    min-height: 66px;
 }
 
 .client-empty-state {
@@ -308,19 +357,44 @@
 
 @media (max-width: 992px) {
     .client-dashboard-grid,
-    .client-metrics,
     .client-hero-meta {
         grid-template-columns: 1fr;
     }
 
+    .client-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .client-quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .client-account-hero {
+        padding: 18px;
+    }
+
+    .client-metrics,
     .client-quick-actions {
         grid-template-columns: 1fr;
+    }
+
+    .client-section-header,
+    .client-plan-footer,
+    .client-transaction-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .client-transaction-row > div:last-child {
+        text-align: left !important;
     }
 }
 </style>
 
 <section id="main-content" class=" ">
-    <section class="wrapper main-wrapper app-page-shell">
+    <section class="wrapper main-wrapper app-page-shell client-dashboard-page">
         <div class="client-dashboard-grid">
             <div class="client-account-hero">
                 <h1>Bonjour {{ user.first_name|default:user.email }}</h1>

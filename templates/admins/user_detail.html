@@ -1,8 +1,810 @@
 {% extends 'admins/base.html' %}
 {% load static %}
 
+{% block extra_css %}
+<style>
+    .admin-user-detail-page .profile-shell,
+    .admin-user-detail-page .app-panel,
+    .admin-user-detail-page .app-card {
+        padding: 16px !important;
+        margin-bottom: 14px !important;
+        border-radius: 8px !important;
+    }
+
+    .admin-user-detail-page .app-actions {
+        gap: 10px !important;
+        margin-bottom: 12px !important;
+    }
+
+    .admin-user-detail-page .title,
+    .admin-user-detail-page h1 {
+        font-size: 24px !important;
+        line-height: 1.15 !important;
+    }
+
+    .admin-user-detail-page h2 {
+        font-size: 21px !important;
+        line-height: 1.2 !important;
+    }
+
+    .admin-user-detail-page h3 {
+        font-size: 16px !important;
+        line-height: 1.25 !important;
+    }
+
+    .admin-user-detail-page p {
+        margin-bottom: 7px;
+    }
+
+    .admin-user-detail-page .user-avatar {
+        width: 64px !important;
+        height: 64px !important;
+    }
+
+    .admin-user-detail-page .app-grid {
+        gap: 12px !important;
+    }
+
+    .admin-user-detail-page .summary-card {
+        padding: 12px !important;
+        border-radius: 8px !important;
+    }
+
+    .admin-user-detail-page .summary-card h3 {
+        margin-bottom: 4px;
+        font-size: 18px !important;
+    }
+
+    .admin-user-detail-page .summary-card p {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .admin-user-detail-page .client-transaction-form,
+    .admin-user-detail-page .grid-form,
+    .admin-user-detail-page .client-plan-assign-form {
+        gap: 12px !important;
+    }
+
+    .admin-user-detail-page .field-group label {
+        margin-bottom: 5px;
+        font-size: 13px;
+    }
+
+    .admin-user-detail-page .form-control,
+    .admin-user-detail-page input.form-control,
+    .admin-user-detail-page select.form-control {
+        min-height: 38px !important;
+        padding: 7px 11px !important;
+        font-size: 14px !important;
+        border-radius: 8px !important;
+    }
+
+    .admin-user-detail-page .btn {
+        min-height: 38px;
+        padding: 7px 14px;
+        border-radius: 8px !important;
+    }
+
+    .admin-user-detail-page .btn-sm {
+        min-height: 32px;
+        padding: 5px 10px;
+    }
+
+    .admin-user-detail-page .webcam-capture {
+        display: grid;
+        grid-template-columns: minmax(190px, 260px) minmax(180px, 1fr);
+        align-items: end;
+        gap: 10px 14px !important;
+    }
+
+    .admin-user-detail-page .webcam-capture > label,
+    .admin-user-detail-page .webcam-capture > small,
+    .admin-user-detail-page .webcam-capture > input {
+        grid-column: 1 / -1;
+    }
+
+    .admin-user-detail-page .webcam-capture video.clientCamera {
+        width: 220px !important;
+        max-width: 100% !important;
+        border-radius: 8px !important;
+    }
+
+    .admin-user-detail-page .webcam-capture .cameraPreview {
+        width: 140px !important;
+        max-width: 100% !important;
+        border-radius: 8px !important;
+    }
+
+    .admin-user-detail-page .webcam-capture small {
+        font-size: 12px;
+    }
+
+    .admin-user-detail-page .app-table th,
+    .admin-user-detail-page .app-table td {
+        padding: 9px 10px !important;
+        font-size: 13px;
+    }
+
+    .admin-user-detail-page .admin-modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .admin-user-detail-page .admin-user-modal .modal-content {
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface-card);
+        color: var(--body-text-color);
+    }
+
+    .admin-user-detail-page .admin-user-modal .modal-header,
+    .admin-user-detail-page .admin-user-modal .modal-footer {
+        border-color: var(--border-soft);
+    }
+
+    .admin-user-detail-page .admin-user-modal .modal-body {
+        padding: 16px;
+    }
+
+    .admin-user-detail-page #editAccountModal .modal-dialog {
+        max-width: min(980px, calc(100vw - 32px));
+    }
+
+    .admin-user-detail-page #editAccountModal .modal-header {
+        align-items: flex-start;
+        padding: 18px 20px;
+    }
+
+    .admin-user-detail-page #editAccountModal .modal-body {
+        padding: 18px 20px;
+    }
+
+    .admin-user-detail-page #editAccountModal .modal-footer {
+        padding: 14px 20px;
+        background: rgba(var(--brand-primary-rgb), 0.04);
+    }
+
+    .admin-user-detail-page .account-edit-form {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 14px 16px !important;
+        align-items: start;
+    }
+
+    .admin-user-detail-page .account-edit-form .field-group {
+        min-width: 0;
+    }
+
+    .admin-user-detail-page .account-edit-form .account-col-2 {
+        grid-column: span 2;
+    }
+
+    .admin-user-detail-page .account-edit-form .account-col-3 {
+        grid-column: span 3;
+    }
+
+    .admin-user-detail-page .account-edit-form .account-col-4 {
+        grid-column: span 4;
+    }
+
+    .admin-user-detail-page .account-edit-form .account-col-5 {
+        grid-column: span 5;
+    }
+
+    .admin-user-detail-page .account-edit-form .account-col-6 {
+        grid-column: span 6;
+    }
+
+    .admin-user-detail-page .account-main-grid .account-col-2 {
+        grid-column: span 2;
+    }
+
+    .admin-user-detail-page .account-main-grid .account-col-3 {
+        grid-column: span 3;
+    }
+
+    .admin-user-detail-page .account-main-grid .account-col-4 {
+        grid-column: span 4;
+    }
+
+    .admin-user-detail-page .account-main-grid .account-col-5 {
+        grid-column: span 5;
+    }
+
+    .admin-user-detail-page .account-main-grid .account-col-6 {
+        grid-column: span 6;
+    }
+
+    .admin-user-detail-page .account-edit-form .account-webcam-section {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(220px, 300px) minmax(240px, 1fr);
+        gap: 14px 18px !important;
+        align-items: start;
+        padding: 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.035);
+    }
+
+    .admin-user-detail-page .account-webcam-section > label {
+        grid-column: 1 / -1;
+        margin: 0;
+    }
+
+    .admin-user-detail-page .account-webcam-section .account-webcam-media {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .admin-user-detail-page .account-webcam-section .account-webcam-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .admin-user-detail-page .account-webcam-section video.clientCamera {
+        width: 240px !important;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 8px !important;
+        background: #111;
+    }
+
+    .admin-user-detail-page .account-webcam-section .cameraPreview {
+        width: 120px !important;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 8px !important;
+    }
+
+    .admin-user-detail-page .account-webcam-section small {
+        max-width: 420px;
+        color: var(--text-muted);
+        line-height: 1.35;
+    }
+
+    .admin-user-detail-page .account-edit-form .account-save-row {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 2px;
+    }
+
+    .admin-user-detail-page .account-edit-form .account-save-row .btn {
+        min-height: 38px !important;
+        padding: 7px 18px !important;
+    }
+
+    .admin-user-detail-page .account-edit-section {
+        grid-column: 1 / -1;
+        padding: 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.025);
+    }
+
+    .admin-user-detail-page .account-edit-section h3 {
+        margin: 0 0 12px;
+    }
+
+    .admin-user-detail-page .account-main-grid,
+    .admin-user-detail-page .account-document-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 14px 16px;
+        align-items: start;
+    }
+
+    .admin-user-detail-page .account-document-card {
+        grid-column: span 4;
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface-card);
+    }
+
+    .admin-user-detail-page .account-document-card > label {
+        min-height: 34px;
+        margin: 0;
+        line-height: 1.25;
+    }
+
+    .admin-user-detail-page .current-document-preview {
+        display: grid;
+        gap: 6px;
+        padding: 8px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.025);
+    }
+
+    .admin-user-detail-page .current-document-preview img {
+        width: 100%;
+        max-height: 130px;
+        object-fit: cover;
+        border-radius: 6px;
+        background: #111;
+    }
+
+    .admin-user-detail-page .current-document-preview a {
+        font-weight: 700;
+        color: var(--brand-primary);
+    }
+
+    .admin-user-detail-page #signatureRightsModal .modal-dialog {
+        max-width: min(980px, calc(100vw - 32px));
+    }
+
+    .admin-user-detail-page #signatureRightsModal .modal-header {
+        align-items: flex-start;
+        padding: 18px 20px;
+    }
+
+    .admin-user-detail-page #signatureRightsModal .modal-body {
+        padding: 18px 20px;
+    }
+
+    .admin-user-detail-page .signature-rights-layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.92fr) minmax(360px, 1.08fr);
+        gap: 16px;
+        align-items: start;
+    }
+
+    .admin-user-detail-page .signature-section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .admin-user-detail-page .signature-section-title h3 {
+        margin: 0;
+    }
+
+    .admin-user-detail-page .signature-list {
+        display: grid;
+        gap: 10px;
+    }
+
+    .admin-user-detail-page .signature-card {
+        display: grid;
+        grid-template-columns: 58px minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: start;
+        padding: 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.035);
+    }
+
+    .admin-user-detail-page .signature-photo,
+    .admin-user-detail-page .signature-photo img {
+        width: 58px;
+        height: 58px;
+        border-radius: 8px;
+    }
+
+    .admin-user-detail-page .signature-photo {
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid var(--border-soft);
+        background: var(--surface-elevated, #f7f7f7);
+        color: var(--text-muted);
+        font-size: 20px;
+    }
+
+    .admin-user-detail-page .signature-photo img {
+        display: block;
+        object-fit: cover;
+    }
+
+    .admin-user-detail-page .signature-card h4 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        line-height: 1.2;
+    }
+
+    .admin-user-detail-page .signature-card p {
+        margin: 0 0 8px;
+        color: var(--text-muted);
+        font-size: 12px;
+        line-height: 1.35;
+    }
+
+    .admin-user-detail-page .signature-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .admin-user-detail-page .signature-tag {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 3px 8px;
+        border: 1px solid rgba(var(--brand-primary-rgb), 0.22);
+        border-radius: 999px;
+        background: rgba(var(--brand-primary-rgb), 0.08);
+        color: var(--body-text-color);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .admin-user-detail-page .signature-card-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .admin-user-detail-page .signature-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        min-height: 34px;
+        padding: 0;
+    }
+
+    .admin-user-detail-page .signature-empty {
+        padding: 16px;
+        border: 1px dashed var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.025);
+        color: var(--text-muted);
+    }
+
+    .admin-user-detail-page .signature-form-card {
+        padding: 14px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface-card);
+    }
+
+    .admin-user-detail-page .signature-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 14px !important;
+        margin: 0;
+    }
+
+    .admin-user-detail-page .signature-form .signature-wide {
+        grid-column: 1 / -1;
+    }
+
+    .admin-user-detail-page .signature-permissions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .admin-user-detail-page .signature-permission {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 8px 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.035);
+        font-weight: 700;
+    }
+
+    .admin-user-detail-page .signature-form-actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .admin-user-detail-page .camera-upload-field {
+        display: grid;
+        gap: 8px;
+    }
+
+    .admin-user-detail-page .camera-upload-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .admin-user-detail-page .camera-upload-actions .form-control {
+        flex: 1 1 180px;
+        min-width: 0;
+    }
+
+    .admin-user-detail-page .camera-upload-panel {
+        display: none;
+        grid-template-columns: minmax(160px, 220px) minmax(110px, 140px) auto;
+        gap: 10px;
+        align-items: end;
+        padding: 10px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: rgba(var(--brand-primary-rgb), 0.035);
+    }
+
+    .admin-user-detail-page .camera-upload-panel.is-open {
+        display: grid;
+    }
+
+    .admin-user-detail-page .camera-upload-panel video,
+    .admin-user-detail-page .camera-upload-panel img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #111;
+    }
+
+    .admin-user-detail-page .camera-upload-panel img {
+        display: none;
+    }
+
+    .admin-user-detail-page .camera-upload-panel .cameraPreview.has-photo {
+        display: block;
+    }
+
+    .admin-user-detail-page .camera-upload-panel.has-capture {
+        grid-template-columns: minmax(160px, 240px) auto;
+    }
+
+    .admin-user-detail-page .camera-upload-panel.has-capture video.clientCamera,
+    .admin-user-detail-page .camera-upload-panel.has-capture .smart-scan-frame {
+        display: none;
+    }
+
+    .admin-user-detail-page .camera-upload-panel .camera-upload-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+    }
+
+    .admin-user-detail-page .document-scan-field .camera-upload-panel {
+        grid-template-columns: minmax(220px, 1fr) minmax(140px, 180px);
+        align-items: start;
+    }
+
+    .admin-user-detail-page .document-scan-field .camera-upload-controls {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .admin-user-detail-page .smart-scan-frame {
+        position: relative;
+        overflow: hidden;
+        border-radius: 8px;
+        background: #111;
+    }
+
+    .admin-user-detail-page .smart-scan-frame video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1.586 / 1;
+        object-fit: cover;
+    }
+
+    .admin-user-detail-page .scan-corner {
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        border-color: var(--brand-primary);
+        border-style: solid;
+        pointer-events: none;
+    }
+
+    .admin-user-detail-page .scan-corner.tl {
+        left: 10px;
+        top: 10px;
+        border-width: 3px 0 0 3px;
+    }
+
+    .admin-user-detail-page .scan-corner.tr {
+        right: 10px;
+        top: 10px;
+        border-width: 3px 3px 0 0;
+    }
+
+    .admin-user-detail-page .scan-corner.bl {
+        left: 10px;
+        bottom: 10px;
+        border-width: 0 0 3px 3px;
+    }
+
+    .admin-user-detail-page .scan-corner.br {
+        right: 10px;
+        bottom: 10px;
+        border-width: 0 3px 3px 0;
+    }
+
+    .admin-user-detail-page .document-scan-status {
+        display: block;
+        min-height: 18px;
+        margin-top: 2px;
+    }
+
+    .admin-user-detail-page .document-scan-field.scan-ready .smart-scan-frame {
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.28);
+    }
+
+    .admin-user-detail-page .account-biometric-card {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        background: var(--surface-card);
+    }
+
+    .admin-user-detail-page .account-biometric-card h4 {
+        margin: 0 0 4px;
+        font-size: 15px;
+    }
+
+    .admin-user-detail-page .account-biometric-card p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 12px;
+    }
+
+    .admin-user-detail-page .account-biometric-status {
+        display: block;
+        flex-basis: 100%;
+        min-height: 18px;
+    }
+
+    @media (max-width: 991px) {
+        .admin-user-detail-page .webcam-capture {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-user-detail-page .profile-shell,
+        .admin-user-detail-page .app-panel,
+        .admin-user-detail-page .app-card {
+            padding: 14px !important;
+        }
+
+        .admin-user-detail-page .admin-modal-actions {
+            justify-content: flex-start;
+        }
+
+        .admin-user-detail-page .account-edit-form {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .admin-user-detail-page .account-edit-form .account-col-2,
+        .admin-user-detail-page .account-edit-form .account-col-3,
+        .admin-user-detail-page .account-edit-form .account-col-4,
+        .admin-user-detail-page .account-edit-form .account-col-5,
+        .admin-user-detail-page .account-edit-form .account-col-6,
+        .admin-user-detail-page .account-main-grid .account-col-2,
+        .admin-user-detail-page .account-main-grid .account-col-3,
+        .admin-user-detail-page .account-main-grid .account-col-4,
+        .admin-user-detail-page .account-main-grid .account-col-5,
+        .admin-user-detail-page .account-main-grid .account-col-6 {
+            grid-column: span 1;
+        }
+
+        .admin-user-detail-page .account-main-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .admin-user-detail-page .account-edit-form .account-webcam-section,
+        .admin-user-detail-page .account-edit-form .account-save-row {
+            grid-column: 1 / -1;
+        }
+
+        .admin-user-detail-page .account-edit-form .account-webcam-section {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-user-detail-page .account-document-card {
+            grid-column: span 12;
+        }
+
+        .admin-user-detail-page .signature-rights-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-user-detail-page .camera-upload-panel {
+            grid-template-columns: minmax(150px, 1fr) minmax(110px, 150px);
+        }
+
+        .admin-user-detail-page .document-scan-field .camera-upload-panel {
+            grid-template-columns: minmax(180px, 1fr) minmax(110px, 150px);
+        }
+
+        .admin-user-detail-page .camera-upload-panel .camera-upload-controls {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (max-width: 575px) {
+        .admin-user-detail-page #editAccountModal .modal-dialog,
+        .admin-user-detail-page #signatureRightsModal .modal-dialog {
+            max-width: calc(100vw - 16px);
+            margin: 8px auto;
+        }
+
+        .admin-user-detail-page #editAccountModal .modal-header,
+        .admin-user-detail-page #editAccountModal .modal-body,
+        .admin-user-detail-page #editAccountModal .modal-footer,
+        .admin-user-detail-page #signatureRightsModal .modal-header,
+        .admin-user-detail-page #signatureRightsModal .modal-body {
+            padding: 14px;
+        }
+
+        .admin-user-detail-page .account-edit-form {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-user-detail-page .account-edit-form .account-col-2,
+        .admin-user-detail-page .account-edit-form .account-col-3,
+        .admin-user-detail-page .account-edit-form .account-col-4,
+        .admin-user-detail-page .account-edit-form .account-col-5,
+        .admin-user-detail-page .account-edit-form .account-col-6,
+        .admin-user-detail-page .account-main-grid .account-col-2,
+        .admin-user-detail-page .account-main-grid .account-col-3,
+        .admin-user-detail-page .account-main-grid .account-col-4,
+        .admin-user-detail-page .account-main-grid .account-col-5,
+        .admin-user-detail-page .account-main-grid .account-col-6,
+        .admin-user-detail-page .account-edit-form .account-save-row {
+            grid-column: 1 / -1;
+        }
+
+        .admin-user-detail-page .account-main-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-user-detail-page .signature-card {
+            grid-template-columns: 50px minmax(0, 1fr);
+        }
+
+        .admin-user-detail-page .signature-card-actions {
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+        }
+
+        .admin-user-detail-page .signature-form,
+        .admin-user-detail-page .signature-permissions {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-user-detail-page .camera-upload-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-user-detail-page .document-scan-field .camera-upload-panel {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section id="main-content">
+
+<section id="main-content" class="admin-user-detail-page">
     <section class="wrapper main-wrapper">
         <div class="profile-shell" style="padding: 24px; margin-bottom: 20px;">
             <div class="app-actions" style="justify-content: space-between; margin-bottom: 20px;">
@@ -17,7 +819,14 @@
                         <p class="app-muted" style="margin: 6px 0 0;">{{ selected_user.email }} | {{ selected_user.profile.type|default:"USER" }}</p>
                     </div>
                 </div>
-                <div class="app-actions">
+                <div class="admin-modal-actions">
+                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#editAccountModal" data-bs-toggle="modal" data-bs-target="#editAccountModal">Modifier le compte</button>
+                    {% if selected_user.profile.type == "USER" %}
+                    <button type="button" class="btn btn-outline-primary" data-toggle="modal" data-target="#signatureRightsModal" data-bs-toggle="modal" data-bs-target="#signatureRightsModal">Droits de signature</button>
+                    {% endif %}
+                    {% if selected_user != request.user %}
+                    <button type="button" class="btn btn-outline-danger" data-toggle="modal" data-target="#deleteAccountModal" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">Supprimer le compte</button>
+                    {% endif %}
                     <a href="{% url 'chat' %}?user={{ selected_user.id }}" class="btn btn-primary">Ouvrir le chat</a>
                     <a href="{% url 'user_list' %}" class="btn btn-light">Retour a la liste</a>
                 </div>
@@ -64,6 +873,15 @@
                 <h3 style="margin-top: 0;">Identite</h3>
                 <p><strong>Telephone:</strong> {{ selected_user.telephone }}</p>
                 <p><strong>NIF/CIN:</strong> {{ selected_user.nif_or_cin }}</p>
+                <p><strong>Etat civil:</strong> {{ selected_user.marital_status|default:"Non renseigne" }}</p>
+                <p><strong>Conjoint(e):</strong> {{ selected_user.spouse_name|default:"Non renseigne" }}</p>
+                <p><strong>Telephone conjoint(e):</strong> {{ selected_user.spouse_phone|default:"Non renseigne" }}</p>
+                <p><strong>Date de mariage:</strong> {{ selected_user.marriage_date|date:"Y-m-d"|default:"Non renseignee" }}</p>
+                <p><strong>Nombre de pitit:</strong> {{ selected_user.children_count }}</p>
+                <p><strong>Non pitit yo:</strong> {{ selected_user.children_names|default:"Non renseigne" }}</p>
+                <p><strong>Moun sou responsabilite li:</strong> {{ selected_user.dependents_count }}</p>
+                <p><strong>Nivo etid:</strong> {{ selected_user.education_level|default:"Non renseigne" }}</p>
+                <p><strong>Situation logement:</strong> {{ selected_user.housing_status|default:"Non renseignee" }}</p>
                 <p><strong>Date d'inscription:</strong> {{ selected_user.date_joined|date:"Y-m-d H:i" }}</p>
                 <p><strong>Derniere connexion:</strong> {{ selected_user.last_login|date:"Y-m-d H:i"|default:"Jamais" }}</p>
             </div>
@@ -93,63 +911,478 @@
                     <strong>Document officiel:</strong>
                     {% if selected_user.id_document_photo %}
                     <a href="{{ selected_user.id_document_photo.url }}" target="_blank">Consulter</a>
+                    {% endif %}
+                </p>
+                <p><strong>Piece verso:</strong>
+                    {% if selected_user.id_document_back_photo %}<a href="{{ selected_user.id_document_back_photo.url }}" target="_blank">Consulter</a>{% else %}<span class="app-muted">Non fournie</span>{% endif %}
+                </p>
+                <p>
+                    <strong>Empreinte:</strong>
+                    {% if selected_user.biometric_credentials.count %}
+                    {{ selected_user.biometric_credentials.count }} enregistree(s)
                     {% else %}
-                    Non fourni
+                    <span class="app-muted">Non enregistree</span>
                     {% endif %}
                 </p>
             </div>
         </div>
 
-        <div class="app-panel" style="margin-bottom: 20px;">
-            <div class="app-actions" style="justify-content: space-between; align-items: flex-start; margin-bottom: 18px;">
-                <div>
-                    <h2 style="margin: 0;">Modifier le compte</h2>
-                    <p class="app-muted" style="margin: 6px 0 0;">Mettez a jour les informations principales ou les pieces du compte.</p>
+        <div class="modal fade admin-user-modal" id="editAccountModal" tabindex="-1" role="dialog" aria-labelledby="editAccountModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h2 id="editAccountModalLabel" style="margin: 0;">Modifier le compte</h2>
+                            <p class="app-muted" style="margin: 6px 0 0;">Mettez a jour les informations principales ou les pieces du compte.</p>
+                        </div>
+                        <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="post" enctype="multipart/form-data" class="client-transaction-form account-edit-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="update_user_account">
+                            <div class="account-edit-section">
+                                <h3>Informations principales</h3>
+                                <div class="account-main-grid">
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_first_name">Prenom</label>
+                                        <input id="edit_first_name" name="first_name" class="form-control" value="{{ selected_user.first_name }}" required>
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_last_name">Nom</label>
+                                        <input id="edit_last_name" name="last_name" class="form-control" value="{{ selected_user.last_name }}" required>
+                                    </div>
+                                    <div class="field-group account-col-4">
+                                        <label for="edit_email">Email</label>
+                                        <input id="edit_email" type="email" name="email" class="form-control" value="{{ selected_user.email }}" required>
+                                    </div>
+                                    <div class="field-group account-col-2">
+                                        <label for="edit_telephone">Telephone</label>
+                                        <input id="edit_telephone" name="telephone" class="form-control" value="{{ selected_user.telephone }}" required>
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_nif_or_cin">NIF/CIN</label>
+                                        <input id="edit_nif_or_cin" name="nif_or_cin" class="form-control" value="{{ selected_user.nif_or_cin }}" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="account-edit-section">
+                                <h3>Statut et informations familiales</h3>
+                                <div class="account-main-grid">
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_date_of_birth">Date de naissance</label>
+                                        <input id="edit_date_of_birth" type="date" name="date_of_birth" class="form-control" value="{{ selected_user.date_of_birth|date:'Y-m-d' }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_gender">Sexe</label>
+                                        <select id="edit_gender" name="gender" class="form-control">
+                                            <option value="">-- Choisir --</option>
+                                            <option value="F" {% if selected_user.gender == "F" %}selected{% endif %}>Femme</option>
+                                            <option value="M" {% if selected_user.gender == "M" %}selected{% endif %}>Homme</option>
+                                            <option value="OTHER" {% if selected_user.gender == "OTHER" %}selected{% endif %}>Autre / non precise</option>
+                                        </select>
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_marital_status">Etat civil</label>
+                                        <select id="edit_marital_status" name="marital_status" class="form-control">
+                                            <option value="">-- Choisir --</option>
+                                            <option value="CELIBATAIRE" {% if selected_user.marital_status == "CELIBATAIRE" %}selected{% endif %}>Celibataire</option>
+                                            <option value="MARIE" {% if selected_user.marital_status == "MARIE" %}selected{% endif %}>Marie(e)</option>
+                                            <option value="UNION_LIBRE" {% if selected_user.marital_status == "UNION_LIBRE" %}selected{% endif %}>Union libre</option>
+                                            <option value="DIVORCE" {% if selected_user.marital_status == "DIVORCE" %}selected{% endif %}>Divorce(e)</option>
+                                            <option value="VEUF" {% if selected_user.marital_status == "VEUF" %}selected{% endif %}>Veuf/Veuve</option>
+                                        </select>
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_occupation">Profession / activite</label>
+                                        <input id="edit_occupation" name="occupation" class="form-control" value="{{ selected_user.occupation }}">
+                                    </div>
+                                    <div class="field-group account-col-6">
+                                        <label for="edit_address">Adresse complete</label>
+                                        <input id="edit_address" name="address" class="form-control" value="{{ selected_user.address }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_father_name">Nom du pere</label>
+                                        <input id="edit_father_name" name="father_name" class="form-control" value="{{ selected_user.father_name }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_mother_name">Nom de la mere</label>
+                                        <input id="edit_mother_name" name="mother_name" class="form-control" value="{{ selected_user.mother_name }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_spouse_name">Conjoint(e), si applicable</label>
+                                        <input id="edit_spouse_name" name="spouse_name" class="form-control" value="{{ selected_user.spouse_name }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_spouse_phone">Telephone conjoint(e)</label>
+                                        <input id="edit_spouse_phone" name="spouse_phone" class="form-control" value="{{ selected_user.spouse_phone }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_marriage_date">Date de mariage</label>
+                                        <input id="edit_marriage_date" type="date" name="marriage_date" class="form-control" value="{{ selected_user.marriage_date|date:'Y-m-d' }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_children_count">Nombre de pitit</label>
+                                        <input id="edit_children_count" type="number" min="0" name="children_count" class="form-control" value="{{ selected_user.children_count }}">
+                                    </div>
+                                    <div class="field-group account-col-6">
+                                        <label for="edit_children_names">Non pitit yo</label>
+                                        <textarea id="edit_children_names" name="children_names" class="form-control" rows="2">{{ selected_user.children_names }}</textarea>
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_dependents_count">Moun sou responsabilite li</label>
+                                        <input id="edit_dependents_count" type="number" min="0" name="dependents_count" class="form-control" value="{{ selected_user.dependents_count }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_education_level">Nivo etid</label>
+                                        <select id="edit_education_level" name="education_level" class="form-control">
+                                            <option value="">-- Choisir --</option>
+                                            <option value="AUCUN" {% if selected_user.education_level == "AUCUN" %}selected{% endif %}>Aucun</option>
+                                            <option value="PRIMAIRE" {% if selected_user.education_level == "PRIMAIRE" %}selected{% endif %}>Primaire</option>
+                                            <option value="SECONDAIRE" {% if selected_user.education_level == "SECONDAIRE" %}selected{% endif %}>Secondaire</option>
+                                            <option value="UNIVERSITAIRE" {% if selected_user.education_level == "UNIVERSITAIRE" %}selected{% endif %}>Universitaire</option>
+                                            <option value="PROFESSIONNEL" {% if selected_user.education_level == "PROFESSIONNEL" %}selected{% endif %}>Formation professionnelle</option>
+                                            <option value="AUTRE" {% if selected_user.education_level == "AUTRE" %}selected{% endif %}>Autre</option>
+                                        </select>
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_housing_status">Situation logement</label>
+                                        <select id="edit_housing_status" name="housing_status" class="form-control">
+                                            <option value="">-- Choisir --</option>
+                                            <option value="PROPRIETAIRE" {% if selected_user.housing_status == "PROPRIETAIRE" %}selected{% endif %}>Proprietaire</option>
+                                            <option value="LOCATAIRE" {% if selected_user.housing_status == "LOCATAIRE" %}selected{% endif %}>Locataire</option>
+                                            <option value="FAMILLE" {% if selected_user.housing_status == "FAMILLE" %}selected{% endif %}>Chez la famille</option>
+                                            <option value="AUTRE" {% if selected_user.housing_status == "AUTRE" %}selected{% endif %}>Autre</option>
+                                        </select>
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_emergency_contact_name">Personne urgence</label>
+                                        <input id="edit_emergency_contact_name" name="emergency_contact_name" class="form-control" value="{{ selected_user.emergency_contact_name }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_emergency_contact_phone">Telephone urgence</label>
+                                        <input id="edit_emergency_contact_phone" name="emergency_contact_phone" class="form-control" value="{{ selected_user.emergency_contact_phone }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_emergency_contact_relationship">Lien avec le client</label>
+                                        <input id="edit_emergency_contact_relationship" name="emergency_contact_relationship" class="form-control" value="{{ selected_user.emergency_contact_relationship }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="account-edit-section">
+                                <h3>Pieces du compte</h3>
+                                <div class="account-main-grid" style="margin-bottom: 14px;">
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_id_document_type">Type de piece</label>
+                                        <select id="edit_id_document_type" name="id_document_type" class="form-control">
+                                            <option value="">-- Choisir --</option>
+                                            <option value="CIN" {% if selected_user.id_document_type == "CIN" %}selected{% endif %}>CIN</option>
+                                            <option value="NIF" {% if selected_user.id_document_type == "NIF" %}selected{% endif %}>NIF</option>
+                                            <option value="PASSPORT" {% if selected_user.id_document_type == "PASSPORT" %}selected{% endif %}>Passeport</option>
+                                            <option value="DRIVER_LICENSE" {% if selected_user.id_document_type == "DRIVER_LICENSE" %}selected{% endif %}>Permis de conduire</option>
+                                            <option value="OTHER" {% if selected_user.id_document_type == "OTHER" %}selected{% endif %}>Autre</option>
+                                        </select>
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_id_document_number">Numero du document</label>
+                                        <input id="edit_id_document_number" name="id_document_number" class="form-control" value="{{ selected_user.id_document_number }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_id_document_issue_date">Date d'emission</label>
+                                        <input id="edit_id_document_issue_date" type="date" name="id_document_issue_date" class="form-control" value="{{ selected_user.id_document_issue_date|date:'Y-m-d' }}">
+                                    </div>
+                                    <div class="field-group account-col-3">
+                                        <label for="edit_id_document_expiry_date">Date d'expiration</label>
+                                        <input id="edit_id_document_expiry_date" type="date" name="id_document_expiry_date" class="form-control" value="{{ selected_user.id_document_expiry_date|date:'Y-m-d' }}">
+                                    </div>
+                                </div>
+                                <div class="account-document-grid">
+                                    <div class="field-group account-document-card">
+                                        <label for="edit_identity_photo">Photo d'identite</label>
+                                        {% if selected_user.identity_photo %}
+                                        <div class="current-document-preview">
+                                            <img src="{{ selected_user.identity_photo.url }}" alt="Photo d'identite actuelle">
+                                            <a href="{{ selected_user.identity_photo.url }}" target="_blank">Photo actuelle</a>
+                                        </div>
+                                        {% endif %}
+                                        <div class="camera-upload-field">
+                                            <div class="camera-upload-actions">
+                                                <input id="edit_identity_photo" type="file" name="identity_photo" class="form-control" accept="image/*">
+                                                <button type="button" class="btn btn-outline-secondary startCamera">Webcam</button>
+                                            </div>
+                                            <div class="camera-upload-panel" data-camera-target="camera_photo">
+                                                <video class="clientCamera" autoplay playsinline></video>
+                                                <canvas class="clientCanvas" style="display:none"></canvas>
+                                                <img class="cameraPreview" alt="Apercu photo">
+                                                <input type="hidden" name="camera_photo" class="cameraPhotoInput">
+                                                <div class="camera-upload-controls">
+                                                    <button type="button" class="btn btn-outline-primary takePhoto" disabled>Prendre</button>
+                                                    <button type="button" class="btn btn-light closeCamera">Fermer</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-group account-document-card">
+                                        <label for="edit_id_document_photo">Piece d'identification - Recto</label>
+                                        {% if selected_user.id_document_photo %}
+                                        <div class="current-document-preview">
+                                            <img src="{{ selected_user.id_document_photo.url }}" alt="Recto actuel">
+                                            <a href="{{ selected_user.id_document_photo.url }}" target="_blank">Recto actuel</a>
+                                        </div>
+                                        {% endif %}
+                                        <div class="camera-upload-field document-scan-field">
+                                            <div class="camera-upload-actions">
+                                                <input id="edit_id_document_photo" type="file" name="id_document_photo" class="form-control document-scan-input" accept="image/*">
+                                                <button type="button" class="btn btn-outline-secondary startCamera">Scanner</button>
+                                            </div>
+                                            <div class="camera-upload-panel" data-scan-document="true" data-auto-scan="true">
+                                                <div class="smart-scan-frame">
+                                                    <video class="clientCamera" autoplay playsinline></video>
+                                                    <span class="scan-corner tl"></span>
+                                                    <span class="scan-corner tr"></span>
+                                                    <span class="scan-corner bl"></span>
+                                                    <span class="scan-corner br"></span>
+                                                </div>
+                                                <canvas class="clientCanvas" style="display:none"></canvas>
+                                                <img class="cameraPreview" alt="Apercu piece d'identification recto">
+                                                <input type="hidden" name="id_document_camera_photo" class="cameraPhotoInput">
+                                                <div class="camera-upload-controls">
+                                                    <button type="button" class="btn btn-outline-primary takePhoto" disabled>Capturer</button>
+                                                    <button type="button" class="btn btn-light closeCamera">Fermer</button>
+                                                </div>
+                                            </div>
+                                            <small class="app-muted document-scan-status">Scan automatique de la piece.</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-group account-document-card">
+                                        <label for="edit_id_document_back_photo">Piece d'identification - Verso</label>
+                                        {% if selected_user.id_document_back_photo %}
+                                        <div class="current-document-preview">
+                                            <img src="{{ selected_user.id_document_back_photo.url }}" alt="Verso actuel">
+                                            <a href="{{ selected_user.id_document_back_photo.url }}" target="_blank">Verso actuel</a>
+                                        </div>
+                                        {% endif %}
+                                        <div class="camera-upload-field document-scan-field">
+                                            <div class="camera-upload-actions">
+                                                <input id="edit_id_document_back_photo" type="file" name="id_document_back_photo" class="form-control document-scan-input" accept="image/*">
+                                                <button type="button" class="btn btn-outline-secondary startCamera">Scanner</button>
+                                            </div>
+                                            <div class="camera-upload-panel" data-scan-document="true" data-auto-scan="true">
+                                                <div class="smart-scan-frame">
+                                                    <video class="clientCamera" autoplay playsinline></video>
+                                                    <span class="scan-corner tl"></span>
+                                                    <span class="scan-corner tr"></span>
+                                                    <span class="scan-corner bl"></span>
+                                                    <span class="scan-corner br"></span>
+                                                </div>
+                                                <canvas class="clientCanvas" style="display:none"></canvas>
+                                                <img class="cameraPreview" alt="Apercu piece d'identification verso">
+                                                <input type="hidden" name="id_document_back_camera_photo" class="cameraPhotoInput">
+                                                <div class="camera-upload-controls">
+                                                    <button type="button" class="btn btn-outline-primary takePhoto" disabled>Capturer</button>
+                                                    <button type="button" class="btn btn-light closeCamera">Fermer</button>
+                                                </div>
+                                            </div>
+                                            <small class="app-muted document-scan-status">Scan automatique de la piece.</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="account-edit-section">
+                                <h3>Empreinte biometrique</h3>
+                                <div class="account-biometric-card">
+                                    <div>
+                                        <h4>
+                                            {% if selected_user.biometric_credentials.count %}
+                                            {{ selected_user.biometric_credentials.count }} empreinte(s) enregistree(s)
+                                            {% else %}
+                                            Aucune empreinte enregistree
+                                            {% endif %}
+                                        </h4>
+                                        <p>EasyWallet conserve uniquement une cle publique WebAuthn.</p>
+                                    </div>
+                                    <button type="button" id="adminEnrollFingerprint" class="btn btn-outline-primary">Enregistrer l'empreinte</button>
+                                    <small id="adminBioStatus" class="app-muted account-biometric-status"></small>
+                                </div>
+                            </div>
+                            <div class="client-transaction-action account-save-row">
+                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-                {% if selected_user != request.user %}
-                <form method="post" onsubmit="return window.confirm('Supprimer definitivement ce compte ?');">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="delete_user_account">
-                    <button type="submit" class="btn btn-outline-danger">Supprimer le compte</button>
-                </form>
-                {% endif %}
             </div>
-            <form method="post" enctype="multipart/form-data" class="client-transaction-form">
-                {% csrf_token %}
-                <input type="hidden" name="action" value="update_user_account">
-                <div class="field-group">
-                    <label for="edit_first_name">Prenom</label>
-                    <input id="edit_first_name" name="first_name" class="form-control" value="{{ selected_user.first_name }}" required>
-                </div>
-                <div class="field-group">
-                    <label for="edit_last_name">Nom</label>
-                    <input id="edit_last_name" name="last_name" class="form-control" value="{{ selected_user.last_name }}" required>
-                </div>
-                <div class="field-group">
-                    <label for="edit_email">Email</label>
-                    <input id="edit_email" type="email" name="email" class="form-control" value="{{ selected_user.email }}" required>
-                </div>
-                <div class="field-group">
-                    <label for="edit_telephone">Telephone</label>
-                    <input id="edit_telephone" name="telephone" class="form-control" value="{{ selected_user.telephone }}" required>
-                </div>
-                <div class="field-group">
-                    <label for="edit_nif_or_cin">NIF/CIN</label>
-                    <input id="edit_nif_or_cin" name="nif_or_cin" class="form-control" value="{{ selected_user.nif_or_cin }}" required>
-                </div>
-                <div class="field-group">
-                    <label for="edit_identity_photo">Photo d'identite</label>
-                    <input id="edit_identity_photo" type="file" name="identity_photo" class="form-control" accept="image/*">
-                </div>
-                <div class="field-group">
-                    <label for="edit_id_document_photo">Piece d'identification</label>
-                    <input id="edit_id_document_photo" type="file" name="id_document_photo" class="form-control" accept="image/*">
-                </div>
-                <div class="client-transaction-action">
-                    <button type="submit" class="btn btn-primary">Enregistrer</button>
-                </div>
-            </form>
         </div>
+
+        {% if selected_user != request.user %}
+        <div class="modal fade admin-user-modal" id="deleteAccountModal" tabindex="-1" role="dialog" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 id="deleteAccountModalLabel" style="margin: 0;">Supprimer le compte</h2>
+                        <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Supprimer definitivement ce compte ?</p>
+                        <p class="app-muted">{{ selected_user.get_full_name|default:selected_user.email }}</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-dismiss="modal" data-bs-dismiss="modal">Annuler</button>
+                        <form method="post" style="display:inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_user_account">
+                            <button type="submit" class="btn btn-danger">Supprimer le compte</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% if selected_user.profile.type == "USER" %}
+        <div class="modal fade admin-user-modal" id="signatureRightsModal" tabindex="-1" role="dialog" aria-labelledby="signatureRightsModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+              <div class="modal-header">
+                <div>
+                  <h2 id="signatureRightsModalLabel" style="margin: 0;">Droits de signature</h2>
+                  <p class="app-muted" style="margin: 6px 0 0;">Définissez les personnes autorisées à signer ou valider les opérations de ce compte.</p>
+                </div>
+                <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Fermer"><span aria-hidden="true">&times;</span></button>
+              </div>
+              <div class="modal-body">
+                <div class="signature-rights-layout">
+                    <div>
+                        <div class="signature-section-title">
+                            <h3>Signataires</h3>
+                            <span class="app-pill">{{ signatories|length }}</span>
+                        </div>
+                        <div class="signature-list">
+                            {% for sig in signatories %}
+                            <article class="signature-card">
+                                <div class="signature-photo">
+                                    {% if sig.photo %}
+                                    <img src="{{ sig.photo.url }}" alt="Photo de {{ sig.full_name }}">
+                                    {% else %}
+                                    <i class="fa fa-user"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h4>{{ sig.full_name }}</h4>
+                                    <p>
+                                        {{ sig.relationship|default:"Qualite non precisee" }}
+                                        {% if sig.identification_number %} · {{ sig.identification_number }}{% endif %}
+                                        {% if sig.transaction_limit %} · {{ sig.transaction_limit }} HTG{% endif %}
+                                    </p>
+                                    <div class="signature-tags">
+                                        {% if sig.can_deposit %}<span class="signature-tag">Depot</span>{% endif %}
+                                        {% if sig.can_withdraw %}<span class="signature-tag">Retrait</span>{% endif %}
+                                        {% if sig.can_transfer %}<span class="signature-tag">Transfert</span>{% endif %}
+                                        {% if sig.requires_joint_signature %}<span class="signature-tag">Signature conjointe</span>{% endif %}
+                                    </div>
+                                </div>
+                                <div class="signature-card-actions">
+                                    {% if sig.signature_specimen %}
+                                    <a class="btn btn-sm btn-light signature-icon-btn" href="{{ sig.signature_specimen.url }}" target="_blank" title="Voir signature" aria-label="Voir signature"><i class="fa fa-pencil"></i></a>
+                                    {% endif %}
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_signatory">
+                                        <input type="hidden" name="signatory_id" value="{{ sig.id }}">
+                                        <button class="btn btn-sm btn-outline-danger signature-icon-btn" title="Retirer" aria-label="Retirer"><i class="fa fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            </article>
+                            {% empty %}
+                            <div class="signature-empty">Aucun signataire configure pour ce compte.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="signature-form-card">
+                        <div class="signature-section-title">
+                            <h3>Ajouter un signataire</h3>
+                        </div>
+                        <form method="post" enctype="multipart/form-data" class="signature-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="add_signatory">
+                            <div class="field-group signature-wide">
+                                <label>Nom complet</label>
+                                <input name="signatory_full_name" class="form-control" required>
+                            </div>
+                            <div class="field-group">
+                                <label>Lien / qualite</label>
+                                <input name="relationship" class="form-control" placeholder="Conjoint, mandataire...">
+                            </div>
+                            <div class="field-group">
+                                <label>CIN/NIF</label>
+                                <input name="identification_number" class="form-control">
+                            </div>
+                            <div class="field-group">
+                                <label>Photo</label>
+                                <div class="camera-upload-field">
+                                    <div class="camera-upload-actions">
+                                        <input type="file" accept="image/*" name="signatory_photo" class="form-control">
+                                        <button type="button" class="btn btn-outline-secondary startCamera">Webcam</button>
+                                    </div>
+                                    <div class="camera-upload-panel" data-camera-target="signatory_photo_camera">
+                                        <video class="clientCamera" autoplay playsinline></video>
+                                        <canvas class="clientCanvas" style="display:none"></canvas>
+                                        <img class="cameraPreview" alt="Apercu photo">
+                                        <input type="hidden" name="signatory_photo_camera" class="cameraPhotoInput">
+                                        <div class="camera-upload-controls">
+                                            <button type="button" class="btn btn-outline-primary takePhoto" disabled>Prendre</button>
+                                            <button type="button" class="btn btn-light closeCamera">Fermer</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-group">
+                                <label>Specimen de signature</label>
+                                <div class="camera-upload-field">
+                                    <div class="camera-upload-actions">
+                                        <input type="file" accept="image/*" name="signature_specimen" class="form-control">
+                                        <button type="button" class="btn btn-outline-secondary startCamera">Webcam</button>
+                                    </div>
+                                    <div class="camera-upload-panel" data-camera-target="signature_specimen_camera">
+                                        <video class="clientCamera" autoplay playsinline></video>
+                                        <canvas class="clientCanvas" style="display:none"></canvas>
+                                        <img class="cameraPreview" alt="Apercu signature">
+                                        <input type="hidden" name="signature_specimen_camera" class="cameraPhotoInput">
+                                        <div class="camera-upload-controls">
+                                            <button type="button" class="btn btn-outline-primary takePhoto" disabled>Prendre</button>
+                                            <button type="button" class="btn btn-light closeCamera">Fermer</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-group signature-wide">
+                                <label>Limite par transaction (HTG)</label>
+                                <input type="number" min="0" step="0.01" name="transaction_limit" class="form-control">
+                            </div>
+                            <div class="field-group signature-wide">
+                                <label>Autorisations</label>
+                                <div class="signature-permissions">
+                                    <label class="signature-permission"><input type="checkbox" name="can_deposit" checked> Depot</label>
+                                    <label class="signature-permission"><input type="checkbox" name="can_withdraw"> Retrait</label>
+                                    <label class="signature-permission"><input type="checkbox" name="can_transfer"> Transfert</label>
+                                    <label class="signature-permission"><input type="checkbox" name="requires_joint_signature"> Signature conjointe</label>
+                                </div>
+                            </div>
+                            <div class="signature-form-actions signature-wide">
+                                <button class="btn btn-primary">Ajouter le signataire</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
 
         {% if selected_user.profile.type == "USER" %}
         <div class="app-panel client-transaction-panel" style="margin-bottom: 20px;">
@@ -197,12 +1430,15 @@
             <form method="post" class="client-plan-assign-form">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="assign_client_plan">
-                <select name="plan_configuration" class="form-control" required>
-                    <option value="">Choisir un plan</option>
-                    {% for plan_configuration in plan_configurations %}
-                    <option value="{{ plan_configuration.pk }}">{{ plan_configuration.plan_type }} - {{ plan_configuration.amount }} HTG / {{ plan_configuration.duration_days }} jours</option>
-                    {% endfor %}
-                </select>
+                <div class="client-plan-search-select">
+                    <input type="search" class="form-control plan-search-input" placeholder="Rechercher un plan" autocomplete="off">
+                    <select name="plan_configuration" class="form-control plan-search-select" required>
+                        <option value="">Choisir un plan</option>
+                        {% for plan_configuration in plan_configurations %}
+                        <option value="{{ plan_configuration.pk }}">{{ plan_configuration.plan_type }} - {{ plan_configuration.amount }} HTG / {{ plan_configuration.duration_days }} jours</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 <button type="submit" class="btn btn-primary">Ajouter le plan</button>
             </form>
         </div>
@@ -313,13 +1549,69 @@
         </div>
 
         <div class="app-panel">
-            <h2 style="margin-top: 0;">Transactions recentes</h2>
+            <div class="app-actions" style="justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                <div>
+                    <h2 id="recent-transactions" style="margin: 0;">Transactions recentes</h2>
+                    <p class="app-muted" style="margin: 6px 0 0;">Global par defaut, filtrable par kanè, type, statut et date.</p>
+                </div>
+                <span class="app-pill">{{ recent_transactions_count }} resultat{{ recent_transactions_count|pluralize }}</span>
+            </div>
+
+            <form method="get" class="transaction-filter-grid" action="#recent-transactions" data-responsive-filter-form data-responsive-filter-title="Filtrer transactions">
+                <div class="field-group">
+                    <label for="tx_search">Recherche</label>
+                    <input id="tx_search" type="text" name="tx_search" value="{{ request.GET.tx_search }}" class="form-control" placeholder="Code, email expediteur/recepteur">
+                </div>
+                <div class="field-group">
+                    <label for="tx_plan">Kanè</label>
+                    <select id="tx_plan" name="tx_plan" class="form-control">
+                        <option value="">Tous les kanè</option>
+                        {% for plan in plans %}
+                        <option value="{{ plan.pk }}" {% if request.GET.tx_plan == plan.pk|stringformat:'s' %}selected{% endif %}>
+                            #{{ plan.pk }} - {{ plan.plan_type|default:plan.get_savings_type_display }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="tx_type">Type</label>
+                    <select id="tx_type" name="tx_type" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value,label in transaction_type_choices %}
+                        <option value="{{ value }}" {% if request.GET.tx_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="tx_status">Statut</label>
+                    <select id="tx_status" name="tx_status" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value,label in transaction_status_choices %}
+                        <option value="{{ value }}" {% if request.GET.tx_status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="tx_start_date">Date debut</label>
+                    <input id="tx_start_date" type="date" name="tx_start_date" value="{{ request.GET.tx_start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="tx_end_date">Date fin</label>
+                    <input id="tx_end_date" type="date" name="tx_end_date" value="{{ request.GET.tx_end_date }}" class="form-control">
+                </div>
+                <div class="app-actions transaction-filter-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'admin_user_detail' selected_user.id %}#recent-transactions" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+
             <div class="app-table-wrap">
                 <table class="app-table">
                     <thead>
                         <tr>
                             <th>Code</th>
                             <th>Type</th>
+                            <th>Kanè</th>
                             <th>Statut</th>
                             <th>Montant</th>
                             <th>Date</th>
@@ -330,26 +1622,20 @@
                         <tr>
                             <td>{{ transaction.transaction_code|default:transaction.order_id }}</td>
                             <td>{{ transaction.get_type_display }}</td>
-                            <td>{{ transaction.get_status_display }}</td>
                             <td>
-                                {% if transaction.meta_data.deposit_dict.amount %}
-                                {{ transaction.meta_data.deposit_dict.batch_total_amount|default:transaction.meta_data.deposit_dict.amount }}
-                                {% elif transaction.meta_data.withdrawal_dict.amount %}
-                                {{ transaction.meta_data.withdrawal_dict.amount }}
-                                {% elif transaction.meta_data.transfer_dict.amount %}
-                                {{ transaction.meta_data.transfer_dict.amount }}
-                                {% elif transaction.meta_data.payroll_dict.amount %}
-                                {{ transaction.meta_data.payroll_dict.amount }}
+                                {% if transaction.display_plan %}
+                                #{{ transaction.display_plan.pk }} - {{ transaction.display_plan.plan_type|default:transaction.display_plan.get_savings_type_display }}
                                 {% else %}
-                                0
+                                <span class="app-muted">Global</span>
                                 {% endif %}
-                                HTG
                             </td>
+                            <td>{{ transaction.get_status_display }}</td>
+                            <td>{{ transaction.display_amount|floatformat:2 }} HTG</td>
                             <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="5">Aucune transaction recente.</td>
+                            <td colspan="6">Aucune transaction recente.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -404,6 +1690,35 @@
     align-items: center;
 }
 
+.client-plan-search-select {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.client-plan-search-select .form-control {
+    width: 100%;
+}
+
+.transaction-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) minmax(170px, 1fr) repeat(4, minmax(135px, 0.9fr)) auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 18px;
+}
+
+.transaction-filter-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+@media (max-width: 1200px) {
+    .transaction-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 992px) {
     .client-transaction-form {
         grid-template-columns: 1fr;
@@ -417,5 +1732,451 @@
         grid-template-columns: 1fr;
     }
 }
+
+@media (max-width: 640px) {
+    .transaction-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .transaction-filter-actions {
+        justify-content: stretch;
+    }
+
+    .transaction-filter-actions .btn {
+        flex: 1;
+    }
+}
 </style>
+
+<script>
+const loadDataUrlImage = (dataUrl) => new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = dataUrl;
+});
+
+const fileToDataUrl = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+});
+
+const dataUrlToFile = async (dataUrl, fileName) => {
+    const response = await fetch(dataUrl);
+    const blob = await response.blob();
+    return new File([blob], fileName, {type: blob.type || 'image/jpeg'});
+};
+
+const averageCornerColor = (context, width, height) => {
+    const size = Math.max(12, Math.floor(Math.min(width, height) * 0.06));
+    const corners = [[0, 0], [width - size, 0], [0, height - size], [width - size, height - size]];
+    let r = 0, g = 0, b = 0, count = 0;
+
+    corners.forEach(([x, y]) => {
+        const data = context.getImageData(x, y, size, size).data;
+        for (let i = 0; i < data.length; i += 16) {
+            r += data[i];
+            g += data[i + 1];
+            b += data[i + 2];
+            count += 1;
+        }
+    });
+
+    return [r / count, g / count, b / count];
+};
+
+const scanDocumentDataUrl = async (dataUrl, status, options = {}) => {
+    const {strict = false, details = false} = options;
+    const image = await loadDataUrlImage(dataUrl);
+    const maxSide = 900;
+    const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+    const scanCanvas = document.createElement('canvas');
+    scanCanvas.width = Math.max(1, Math.round(image.width * scale));
+    scanCanvas.height = Math.max(1, Math.round(image.height * scale));
+    const scanContext = scanCanvas.getContext('2d', {willReadFrequently: true});
+    scanContext.drawImage(image, 0, 0, scanCanvas.width, scanCanvas.height);
+
+    const background = averageCornerColor(scanContext, scanCanvas.width, scanCanvas.height);
+    const data = scanContext.getImageData(0, 0, scanCanvas.width, scanCanvas.height).data;
+    const cols = new Uint16Array(scanCanvas.width);
+    const rows = new Uint16Array(scanCanvas.height);
+    const backgroundBrightness = (background[0] + background[1] + background[2]) / 3;
+    let hits = 0;
+
+    for (let y = 0; y < scanCanvas.height; y += 1) {
+        for (let x = 0; x < scanCanvas.width; x += 1) {
+            const i = (y * scanCanvas.width + x) * 4;
+            const brightness = (data[i] + data[i + 1] + data[i + 2]) / 3;
+            const diff = Math.abs(data[i] - background[0]) + Math.abs(data[i + 1] - background[1]) + Math.abs(data[i + 2] - background[2]);
+            const looksLikeDocument = diff > 70 && (
+                brightness > backgroundBrightness + 22 ||
+                brightness > 115 ||
+                Math.abs(brightness - backgroundBrightness) > 45
+            );
+            if (looksLikeDocument) {
+                cols[x] += 1;
+                rows[y] += 1;
+                hits += 1;
+            }
+        }
+    }
+
+    const colThreshold = Math.max(6, Math.floor(scanCanvas.height * 0.035));
+    const rowThreshold = Math.max(6, Math.floor(scanCanvas.width * 0.035));
+    const findStart = (items, threshold) => {
+        let run = 0;
+        for (let i = 0; i < items.length; i += 1) {
+            run = items[i] >= threshold ? run + 1 : 0;
+            if (run >= 5) return i - run + 1;
+        }
+        return -1;
+    };
+    const findEnd = (items, threshold) => {
+        let run = 0;
+        for (let i = items.length - 1; i >= 0; i -= 1) {
+            run = items[i] >= threshold ? run + 1 : 0;
+            if (run >= 5) return i + run - 1;
+        }
+        return -1;
+    };
+
+    let minX = findStart(cols, colThreshold);
+    let maxX = findEnd(cols, colThreshold);
+    let minY = findStart(rows, rowThreshold);
+    let maxY = findEnd(rows, rowThreshold);
+    const foundWidth = maxX - minX;
+    const foundHeight = maxY - minY;
+    const areaRatio = foundWidth * foundHeight / (scanCanvas.width * scanCanvas.height);
+    const aspectRatio = foundWidth / Math.max(1, foundHeight);
+    const fillRatio = hits / Math.max(1, foundWidth * foundHeight);
+    const touchesEdge = minX < scanCanvas.width * 0.005 || minY < scanCanvas.height * 0.005 || maxX > scanCanvas.width * 0.995 || maxY > scanCanvas.height * 0.995;
+    const looksLikeCard = aspectRatio >= 1.05 && aspectRatio <= 2.25 && areaRatio >= (strict ? 0.09 : 0.06) && areaRatio <= (strict ? 0.95 : 0.98) && fillRatio >= 0.045 && (!strict || !touchesEdge);
+    if (!hits || minX < 0 || minY < 0 || !looksLikeCard) {
+        if (status) status.textContent = strict ? 'Mete kat la antye nan kad la epi kenbe l estab.' : 'Scan termine: pyès la pa t ase separe ak background nan.';
+        return details ? {ok: false, dataUrl, box: null} : dataUrl;
+    }
+
+    const pad = Math.round(Math.min(scanCanvas.width, scanCanvas.height) * (strict ? 0.035 : 0.025));
+    minX = Math.max(0, minX - pad);
+    minY = Math.max(0, minY - pad);
+    maxX = Math.min(scanCanvas.width, maxX + pad);
+    maxY = Math.min(scanCanvas.height, maxY + pad);
+
+    const cropCanvas = document.createElement('canvas');
+    cropCanvas.width = Math.round((maxX - minX) / scale);
+    cropCanvas.height = Math.round((maxY - minY) / scale);
+    cropCanvas.getContext('2d').drawImage(
+        image,
+        Math.round(minX / scale),
+        Math.round(minY / scale),
+        cropCanvas.width,
+        cropCanvas.height,
+        0,
+        0,
+        cropCanvas.width,
+        cropCanvas.height
+    );
+    const scannedDataUrl = cropCanvas.toDataURL('image/jpeg', .92);
+    const box = {
+        x: minX / scanCanvas.width,
+        y: minY / scanCanvas.height,
+        w: (maxX - minX) / scanCanvas.width,
+        h: (maxY - minY) / scanCanvas.height,
+    };
+    if (status) status.textContent = 'Piece scannee: background retire.';
+    return details ? {ok: true, dataUrl: scannedDataUrl, box} : scannedDataUrl;
+};
+
+const replaceFileInputWithDataUrl = async (fileInput, dataUrl, originalName) => {
+    if (!window.DataTransfer) {
+        return;
+    }
+    const fileName = (originalName || 'piece-identification.jpg').replace(/\.[^.]+$/, '') + '-scan.jpg';
+    const file = await dataUrlToFile(dataUrl, fileName);
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileInput.files = transfer.files;
+};
+
+document.querySelectorAll('.camera-upload-field').forEach(field => {
+    const panel = field.querySelector('.camera-upload-panel');
+    const video = field.querySelector('.clientCamera');
+    const canvas = field.querySelector('.clientCanvas');
+    const input = field.querySelector('.cameraPhotoInput');
+    const preview = field.querySelector('.cameraPreview');
+    const start = field.querySelector('.startCamera');
+    const take = field.querySelector('.takePhoto');
+    const close = field.querySelector('.closeCamera');
+    const fileInput = field.querySelector('input[type="file"]');
+    const status = field.querySelector('.document-scan-status');
+    const shouldScanDocument = panel && panel.dataset.scanDocument === 'true';
+    let stream;
+    let autoTimer;
+    let scanningFrame = false;
+
+    const clearAutoScan = () => {
+        if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+        scanningFrame = false;
+    };
+
+    const stopCamera = () => {
+        clearAutoScan();
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        if (video) {
+            video.srcObject = null;
+        }
+        if (take) {
+            take.disabled = true;
+        }
+    };
+
+    start.onclick = async () => {
+        try {
+            document.querySelectorAll('.camera-upload-panel.is-open').forEach(openPanel => {
+                if (openPanel !== panel) {
+                    const closeButton = openPanel.querySelector('.closeCamera');
+                    if (closeButton) closeButton.click();
+                }
+            });
+            stopCamera();
+            field.classList.remove('scan-ready');
+            panel.classList.add('is-open');
+            panel.classList.remove('has-capture');
+            stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: shouldScanDocument ? 'environment' : 'user'}, audio: false});
+            video.srcObject = stream;
+            take.disabled = false;
+            if (shouldScanDocument && panel.dataset.autoScan === 'true') {
+                if (status) status.textContent = 'Detection automatique: placez toute la piece dans le cadre...';
+                let attempts = 0;
+                let stableFrames = 0;
+                let lastBox = null;
+                const boxDelta = (a, b) => Math.max(
+                    Math.abs(a.x - b.x),
+                    Math.abs(a.y - b.y),
+                    Math.abs(a.w - b.w),
+                    Math.abs(a.h - b.h)
+                );
+                autoTimer = setInterval(async () => {
+                    if (!stream || attempts++ > 30 || !video.videoWidth) {
+                        if (status && stream) status.textContent = 'Kat la pa t byen detekte. Eseye rapwoche l epi peze Capturer.';
+                        clearAutoScan();
+                        return;
+                    }
+                    if (scanningFrame) return;
+                    scanningFrame = true;
+                    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+                    const original = canvas.toDataURL('image/jpeg', .86);
+                    try {
+                        const result = await scanDocumentDataUrl(original, null, {strict: true, details: true});
+                        if (result.ok) {
+                            stableFrames = lastBox && boxDelta(lastBox, result.box) < 0.07 ? stableFrames + 1 : 1;
+                            lastBox = result.box;
+                            field.classList.add('scan-ready');
+                            if (status) status.textContent = `Piece detectee - kenbe l estab (${stableFrames}/2)...`;
+                            if (stableFrames >= 2) {
+                                clearAutoScan(); input.value = result.dataUrl; preview.src = result.dataUrl; preview.classList.add('has-photo'); panel.classList.add('has-capture');
+                                if (fileInput) fileInput.value = '';
+                                if (status) status.textContent = 'Scan automatique termine: piece recadree, background retire.';
+                                stopCamera();
+                            }
+                        } else {
+                            stableFrames = 0;
+                            lastBox = null;
+                            field.classList.remove('scan-ready');
+                            if (status) status.textContent = 'Mete kat la antye nan kad la epi kenbe l estab.';
+                        }
+                    } finally {
+                        scanningFrame = false;
+                    }
+                }, 650);
+            }
+        } catch (error) {
+            stopCamera();
+            panel.classList.remove('is-open');
+            alert('Impossible d’ouvrir la webcam: ' + error.message);
+        }
+    };
+
+    take.onclick = async () => {
+        if (!video.videoWidth || !video.videoHeight) {
+            if (status) status.textContent = 'Kamera a poko pare. Tann imaj la pare epi rekaptire.';
+            return;
+        }
+        canvas.width = video.videoWidth || 640;
+        canvas.height = video.videoHeight || 480;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        let photoData = canvas.toDataURL('image/jpeg', .88);
+        if (shouldScanDocument) {
+            if (status) status.textContent = 'Scan piece en cours...';
+            const result = await scanDocumentDataUrl(photoData, null, {strict: false, details: true});
+            photoData = result.ok ? result.dataUrl : photoData;
+            if (status) status.textContent = result.ok ? 'Capture terminee: piece recadree.' : 'Capture terminee: image complete conservee.';
+        }
+        input.value = photoData;
+        preview.src = input.value;
+        preview.classList.add('has-photo');
+        panel.classList.add('has-capture');
+        if (fileInput) {
+            fileInput.value = '';
+        }
+        stopCamera();
+    };
+
+    close.onclick = () => {
+        stopCamera();
+        panel.classList.remove('is-open');
+    };
+
+    if (fileInput && fileInput.classList.contains('document-scan-input')) {
+        fileInput.addEventListener('change', async () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            try {
+                if (status) status.textContent = 'Scan piece en cours...';
+                const originalData = await fileToDataUrl(file);
+                const scannedData = await scanDocumentDataUrl(originalData, status);
+                await replaceFileInputWithDataUrl(fileInput, scannedData, file.name);
+                input.value = '';
+                preview.src = scannedData;
+                preview.classList.add('has-photo');
+                panel.classList.add('is-open');
+                panel.classList.add('has-capture');
+                stopCamera();
+            } catch (error) {
+                if (status) status.textContent = 'Scan impossible, image originale conservee.';
+            }
+        });
+    }
+});
+
+document.querySelectorAll('.client-plan-search-select').forEach(wrapper => {
+    const input = wrapper.querySelector('.plan-search-input');
+    const select = wrapper.querySelector('.plan-search-select');
+    const initialOptions = Array.from(select.options).map(option => ({
+        value: option.value,
+        text: option.textContent,
+    }));
+
+    input.addEventListener('input', () => {
+        const query = input.value.trim().toLowerCase();
+        const currentValue = select.value;
+        select.innerHTML = '';
+
+        initialOptions
+            .filter(option => !query || !option.value || option.text.toLowerCase().includes(query))
+            .forEach(option => {
+                select.add(new Option(option.text, option.value));
+            });
+
+        if (Array.from(select.options).some(option => option.value === currentValue)) {
+            select.value = currentValue;
+        }
+    });
+});
+
+const b64uToBuffer = (value) => {
+    let text = value.replace(/-/g, '+').replace(/_/g, '/');
+    while (text.length % 4) text += '=';
+    return Uint8Array.from(atob(text), char => char.charCodeAt(0));
+};
+
+function ewB64uToBuffer(value){
+  if(value instanceof ArrayBuffer) return new Uint8Array(value);
+  if(ArrayBuffer.isView(value)) return value;
+  if(typeof value!=='string' || !value){throw new Error('Valeur WebAuthn binaire invalide.');}
+  let text=value.replace(/-/g,'+').replace(/_/g,'/');
+  while(text.length%4) text+='=';
+  return Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+}
+function ewPrepareCreationOptions(payload){
+  if(!payload || typeof payload!=='object') throw new Error('Réponse biométrique vide ou invalide.');
+  if(payload.ok===false) throw new Error(payload.error||'Préparation biométrique refusée.');
+  const envelope=(payload.options && typeof payload.options==='object') ? payload.options : payload;
+  const source=envelope.publicKey || envelope.public_key || (envelope.challenge ? envelope : null);
+  if(!source || typeof source!=='object'){
+    throw new Error(payload.error||'Réponse WebAuthn invalide : publicKey absent. Rechargez la page puis réessayez.');
+  }
+  if(!source.challenge) throw new Error('Réponse WebAuthn invalide : challenge absent.');
+  if(!source.user || !source.user.id) throw new Error('Réponse WebAuthn invalide : utilisateur absent.');
+  const publicKey={...source,user:{...source.user}};
+  publicKey.challenge=ewB64uToBuffer(publicKey.challenge);
+  publicKey.user.id=ewB64uToBuffer(publicKey.user.id);
+  publicKey.excludeCredentials=(publicKey.excludeCredentials||publicKey.exclude_credentials||[]).map(item=>({
+    ...item,
+    id: ewB64uToBuffer(item.id)
+  }));
+  delete publicKey.exclude_credentials;
+  return {publicKey};
+}
+
+const bufferToB64u = (buffer) => {
+    let text = '';
+    new Uint8Array(buffer).forEach(value => text += String.fromCharCode(value));
+    return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+const readJsonResponse = async (response) => {
+    const text = await response.text();
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+        throw new Error(response.redirected ? 'Session expiree. Reconnectez-vous.' : text.slice(0, 120) || 'Reponse serveur invalide.');
+    }
+    return JSON.parse(text);
+};
+
+const adminEnrollFingerprint = document.getElementById('adminEnrollFingerprint');
+if (adminEnrollFingerprint) {
+    adminEnrollFingerprint.addEventListener('click', async () => {
+        const status = document.getElementById('adminBioStatus');
+        try {
+            if (!window.PublicKeyCredential || !navigator.credentials) {
+                throw new Error('Biometrie non disponible sur cet appareil.');
+            }
+            status.textContent = 'Enrolement en cours...';
+            const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            let response = await fetch('{% url "client_biometric_begin" selected_user.id %}', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'X-CSRFToken': csrf, 'X-Requested-With': 'XMLHttpRequest'},
+            });
+            const payload = await readJsonResponse(response);
+            if (!response.ok || payload.ok === false) throw new Error(payload.error || 'Erreur de preparation.');
+            const creationOptions = ewPrepareCreationOptions(payload);
+            const credential = await navigator.credentials.create(creationOptions);
+            if (!credential) throw new Error('Aucune donnée biométrique reçue. Opération annulée.');
+            const registrationPayload = {
+                id: credential.id,
+                rawId: bufferToB64u(credential.rawId),
+                type: credential.type,
+                response: {
+                    clientDataJSON: bufferToB64u(credential.response.clientDataJSON),
+                    attestationObject: bufferToB64u(credential.response.attestationObject),
+                },
+                clientExtensionResults: credential.getClientExtensionResults ? credential.getClientExtensionResults() : {},
+            };
+            response = await fetch('{% url "client_biometric_complete" selected_user.id %}', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'X-CSRFToken': csrf, 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+                body: JSON.stringify(registrationPayload),
+            });
+            const done = await readJsonResponse(response);
+            if (!response.ok || !done.ok) throw new Error(done.error || 'Erreur pendant l’enregistrement.');
+            status.textContent = 'Empreinte enregistree avec succes.';
+            adminEnrollFingerprint.disabled = true;
+        } catch (error) {
+            status.textContent = 'Echec: ' + error.message;
+        }
+    });
+}
+</script>
 {% endblock %}

@@ -1,6 +1,127 @@
 {% load static %}
 
-<div class="page-sidebar app-sidebar">
+<style>
+    .page-sidebar.user-sidebar {
+        border-right: 1px solid rgba(17, 24, 39, 0.08);
+        box-shadow: 12px 0 34px rgba(0, 0, 0, 0.04);
+    }
+
+    .page-sidebar.user-sidebar .profile-info {
+        border: 1px solid rgba(17, 24, 39, 0.08);
+        border-radius: 12px !important;
+        background: linear-gradient(180deg, #fffdf8, #fbfaf5);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.035);
+    }
+
+    .page-sidebar.user-sidebar .profile-image img {
+        border-radius: 10px !important;
+        box-shadow: 0 0 0 2px rgba(var(--brand-primary-rgb), 0.18);
+    }
+
+    .page-sidebar.user-sidebar .profile-details h3 a {
+        font-weight: 900 !important;
+    }
+
+    .page-sidebar.user-sidebar .profile-title {
+        color: #657065 !important;
+        font-weight: 800 !important;
+    }
+
+    .page-sidebar.user-sidebar .menu-section {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 11px 8px 5px !important;
+        color: #657065;
+        font-size: 0.7rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .page-sidebar.user-sidebar .menu-section::after {
+        content: "";
+        height: 1px;
+        flex: 1 1 auto;
+        background: rgba(17, 24, 39, 0.1);
+    }
+
+    .page-sidebar.user-sidebar .wraplist li a:not(.wallet-card-link) {
+        height: 41px !important;
+        min-height: 41px !important;
+        margin: 2px 0 !important;
+        border-radius: 9px !important;
+        font-weight: 700;
+    }
+
+    .page-sidebar.user-sidebar .wraplist li a:not(.wallet-card-link) i {
+        color: #657065 !important;
+    }
+
+    .page-sidebar.user-sidebar .wraplist li a:not(.wallet-card-link):hover,
+    .page-sidebar.user-sidebar .wraplist li.active a:not(.wallet-card-link) {
+        background: rgba(var(--brand-primary-rgb), 0.14) !important;
+        color: #11120f !important;
+    }
+
+    .page-sidebar.user-sidebar .wraplist li a:not(.wallet-card-link):hover i,
+    .page-sidebar.user-sidebar .wraplist li.active a:not(.wallet-card-link) i,
+    .page-sidebar.user-sidebar .wraplist li a:not(.wallet-card-link):hover .title,
+    .page-sidebar.user-sidebar .wraplist li.active a:not(.wallet-card-link) .title {
+        color: #11120f !important;
+    }
+
+    .page-sidebar.user-sidebar .wallet-card {
+        min-height: 72px;
+        padding: 13px 15px !important;
+        border-radius: 10px !important;
+        background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)) !important;
+        box-shadow: 0 10px 24px rgba(var(--brand-primary-rgb), 0.18);
+    }
+
+    .page-sidebar.user-sidebar .wallet-card span {
+        color: #fff !important;
+        font-size: 0.7rem !important;
+        font-weight: 900 !important;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .page-sidebar.user-sidebar .wallet-card strong {
+        color: #fff !important;
+        font-size: 1.05rem !important;
+        line-height: 1.15;
+    }
+
+    .page-sidebar.user-sidebar .sidebar-logout-link {
+        border-radius: 10px !important;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    body.desktop-sidebar-collapsed .page-sidebar.user-sidebar .menu-section {
+        justify-content: center;
+        margin: 10px 0 5px !important;
+        font-size: 0;
+    }
+
+    body.desktop-sidebar-collapsed .page-sidebar.user-sidebar .menu-section::after {
+        width: 24px;
+        flex: 0 0 24px;
+    }
+
+    @media (max-width: 991px) {
+        .page-sidebar.user-sidebar .menu-section {
+            color: #657065 !important;
+        }
+
+        .page-sidebar.user-sidebar .wraplist li a:not(.wallet-card-link) {
+            height: 44px !important;
+            min-height: 44px !important;
+        }
+    }
+</style>
+
+<div class="page-sidebar app-sidebar user-sidebar">
     <div class="page-sidebar-wrapper" id="main-menu-wrapper">
         <div class="profile-info row g-0">
             <div class="profile-image col-4">
@@ -26,6 +147,7 @@
 
         <ul class="wraplist">
             {% if 'home' in accessible_sections %}
+            <li class="menu-section">Tableau de bord</li>
             <li>
                 <a href="{% url 'home' %}" class="wallet-card-link">
                     <div class="wallet-card balance-chip p-3">
@@ -40,6 +162,10 @@
                     <span class="title">Plans</span>
                 </a>
             </li>
+            {% endif %}
+
+            {% if 'subscriptions' in accessible_sections or 'transactions' in accessible_sections or 'notifications' in accessible_sections %}
+            <li class="menu-section">Activites</li>
             {% endif %}
 
             {% if 'subscriptions' in accessible_sections %}
@@ -81,6 +207,8 @@
             </li>
             {% endif %}-->
 
+            <li class="menu-section">Compte</li>
+
             <li>
                 <a href="{% url 'profile' %}">
                     <i class="fa fa-user-circle"></i>
@@ -109,6 +237,10 @@
             </li>
             {% endif %}
 
+            {% if 'agent_space' in accessible_sections or 'admin_space' in accessible_sections %}
+            <li class="menu-section">Espaces</li>
+            {% endif %}
+
             {% if 'agent_space' in accessible_sections %}
             <li>
                 <a href="{% url 'agent_space' %}">
@@ -132,7 +264,8 @@
     <div class="project-info">
         <div class="block1">
             <div class="data">
-                <a href="{% url 'account_logout' %}">
+                <a href="{% url 'account_logout' %}" class="sidebar-logout-link">
+                    <i class="fa fa-sign-out"></i>
                     <span class="title">Deconnexion</span>
                 </a>
             </div>

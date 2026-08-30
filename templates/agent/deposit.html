@@ -1,10 +1,237 @@
 {% extends 'agent/base.html' %}
 {% load static %}
 {% load crispy_forms_tags %}
+
+{% block extra_css %}
+<style>
+.deposit-modern {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.deposit-modern .page-title {
+    display: none;
+}
+
+.deposit-page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 2px;
+}
+
+.deposit-page-head h1 {
+    margin: 0 0 6px;
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    line-height: 1.05;
+}
+
+.deposit-page-head p {
+    margin: 0;
+    color: #657065;
+}
+
+.deposit-modern .box {
+    margin: 0;
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.055);
+    overflow: hidden;
+}
+
+.deposit-modern .panel_header {
+    display: none;
+}
+
+.deposit-modern .content-body {
+    padding: 22px !important;
+}
+
+.deposit-modern .alert-info {
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px;
+    border: 1px solid rgba(var(--brand-primary-rgb), 0.22);
+    border-radius: 10px;
+    color: #11120f;
+    background: rgba(var(--brand-primary-rgb), 0.11);
+}
+
+.deposit-modern label {
+    margin-bottom: 8px;
+    color: #1f2937;
+    font-weight: 800;
+}
+
+.deposit-modern .form-control {
+    min-height: 50px;
+    border-radius: 8px;
+    border-color: #e5e7eb;
+    box-shadow: none;
+}
+
+.deposit-modern .form-control:focus {
+    border-color: rgba(var(--brand-primary-rgb), 0.48);
+    box-shadow: 0 0 0 3px rgba(var(--brand-primary-rgb), 0.12);
+}
+
+.deposit-modern .table-responsive {
+    margin-bottom: 22px !important;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    overflow: auto;
+}
+
+.user-picker-field {
+    position: relative;
+}
+
+.user-picker-field .form-control {
+    padding-left: 44px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.user-picker-field i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    color: #657065;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.user-picker-field:focus-within .form-control {
+    transform: translateY(-1px);
+}
+
+.user-picker-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+    color: var(--brand-secondary);
+    font-size: 0.84rem;
+    font-weight: 800;
+}
+
+.user-picker-hint i {
+    color: var(--brand-primary);
+    animation: pickerPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pickerPulse {
+    0%, 100% { transform: translateX(0); opacity: 0.7; }
+    50% { transform: translateX(3px); opacity: 1; }
+}
+
+.deposit-modern .table {
+    margin: 0;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+.deposit-modern .table thead th {
+    border: 0;
+    border-bottom: 1px solid #e5e7eb;
+    background: #eef0f2;
+    color: #06101f;
+    font-weight: 900;
+    text-transform: none;
+}
+
+.deposit-modern .table td {
+    vertical-align: middle;
+    border-color: #e5e7eb;
+}
+
+.deposit-modern .table-primary,
+.deposit-modern .table-hover tbody tr:hover {
+    background: rgba(var(--brand-primary-rgb), 0.10) !important;
+}
+
+.deposit-modern .btn {
+    min-height: 40px;
+    border-radius: 8px;
+    font-weight: 800;
+}
+
+.deposit-modern .btn-outline-primary,
+.deposit-modern .btn-light,
+.deposit-modern .btn-outline-secondary {
+    border-color: transparent;
+    color: var(--brand-secondary);
+    background: #eceff1;
+}
+
+.deposit-modern .btn-outline-primary:hover,
+.deposit-modern .btn-light:hover,
+.deposit-modern .btn-outline-secondary:hover {
+    color: #11120f;
+    background: rgba(var(--brand-primary-rgb), 0.18);
+}
+
+.deposit-modern .card {
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.045);
+}
+
+.deposit-modern .card-title {
+    margin-bottom: 12px;
+    color: #06101f;
+    font-size: 1.1rem;
+    font-weight: 900;
+}
+
+.deposit-modern .card p {
+    margin-bottom: 7px;
+}
+
+.deposit-modern .btn-block.btn-primary,
+.deposit-modern .btn-block.btn-warning {
+    min-height: 54px;
+    margin-top: 18px !important;
+    border: 0;
+    border-radius: 8px;
+    color: #11120f;
+    background: var(--brand-primary);
+    box-shadow: 0 12px 26px rgba(var(--brand-primary-rgb), 0.18);
+}
+
+.deposit-modern .btn-block.btn-primary:hover,
+.deposit-modern .btn-block.btn-warning:hover {
+    background: #f4d471;
+}
+
+@media (max-width: 768px) {
+    .deposit-page-head {
+        flex-direction: column;
+    }
+
+    .deposit-modern .content-body {
+        padding: 16px !important;
+    }
+
+}
+</style>
+{% endblock %}
+
 {% block content %}
 
 <section id="main-content" class=" ">
-    <section class="wrapper main-wrapper" style=''>
+    <section class="wrapper main-wrapper app-page-shell deposit-modern" style=''>
+        <div class="deposit-page-head">
+            <div>
+                <h1>Transaction client</h1>
+                <p>Selectionnez un client, choisissez son kanè, puis validez le paiement.</p>
+            </div>
+        </div>
+
         <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
             <div class="page-title">
                 <div class="float-left">
@@ -18,7 +245,7 @@
         <div class="col-xl-12 col-lg-12 col-12 col-md-12">
             <section class="box ">
                 <header class="panel_header">
-                    <h2 class="title float-left">Effectuer une recharge utilisateur</h2>
+                    <h2 class="title float-left">Effectuer une transaction client</h2>
                     <div class="actions panel_actions float-right">
                         <i class="box_toggle fa fa-chevron-down"></i>
                         <i class="box_setting fa fa-cog" data-toggle="modal" href="#section-settings"></i>
@@ -29,17 +256,25 @@
                 <div class="content-body">
                     <div id="deposit-app">
                         <div class="alert alert-info">
-                            <strong>Carnets actives par cet agent :</strong> <span id="agent-book-activations-count">{{ agent_book_activations_count }}</span>
+                            <i class="fa fa-book"></i>
+                            <strong>Carnets actives par ce caissier :</strong> <span id="agent-book-activations-count">{{ agent_book_activations_count }}</span>
                         </div>
 
                         <div class="row mb-4">
                             <div class="col-md-5 col-12 mb-3">
                                 <label><strong>Recherche utilisateur</strong></label>
-                                <input type="text" class="form-control" v-model="userSearch" placeholder="Nom, email, telephone">
+                                <div class="user-picker-field">
+                                    <i class="fa fa-search"></i>
+                                    <input type="text" class="form-control" v-model="userSearch" placeholder="Tapez pour trouver l'utilisateur" @focus="userPickerOpen = true" @input="userPickerOpen = true">
+                                </div>
+                                <span class="user-picker-hint">
+                                    <i class="fa fa-long-arrow-right"></i>
+                                    Tapez pour trouver l'utilisateur
+                                </span>
                             </div>
                         </div>
 
-                        <div class="table-responsive mb-4">
+                        <div class="table-responsive mb-4" @click="openUserPicker">
                             <table class="table table-bordered table-hover">
                                 <thead>
                                     <tr>
@@ -50,9 +285,9 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="user in filteredUsers" :key="user.id" :class="{ 'table-primary': isSelectedUser(user) }">
+                                    <tr v-for="user in displayedUsers" :key="user.id" :class="{ 'table-primary': isSelectedUser(user) }">
                                         <td>
-                                            <button type="button" class="btn btn-sm" :class="isSelectedUser(user) ? 'btn-primary' : 'btn-outline-primary'" @click="selectUser(user)">
+                                            <button type="button" class="btn btn-sm" :class="isSelectedUser(user) ? 'btn-primary' : 'btn-outline-primary'" @click.stop="selectUser(user)">
                                                 [[ isSelectedUser(user) ? 'Selectionne' : 'Choisir' ]]
                                             </button>
                                         </td>
@@ -60,7 +295,7 @@
                                         <td>[[ user.email ]]</td>
                                         <td>[[ user.telephone || '-' ]]</td>
                                     </tr>
-                                    <tr v-if="!filteredUsers.length">
+                                    <tr v-if="!displayedUsers.length">
                                         <td colspan="4" class="text-center">Aucun utilisateur trouve.</td>
                                     </tr>
                                 </tbody>
@@ -143,7 +378,7 @@
                             <input type="hidden" name="plan" :value="selectedPlanId">
                             <input type="hidden" name="payment_mode" :value="formData.payment_mode">
 
-                            <div class="card mt-3" v-if="selectedPlan">
+                            <div class="card mt-3" v-if="selectedPlan && !isSavingsBook">
                                 <div class="card-body">
                                     <h6 class="card-title">Plan selectionne</h6>
                                     <p><strong>Utilisateur :</strong> [[ selectedUser ? selectedUser.full_name : '' ]]</p>
@@ -153,47 +388,15 @@
                                     <p><strong>Total :</strong> [[ selectedPlan.total_amount ]] HTG</p>
                                     <p><strong>Reste :</strong> [[ selectedPlan.remaining_amount ]] HTG</p>
                                     <p><strong>Jours dus :</strong> [[ selectedPlan.due_days_count || 0 ]]</p>
-                                    <p><strong>Jours a recharger :</strong> [[ selectedPlan.pending_days_count || 0 ]]</p>
+                                    <p><strong>Jours a payer :</strong> [[ selectedPlan.pending_days_count || 0 ]]</p>
                                     <p v-if="selectedPlan.next_due_day"><strong>Prochain jour du :</strong> [[ selectedPlan.next_due_day ]] ([[ selectedPlan.next_due_amount ]] HTG)</p>
-                                    <p v-if="selectedPlan.next_recharge_day"><strong>Prochain jour a recharger :</strong> [[ selectedPlan.next_recharge_day ]] ([[ selectedPlan.next_recharge_amount ]] HTG)</p>
+                                    <p v-if="selectedPlan.next_recharge_day"><strong>Prochain jour a payer :</strong> [[ selectedPlan.next_recharge_day ]] ([[ selectedPlan.next_recharge_amount ]] HTG)</p>
                                     <p><strong>Carnet a payer :</strong> [[ selectedPlan.book_price ]] HTG</p>
                                 </div>
                             </div>
 
-                            <div class="card mt-3" v-if="selectedPlan">
-                                <div class="card-body">
-                                    <h6 class="card-title">Type d'operation</h6>
-                                    <div class="row">
-                                        <div class="col-md-6 col-12 mb-3">
-                                            <button
-                                                type="button"
-                                                class="btn btn-block text-left"
-                                                :class="isDueDayMode ? 'btn-primary' : 'btn-outline-primary'"
-                                                :disabled="!hasDueDays"
-                                                @click="setPaymentMode('due_day')"
-                                            >
-                                                <strong>Payer un jour du</strong><br>
-                                                <small>Regler uniquement le prochain jour attendu.</small>
-                                            </button>
-                                        </div>
-                                        <div class="col-md-6 col-12 mb-3">
-                                            <button
-                                                type="button"
-                                                class="btn btn-block text-left"
-                                                :class="!isDueDayMode ? 'btn-primary' : 'btn-outline-primary'"
-                                                :disabled="!hasRechargeDays"
-                                                @click="setPaymentMode('recharge')"
-                                            >
-                                                <strong>Faire une recharge</strong><br>
-                                                <small>Continuer avec une recharge normale sur le plan.</small>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
                             <div class="row mt-3" v-if="selectedPlan">
-                                <div class="col-md-4 col-12">
+                                <div :class="isSavingsBook ? 'col-md-6 col-12' : 'col-md-4 col-12'">
                                     <div class="form-group">
                                         <label for="amount" class="requiredField">
                                             [[ amountLabel ]]<span class="asteriskField">*</span>
@@ -201,7 +404,7 @@
                                         <input type="number" min="1" name="amount" id="amount" class="form-control" v-model="formData.amount" :readonly="amountReadonly" required>
                                     </div>
                                 </div>
-                                <div class="col-md-4 col-12">
+                                <div class="col-md-4 col-12" v-if="!isSavingsBook">
                                     <div class="form-group">
                                         <label for="payment_times" class="requiredField">
                                             [[ paymentTimesLabel ]]<span class="asteriskField">*</span>
@@ -209,7 +412,7 @@
                                         <input type="number" min="1" :max="paymentTimesMax" name="payment_times" id="payment_times" class="form-control" v-model="formData.payment_times" :readonly="paymentTimesReadonly" required>
                                     </div>
                                 </div>
-                                <div class="col-md-4 col-12">
+                                <div class="col-md-4 col-12" v-if="!isSavingsBook">
                                     <div class="form-group">
                                         <label><strong>[[ totalLabel ]]</strong></label>
                                         <input type="text" class="form-control" :value="totalDepositAmount + ' HTG'" disabled>
@@ -217,40 +420,34 @@
                                 </div>
                             </div>
 
-                            <div class="alert alert-info mt-3" v-if="selectedPlan && selectedPlan.savings_type === 'irregular'">
+                            <div class="alert alert-info mt-3" v-if="selectedPlan && isSavingsBook">
                                 <strong>Apercu plan irregulier :</strong>
-                                <span v-if="isDueDayMode">
-                                    jour [[ irregularSummary.startDay ]], montant [[ irregularSummary.total ]] HTG.
-                                </span>
-                                <span v-else>
-                                    du jour [[ irregularSummary.startDay ]] au jour [[ irregularSummary.endDay ]],
-                                    total a payer [[ irregularSummary.total ]] HTG.
-                                </span>
+                                entrez le montant que le client souhaite deposer.
                             </div>
 
-                            <div class="alert alert-info mt-3" v-if="selectedPlan && isDueDayMode && selectedPlan.savings_type !== 'irregular'">
+                            <div class="alert alert-info mt-3" v-if="selectedPlan && isDueDayMode && !isSavingsBook">
                                 <strong>Jour du a regler :</strong>
                                 jour [[ currentDueDay ]], montant [[ currentDueAmount ]] HTG.
                             </div>
 
-                            <div class="alert alert-warning mt-3" v-if="selectedPlan && !selectedPlan.is_active">
+                            <div class="alert alert-warning mt-3" v-if="selectedPlan && !selectedPlan.is_active && !isSavingsBook">
                                 Ce plan n'est pas encore actif.
                                 <span v-if="!selectedPlan.book_fee_paid">Le carnet de [[ selectedPlan.book_price ]] HTG doit etre paye avant cette operation.</span>
                                 <span v-else>Le carnet a ete paye. Vous pouvez maintenant continuer.</span>
                             </div>
 
-                            <div class="alert alert-warning mt-3" v-if="selectedPlan && isDueDayMode && !hasDueDays">
+                            <div class="alert alert-warning mt-3" v-if="selectedPlan && isDueDayMode && !hasDueDays && !isSavingsBook">
                                 Aucun jour du n'est disponible pour ce plan.
                             </div>
 
-                            <div class="alert alert-warning mt-3" v-if="selectedPlan && !isDueDayMode && !hasRechargeDays">
-                                Aucun jour a recharger n'est disponible pour ce plan.
+                            <div class="alert alert-warning mt-3" v-if="selectedPlan && !isDueDayMode && !hasRechargeDays && !isSavingsBook">
+                                Aucun jour a payer n'est disponible pour ce plan.
                             </div>
 
                             <button
                                 type="button"
                                 class="btn btn-warning btn-block mt-3"
-                                v-if="selectedPlan && !selectedPlan.is_active && !selectedPlan.book_fee_paid"
+                                v-if="selectedPlan && !selectedPlan.is_active && !selectedPlan.book_fee_paid && !isSavingsBook"
                                 :disabled="isSubmitting"
                                 @click="openBookPaymentModal"
                             >
@@ -313,6 +510,7 @@ createApp({
             isSubmitting: false,
             users: [],
             availablePlans: [],
+            userPickerOpen: true,
             userSearch: '',
             selectedUser: null,
             selectedUserId: '',
@@ -339,10 +537,19 @@ createApp({
     computed: {
         filteredUsers() {
             const search = this.userSearch.trim().toLowerCase();
+            if (!search && !this.selectedUser) {
+                return [];
+            }
             return this.users.filter((user) => {
-                if (!search) return true;
+                if (!search) return this.isSelectedUser(user);
                 return [user.full_name, user.email, user.telephone || ''].join(' ').toLowerCase().includes(search);
             });
+        },
+        displayedUsers() {
+            if (this.selectedUser && !this.userPickerOpen) {
+                return [this.selectedUser];
+            }
+            return this.filteredUsers;
         },
         filteredPlans() {
             const search = this.planFilters.search.trim().toLowerCase();
@@ -363,11 +570,11 @@ createApp({
             });
         },
         totalDepositAmount() {
+            if (this.isSavingsBook) {
+                return Number(this.formData.amount || 0);
+            }
             if (this.isDueDayMode) {
                 return this.currentDueAmount;
-            }
-            if (this.selectedPlan && this.selectedPlan.savings_type === 'irregular') {
-                return this.irregularSummary.total;
             }
             const amount = Number(this.formData.amount || 0);
             const paymentTimes = Number(this.formData.payment_times || 0);
@@ -438,6 +645,9 @@ createApp({
             }
             return this.selectedPlan.book_fee_paid || Number(this.formData.fees || 0) === Number(this.selectedPlan.book_price || 0);
         },
+        isSavingsBook() {
+            return !!(this.selectedPlan && this.selectedPlan.savings_type === 'irregular');
+        },
         isDueDayMode() {
             return this.formData.payment_mode === 'due_day';
         },
@@ -445,7 +655,7 @@ createApp({
             if (!this.selectedPlan) {
                 return false;
             }
-            return this.selectedPlan.savings_type === 'irregular' || this.isDueDayMode;
+            return !this.isSavingsBook && this.isDueDayMode;
         },
         paymentTimesReadonly() {
             return this.isDueDayMode;
@@ -454,10 +664,13 @@ createApp({
             if (!this.selectedPlan) {
                 return 'Montant';
             }
+            if (this.isSavingsBook) {
+                return 'Montant HTG';
+            }
             if (this.isDueDayMode) {
                 return 'Montant du jour du';
             }
-            return this.selectedPlan.savings_type === 'irregular' ? 'Montant du prochain jour a recharger' : 'Montant';
+            return 'Montant';
         },
         paymentTimesLabel() {
             if (this.isDueDayMode) {
@@ -466,17 +679,20 @@ createApp({
             if (!this.selectedPlan) {
                 return 'Nombre de fois';
             }
-            return this.selectedPlan.savings_type === 'irregular' ? 'Nombre de jours a payer' : 'Nombre de fois';
+            return this.selectedPlan.savings_type === 'irregular' ? 'Nombre de jours a payer' : 'Nombre de jours';
         },
         totalLabel() {
-            return this.isDueDayMode ? 'Total jour du' : (this.selectedPlan && this.selectedPlan.savings_type === 'irregular' ? 'Total a payer' : 'Total recharge');
+            return this.isDueDayMode ? 'Total jour du' : (this.selectedPlan && this.selectedPlan.savings_type === 'irregular' ? 'Total a payer' : 'Total depot');
         },
         submitLabel() {
-            return this.isDueDayMode ? 'Payer le jour du' : 'Recharger';
+            return this.isDueDayMode ? 'Payer le jour du' : 'Valider transaction';
         },
         canSubmitRecharge() {
             if (!this.selectedPlan) {
                 return false;
+            }
+            if (this.isSavingsBook) {
+                return Number(this.formData.amount || 0) > 0;
             }
             if (this.isDueDayMode && !this.hasDueDays) {
                 return false;
@@ -519,6 +735,11 @@ createApp({
         isSelectedUser(user) {
             return String(user.id) === String(this.selectedUserId);
         },
+        openUserPicker() {
+            if (this.selectedUser && !this.userPickerOpen) {
+                this.userPickerOpen = true;
+            }
+        },
         isSelectedPlan(plan) {
             return String(plan.id) === String(this.selectedPlanId);
         },
@@ -538,6 +759,7 @@ createApp({
         async selectUser(user) {
             this.selectedUser = user;
             this.selectedUserId = String(user.id);
+            this.userPickerOpen = false;
             this.selectedPlan = null;
             this.selectedPlanId = '';
             this.availablePlans = [];
@@ -569,6 +791,13 @@ createApp({
                 return;
             }
 
+            if (this.isSavingsBook) {
+                this.formData.payment_mode = 'recharge';
+                this.formData.payment_times = 1;
+                this.formData.amount = '';
+                return;
+            }
+
             if (this.isDueDayMode) {
                 this.formData.amount = this.currentDueAmount;
                 this.formData.payment_times = 1;
@@ -591,7 +820,7 @@ createApp({
             }
             if (mode === 'recharge' && !this.hasRechargeDays) {
                 this.clearErrors();
-                this.errors.non_field_errors = 'Aucun jour a recharger n est disponible pour ce plan.';
+                this.errors.non_field_errors = 'Aucun jour a payer n est disponible pour ce plan.';
                 return;
             }
             this.formData.payment_mode = mode;
@@ -601,7 +830,7 @@ createApp({
         selectPlan(plan) {
             this.selectedPlan = plan;
             this.selectedPlanId = String(plan.id);
-            this.formData.payment_mode = this.getDefaultPaymentMode(plan);
+            this.formData.payment_mode = 'recharge';
             this.applyPaymentModeDefaults();
             this.formData.fees = plan.book_fee_paid ? plan.book_price : '';
             this.clearErrors();
@@ -623,10 +852,16 @@ createApp({
                 this.errors.non_field_errors = 'Veuillez selectionner un plan.';
                 return false;
             }
+            if (this.isSavingsBook) {
+                this.formData.payment_times = 1;
+            }
             if (!this.formData.amount || !this.formData.payment_times) {
                 this.errors.amount = 'Montant et nombre de fois obligatoires.';
                 this.errors.non_field_errors = this.errors.amount;
                 return false;
+            }
+            if (this.isSavingsBook) {
+                return Number(this.formData.amount || 0) > 0;
             }
             if (this.isDueDayMode && Number(this.formData.payment_times) !== 1) {
                 this.errors.non_field_errors = 'Le paiement d un jour du doit contenir exactement 1 jour.';
@@ -637,7 +872,7 @@ createApp({
                 return false;
             }
             if (!this.isDueDayMode && !this.hasRechargeDays) {
-                this.errors.non_field_errors = 'Aucun jour a recharger n est disponible pour ce plan.';
+                this.errors.non_field_errors = 'Aucun jour a payer n est disponible pour ce plan.';
                 return false;
             }
             if (this.selectedPlan.savings_type === 'irregular') {
@@ -648,15 +883,15 @@ createApp({
                     return false;
                 }
                 if (!this.isDueDayMode && Number(this.formData.payment_times) > Number(this.selectedPlan.pending_days_count || 0)) {
-                    this.errors.non_field_errors = `Le nombre de jours a recharger depasse les jours disponibles (${this.selectedPlan.pending_days_count || 0}).`;
+                    this.errors.non_field_errors = `Le nombre de jours a payer depasse les jours disponibles (${this.selectedPlan.pending_days_count || 0}).`;
                     return false;
                 }
             }
             if (this.totalDepositAmount > Number(this.selectedPlan.remaining_amount)) {
-                this.errors.non_field_errors = `${this.isDueDayMode ? 'Le paiement du jour du' : 'La recharge'} depasse le reste a payer (${this.selectedPlan.remaining_amount} HTG).`;
+                this.errors.non_field_errors = `${this.isDueDayMode ? 'Le paiement du jour du' : 'Le depot'} depasse le reste a payer (${this.selectedPlan.remaining_amount} HTG).`;
                 return false;
             }
-            if (!this.selectedPlan.is_active && !this.bookPaymentValidated) {
+            if (!this.selectedPlan.is_active && !this.bookPaymentValidated && !this.isSavingsBook) {
                 this.errors.non_field_errors = `Ce plan n'est pas encore actif. Le carnet de ${this.selectedPlan.book_price} HTG doit etre paye avant cette operation.`;
                 return false;
             }
@@ -671,7 +906,7 @@ createApp({
                 formData.append('plan', this.selectedPlanId);
                 formData.append('payment_mode', this.formData.payment_mode);
                 formData.append('amount', this.formData.amount);
-                formData.append('payment_times', this.formData.payment_times);
+                formData.append('payment_times', this.isSavingsBook ? 1 : this.formData.payment_times);
                 if (this.formData.fees) {
                     formData.append('fees', this.formData.fees);
                 }

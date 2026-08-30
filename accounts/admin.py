@@ -39,8 +39,13 @@ class UserAdmin(admin.ModelAdmin):
 
 class UserCodeAdmin(admin.ModelAdmin):
 
-    list_display = ('id', 'user', 'secret_code')
-    list_filter = ('user', 'id', 'secret_code')
+    list_display = ('id', 'user', 'has_secret_code')
+    list_filter = ('user', 'id')
+    exclude = ('secret_code',)
+
+    @admin.display(boolean=True, description='Code secret configure')
+    def has_secret_code(self, obj):
+        return bool(obj.secret_code)
 
 
 class ProfileAdmin(admin.ModelAdmin):

@@ -1,0 +1,276 @@
+{% extends base_template %}
+
+{% block extra_css %}
+<style>
+.print-history-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.print-history-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.print-history-header h1 {
+    margin: 0 0 6px;
+}
+
+.print-history-header p {
+    margin: 0;
+    color: #657065;
+}
+
+.print-history-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.print-history-card {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+}
+
+.print-history-icon {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    color: var(--brand-secondary);
+    background: rgba(var(--brand-primary-rgb), 0.12);
+    border-radius: 8px;
+}
+
+.print-history-label {
+    display: block;
+    color: #657065;
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.print-history-value {
+    display: block;
+    margin-top: 3px;
+    color: #06101f;
+    font-size: 1.35rem;
+    font-weight: 900;
+}
+
+.print-history-filter {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) minmax(150px, 0.8fr) minmax(150px, 0.8fr) auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.print-history-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.print-history-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.print-history-table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.print-history-table thead {
+    background: #eef0f2;
+}
+
+.print-history-table th,
+.print-history-table td {
+    padding: 13px 15px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    vertical-align: middle;
+}
+
+.print-history-table th {
+    color: #06101f;
+    font-weight: 900;
+}
+
+.print-history-client strong {
+    display: block;
+}
+
+.print-history-client small,
+.print-history-muted {
+    color: #657065;
+}
+
+.print-history-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: var(--brand-secondary);
+    background: rgba(var(--brand-primary-rgb), 0.13);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.print-history-empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: #657065;
+}
+
+@media (max-width: 1200px) {
+    .print-history-header {
+        flex-direction: column;
+    }
+
+    .print-history-filter {
+        grid-template-columns: 1fr;
+    }
+
+    .print-history-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section id="main-content">
+    <section class="wrapper main-wrapper app-page-shell">
+        <div class="app-card print-history-shell">
+            <div class="print-history-header">
+                <div>
+                    <h1>Historique impressions</h1>
+                    <p>Liste des lignes de kanè deja confirmees comme imprimees.</p>
+                </div>
+                <a href="{% url 'passbook_printer_calibration' %}" class="btn btn-outline-secondary">
+                    <i class="fa fa-cog"></i>
+                    <span>Calibration imprimante</span>
+                </a>
+            </div>
+
+            <div class="print-history-summary">
+                <div class="print-history-card">
+                    <span class="print-history-icon"><i class="fa fa-print"></i></span>
+                    <span>
+                        <span class="print-history-label">Lignes imprimees</span>
+                        <span class="print-history-value">{{ printed_lines_count }}</span>
+                    </span>
+                </div>
+                <div class="print-history-card">
+                    <span class="print-history-icon"><i class="fa fa-book"></i></span>
+                    <span>
+                        <span class="print-history-label">Kanè touches</span>
+                        <span class="print-history-value">{{ printed_plans_count }}</span>
+                    </span>
+                </div>
+                <div class="print-history-card">
+                    <span class="print-history-icon"><i class="fa fa-exchange"></i></span>
+                    <span>
+                        <span class="print-history-label">Transactions</span>
+                        <span class="print-history-value">{{ printed_transactions_count }}</span>
+                    </span>
+                </div>
+            </div>
+
+            <form method="get" class="print-history-filter" data-responsive-filter-form data-responsive-filter-title="Filtrer historique impressions">
+                <div class="field-group">
+                    <label for="search">Recherche</label>
+                    <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Client, code transaction, kanè">
+                </div>
+                <div class="field-group">
+                    <label for="start_date">Date debut</label>
+                    <input id="start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="end_date">Date fin</label>
+                    <input id="end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                </div>
+                <div class="print-history-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'passbook_print_history' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+
+            <div class="print-history-table-wrap">
+                <table class="print-history-table">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Kanè</th>
+                            <th>Transaction</th>
+                            <th>Ligne</th>
+                            <th>Imprime le</th>
+                            <th>Imprime par</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in printed_entries %}
+                        <tr>
+                            <td class="print-history-client">
+                                <strong>{{ entry.plan.user.get_full_name|default:entry.plan.user.email }}</strong>
+                                <small>{{ entry.plan.user.telephone|default:"-" }}{% if entry.plan.user.nif_or_cin %} - {{ entry.plan.user.nif_or_cin }}{% endif %}</small>
+                            </td>
+                            <td>
+                                <span class="print-history-badge">
+                                    {% if entry.plan.savings_type == "regular" %}
+                                    <i class="fa fa-calendar-check-o"></i> Kanè plan
+                                    {% else %}
+                                    <i class="fa fa-university"></i> Kanè epay
+                                    {% endif %}
+                                </span>
+                                <div class="print-history-muted">#{{ entry.plan_id }} - {{ entry.plan.plan_type|default:entry.plan.get_savings_type_display }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ entry.transaction.code }}</strong>
+                                <div class="print-history-muted">{{ entry.transaction.get_type_display|default:entry.transaction.type }}</div>
+                            </td>
+                            <td>#{{ entry.entry_index|add:"1" }}</td>
+                            <td>{{ entry.printed_at|date:"Y-m-d H:i" }}</td>
+                            <td>{{ entry.printed_by.get_full_name|default:entry.printed_by.email|default:"-" }}</td>
+                            <td>
+                                <a href="{% url 'saving_plan_passbook' entry.plan_id %}" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-book"></i>
+                                    <span>Ouvrir kanè</span>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="print-history-empty">Aucun dossier imprime trouve.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</section>
+{% endblock %}

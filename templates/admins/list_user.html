@@ -18,6 +18,81 @@
             </div>
             {% endif %}
 
+            {% if show_user_filters %}
+            <form method="get" class="client-filter-grid" data-responsive-filter-form data-responsive-filter-title="Filtrer utilisateurs">
+                <div class="field-group">
+                    <label for="search">Recherche</label>
+                    <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Nom, email, telephone, NIF/CIN">
+                </div>
+                <div class="field-group">
+                    <label for="profile_type">Role</label>
+                    <select id="profile_type" name="profile_type" class="form-control">
+                        <option value="">Tous</option>
+                        {% for value, label in profile_types %}
+                        <option value="{{ value }}" {% if request.GET.profile_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="status">Statut</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>Actif</option>
+                        <option value="blocked" {% if request.GET.status == "blocked" %}selected{% endif %}>Bloque</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="start_date">Inscription debut</label>
+                    <input id="start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="end_date">Inscription fin</label>
+                    <input id="end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                </div>
+                <div class="app-actions client-filter-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'user_list' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+            {% endif %}
+
+            {% if show_client_filters %}
+            <form method="get" class="client-filter-grid" data-responsive-filter-form data-responsive-filter-title="Filtrer clients">
+                <div class="field-group">
+                    <label for="search">Recherche</label>
+                    <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Nom, email, telephone, NIF/CIN">
+                </div>
+                <div class="field-group">
+                    <label for="status">Statut</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>Actif</option>
+                        <option value="blocked" {% if request.GET.status == "blocked" %}selected{% endif %}>Bloque</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="balance_state">Solde</label>
+                    <select id="balance_state" name="balance_state" class="form-control">
+                        <option value="">Tous</option>
+                        <option value="positive" {% if request.GET.balance_state == "positive" %}selected{% endif %}>Avec solde</option>
+                        <option value="zero" {% if request.GET.balance_state == "zero" %}selected{% endif %}>Solde zero</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="start_date">Inscription debut</label>
+                    <input id="start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                </div>
+                <div class="field-group">
+                    <label for="end_date">Inscription fin</label>
+                    <input id="end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                </div>
+                <div class="app-actions client-filter-actions">
+                    <button type="submit" class="btn btn-primary">Filtrer</button>
+                    <a href="{% url 'client_list' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                </div>
+            </form>
+            {% endif %}
+
             <div class="app-table-wrap">
                 <table class="app-table">
                     <thead>
@@ -94,6 +169,39 @@
 .user-row-actions {
     gap: 8px;
     flex-wrap: nowrap;
+}
+
+.client-filter-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) repeat(4, minmax(140px, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 18px;
+}
+
+.client-filter-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+@media (max-width: 1100px) {
+    .client-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .client-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .client-filter-actions {
+        justify-content: stretch;
+    }
+
+    .client-filter-actions .btn {
+        flex: 1;
+    }
 }
 </style>
 {% endblock %}

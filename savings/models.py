@@ -520,6 +520,11 @@ class Transaction(models.Model):
     transaction_code = models.CharField(max_length=32, unique=True, blank=True, null=True)
     order_id = models.CharField(("Order id"), max_length=50,default=uuid.uuid4,unique=True)
     meta_data = models.JSONField(("Meta data"),null=True,blank=True)
+    risk_flags = models.JSONField(default=list, blank=True)
+    risk_score = models.PositiveSmallIntegerField(default=0)
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    location_accuracy = models.FloatField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     status = models.CharField(('Status'),max_length=25,choices=Status.choices,default=Status.PENDING,blank=False)
@@ -660,7 +665,7 @@ class AgentPayroll(models.Model):
         related_name='generated_agent_payrolls'
     )
     activation_count = models.PositiveIntegerField(default=0)
-    amount = models.FloatField(default=0)
+    amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     status = models.CharField(max_length=20, choices=PayrollStatus.choices, default=PayrollStatus.GENERATED)
     source_meta = models.JSONField(default=dict, blank=True)
     auto_generated = models.BooleanField(default=True)
@@ -710,9 +715,9 @@ class PayrollEntry(models.Model):
         blank=True,
         related_name='generated_payroll_entries'
     )
-    base_amount = models.FloatField(default=0)
+    base_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     payroll_percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    payroll_amount = models.FloatField(default=0)
+    payroll_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
     auto_generated = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -763,3 +768,44 @@ class UserFee(models.Model):
         super(UserFee, self).save(*args, **kwargs)
         if is_create:
             credit_admin_pocket(self.amount)
+
+class PassbookPrintedEntry(models.Model):
+    """Tracks individual physical passbook lines already confirmed as printed.
+
+    A transaction can generate several passbook lines (for example one deposit
+    covering several contractual days), so transaction + entry_index is the
+    stable identity of a printed line.
+    """
+    plan = models.ForeignKey(SavingPlans, on_delete=models.CASCADE, related_name='printed_passbook_entries')
+    transaction = models.ForeignKey(Transaction, on_delete=models.CASCADE, related_name='printed_passbook_entries')
+    entry_index = models.PositiveIntegerField(default=0)
+    printed_at = models.DateTimeField(auto_now_add=True)
+    printed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='passbook_lines_printed')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['plan', 'transaction', 'entry_index'], name='uniq_passbook_printed_line')
+        ]
+        ordering = ['printed_at', 'pk']
+
+class PassbookPrinterSettings(models.Model):
+    """Per-operator calibration for physical passbook printers (values in mm)."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='passbook_printer_settings')
+    page_width_mm = models.DecimalField(max_digits=6, decimal_places=2, default=148)
+    page_height_mm = models.DecimalField(max_digits=6, decimal_places=2, default=105)
+    top_offset_mm = models.DecimalField(max_digits=6, decimal_places=2, default=12)
+    left_offset_mm = models.DecimalField(max_digits=6, decimal_places=2, default=8)
+    right_margin_mm = models.DecimalField(max_digits=6, decimal_places=2, default=6)
+    bottom_margin_mm = models.DecimalField(max_digits=6, decimal_places=2, default=6)
+    row_height_mm = models.DecimalField(max_digits=5, decimal_places=2, default=7)
+    rows_per_page = models.PositiveSmallIntegerField(default=10)
+    font_size_pt = models.DecimalField(max_digits=4, decimal_places=1, default=7.5)
+    show_print_header = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Calibration imprimante livret'
+        verbose_name_plural = 'Calibrations imprimante livret'
+
+    def __str__(self):
+        return f"Calibration livret - {self.user}"

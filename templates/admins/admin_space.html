@@ -1,374 +1,382 @@
 {% extends 'admins/base.html' %}
-{% load static %}
 {% load access_control %}
+
 {% block content %}
+<style>
+    .admin-dashboard {
+        --admin-card: var(--surface-card, #fff);
+        --admin-soft: rgba(var(--brand-primary-rgb, 200, 145, 18), 0.09);
+        --admin-border: var(--border-soft, rgba(15, 23, 42, 0.12));
+        padding-bottom: 34px;
+    }
 
-        <!--  SIDEBAR - END -->
-        <!-- START CONTENT -->
-        <section id="main-content" class=" ">
-            <section class="wrapper main-wrapper" style=''>
+    .admin-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: stretch;
+        margin-bottom: 16px;
+        padding: clamp(16px, 2.2vw, 24px);
+        border: 1px solid var(--admin-border);
+        border-radius: 14px;
+        background:
+            radial-gradient(circle at 12% 16%, rgba(var(--brand-primary-rgb, 200, 145, 18), 0.18), transparent 28%),
+            linear-gradient(135deg, var(--admin-card), rgba(var(--brand-primary-rgb, 200, 145, 18), 0.06));
+        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+    }
 
-                <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
-                    <div class="page-title">
+    .admin-hero h1 {
+        margin: 0;
+        color: var(--text-heading, #111827);
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 900;
+        letter-spacing: 0;
+        line-height: 1.05;
+    }
 
-                        <div class="float-left">
-                            <h1 class="title">Mon compte </h1>  
-                        </div>
+    .admin-hero p {
+        max-width: 680px;
+        margin: 8px 0 0;
+        color: var(--text-muted, #6b7280);
+        font-size: 14px;
+        line-height: 1.5;
+    }
 
-                    </div>
-                </div>
-                
-                <div class="clearfix"></div>
+    .admin-hero-balance {
+        min-width: 210px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--brand-primary, #c89112), #2a2616);
+        color: #fff;
+        box-shadow: 0 18px 36px rgba(var(--brand-primary-rgb, 200, 145, 18), 0.2);
+    }
 
-                <div class="col-xl-12">
-                    <section class="box" style="background-color: unset">
-                        <header class="panel_header">
-                            <h2 class="title float-left">Operations</h2>
-                            <div class="actions panel_actions float-right">
-                                <i class="box_toggle fa fa-chevron-down"></i>
-                            </div>
-                        </header>
+    .admin-hero-balance span {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        opacity: .86;
+    }
 
-                        <div class="content-body" style="padding: 10px; background-color: unset">
+    .admin-hero-balance strong {
+        font-size: 24px;
+        line-height: 1;
+    }
 
-                            <div class="row">
+    .admin-metrics {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
 
+    .admin-metric {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+        padding: 17px;
+        border: 1px solid var(--admin-border);
+        border-radius: 14px;
+        background: var(--admin-card);
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
+    }
 
-                                {% if accessible_sections|has_section:"admin_transactions" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'fund_pocket' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-money icon-md icon-rounded icon-success'></i>
-                                            <div class="stats">
-                                                <h4><strong>Transaction</strong></h4>
-                                                <span>Depot et retrait pour clients</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
+    .admin-metric i {
+        display: grid;
+        place-items: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--admin-soft);
+        color: var(--brand-primary, #c89112);
+        font-size: 18px;
+    }
 
-                                {% if accessible_sections|has_section:"admin_reports" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'report_list' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-line-chart icon-md icon-rounded icon-primary'></i>
-                                            <div class="stats">
-                                                <h4><strong>Rapports financiers</strong></h4>
-                                                <span>Analyser soldes et volumes</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
+    .admin-metric span {
+        display: block;
+        color: var(--text-muted, #6b7280);
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
 
-                                {% if accessible_sections|has_section:"admin_settings" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'site_settings' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-cogs icon-md icon-rounded icon-warning'></i>
-                                            <div class="stats">
-                                                <h4><strong>Parametres du site</strong></h4>
-                                                <span>Roles, theme, langues et PDF</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
+    .admin-metric strong {
+        display: block;
+        margin-top: 4px;
+        color: var(--text-heading, #111827);
+        font-size: 22px;
+        line-height: 1.1;
+    }
 
-                                {% if accessible_sections|has_section:"admin_users" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'user_list' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-users icon-md icon-rounded icon-info'></i>
-                                            <div class="stats">
-                                                <h4><strong>Utilisateurs</strong></h4>
-                                                <span>{{ total_users }} utilisateurs inscrits</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
+    .admin-section-title {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 0 0 14px;
+    }
 
-                                {% if accessible_sections|has_section:"admin_agents" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'agent_list' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-briefcase icon-md icon-rounded icon-purple'></i>
-                                            <div class="stats">
-                                                <h4><strong>Employes</strong></h4>
-                                                <span>{{ total_agents }} employe{{ total_agents|pluralize }} actif{{ total_agents|pluralize }}</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
+    .admin-section-title h2 {
+        margin: 0;
+        color: var(--text-heading, #111827);
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: 0;
+    }
 
-                                {% if accessible_sections|has_section:"employee_payroll" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'employee_payroll' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-money icon-md icon-rounded icon-success'></i>
-                                            <div class="stats">
-                                                <h4><strong>Payroll employe</strong></h4>
-                                                <span>Global, personnalise et rapport</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
+    .admin-section-title p {
+        margin: 4px 0 0;
+        color: var(--text-muted, #6b7280);
+    }
 
-                                {% if accessible_sections|has_section:"chat" %}
-                                <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'chat' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-comments icon-md icon-rounded icon-accent'></i>
-                                            <div class="stats">
-                                                <h4><strong>Messagerie</strong></h4>
-                                                <span>Ouvrir le chat instantane</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div>
-                                {% endif %}
+    .admin-action-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
 
-                                <!-- <div class="col-lg-4 col-md-6 col-12">
-                                    <a href="{% url 'withdrawal_create' %}">
-                                        <div class="r4_counter db_box">
-                                            <i class='float-left fa fa-money icon-md icon-rounded icon-purple'></i>
-                                            <div class="stats">
-                                                <h4><strong>Retrait pour un employe</strong></h4>
-                                                <span>Cliquer pour retirer</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                </div> -->
-                          
-                            </div> <!-- End .row -->	
-                        </div>
-                    </section>
-                </div>
+    .admin-action-card {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-height: 92px;
+        padding: 14px 16px;
+        border: 1px solid var(--admin-border);
+        border-radius: 12px;
+        background: var(--admin-card);
+        color: var(--text-heading, #111827);
+        text-decoration: none !important;
+        box-shadow: 0 16px 40px rgba(15, 23, 42, 0.06);
+        transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
 
-                {% comment %} <div class="col-xl-12">
-                    <section class="box ">
-    
-                        <div class="content-body" style="padding: 10px">    
-                            <div class="row justify-content-end">
-                                <div class=" right15 left15">
-                                    <button type="button" class="btn btn-primary btn-corner">Faire un retrait</button>
-                                </div>
-                                <div class=" right15">
-                                    <button type="button" class="btn btn-primary btn-corner">Faire un transfert</button>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-                </div> {% endcomment %}
-            </section>
-        </section>
+    .admin-action-card:hover,
+    .admin-action-card:focus {
+        color: var(--text-heading, #111827);
+        border-color: rgba(var(--brand-primary-rgb, 200, 145, 18), 0.45);
+        box-shadow: 0 22px 48px rgba(15, 23, 42, 0.1);
+        transform: translateY(-2px);
+    }
 
-        <!-- END CONTENT -->
-        <div class="page-chatapi hideit">
+    .admin-action-icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 18px;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+    }
 
-            <div class="search-bar">
-                <input type="text" placeholder="Search" class="form-control">
+    .admin-action-icon.green { background: #5dbb72; }
+    .admin-action-icon.gold { background: var(--brand-primary, #c89112); }
+    .admin-action-icon.orange { background: #ffb257; }
+    .admin-action-icon.blue { background: #29b7df; }
+    .admin-action-icon.dark { background: #10130f; }
+    .admin-action-icon.gray { background: #777; }
+
+    .admin-action-card h3 {
+        margin: 0;
+        color: var(--text-heading, #111827);
+        font-size: clamp(18px, 1.7vw, 22px);
+        font-weight: 900;
+        line-height: 1.1;
+    }
+
+    .admin-action-card p {
+        margin: 5px 0 0;
+        color: var(--text-muted, #6b7280);
+        font-size: 13px;
+        line-height: 1.35;
+    }
+
+    @media (max-width: 1200px) {
+        .admin-metrics {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .admin-action-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 768px) {
+        .admin-dashboard {
+            padding: 0 2px 24px;
+        }
+
+        .admin-hero {
+            grid-template-columns: 1fr;
+            border-radius: 14px;
+        }
+
+        .admin-hero-balance {
+            min-width: 0;
+        }
+
+        .admin-metrics,
+        .admin-action-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-section-title {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .admin-action-card {
+            min-height: 84px;
+        }
+    }
+</style>
+
+<section id="main-content">
+    <section class="wrapper main-wrapper admin-dashboard">
+        <div class="admin-hero">
+            <div>
+                <h1>Espace admin</h1>
+                <p>Supervisez les operations, les clients, les kanè actifs, les rapports et les parametres importants depuis un tableau de bord clair.</p>
             </div>
-
-            <div class="chat-wrapper">
-                <h4 class="group-head">Groups</h4>
-                <ul class="group-list list-unstyled">
-                    <li class="group-row">
-                        <div class="group-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Work</a></h4>
-                        </div>
-                    </li>
-                    <li class="group-row">
-                        <div class="group-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                        <div class="group-info">
-                            <h4><a href="#">Friends</a></h4>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">Favourites</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_1' data-user-id='1'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clarine Vassar</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_2' data-user-id='2'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Brooks Latshaw</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_3' data-user-id='3'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clementina Brodeur</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
-
-
-                <h4 class="group-head">More Contacts</h4>
-                <ul class="contact-list">
-
-                    <li class="user-row" id='chat_user_4' data-user-id='4'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Carri Busey</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_5' data-user-id='5'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Melissa Dock</a></h4>
-                            <span class="status offline" data-status="offline"> Offline</span>
-                        </div>
-                        <div class="user-status offline">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_6' data-user-id='6'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Verdell Rea</a></h4>
-                            <span class="status available" data-status="available"> Available</span>
-                        </div>
-                        <div class="user-status available">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_7' data-user-id='7'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Linette Lheureux</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_8' data-user-id='8'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-3.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Araceli Boatright</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_9' data-user-id='9'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-4.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Clay Peskin</a></h4>
-                            <span class="status busy" data-status="busy"> Busy</span>
-                        </div>
-                        <div class="user-status busy">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_10' data-user-id='10'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-5.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Loni Tindall</a></h4>
-                            <span class="status away" data-status="away"> Away</span>
-                        </div>
-                        <div class="user-status away">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_11' data-user-id='11'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-1.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Tanisha Kimbro</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-                    <li class="user-row" id='chat_user_12' data-user-id='12'>
-                        <div class="user-img">
-                            <a href="#"><img src="data/profile/avatar-2.png" alt=""></a>
-                        </div>
-                        <div class="user-info">
-                            <h4><a href="#">Jovita Tisdale</a></h4>
-                            <span class="status idle" data-status="idle"> Idle</span>
-                        </div>
-                        <div class="user-status idle">
-                            <i class="fa fa-circle"></i>
-                        </div>
-                    </li>
-
-                </ul>
+            <div class="admin-hero-balance">
+                <span>Solde espace admin</span>
+                <strong>{{ total_account_balance|floatformat:0 }} HTG</strong>
             </div>
-
         </div>
 
+        <div class="admin-metrics">
+            <div class="admin-metric">
+                <i class="fa fa-users"></i>
+                <div>
+                    <span>Clients</span>
+                    <strong>{{ total_users }}</strong>
+                </div>
+            </div>
+            <div class="admin-metric">
+                <i class="fa fa-address-book-o"></i>
+                <div>
+                    <span>Kanè actifs</span>
+                    <strong>{{ active_saving_plans }}</strong>
+                </div>
+            </div>
+            <div class="admin-metric">
+                <i class="fa fa-calendar-check-o"></i>
+                <div>
+                    <span>Kanè plan</span>
+                    <strong>{{ regular_saving_plans }}</strong>
+                </div>
+            </div>
+            <div class="admin-metric">
+                <i class="fa fa-bank"></i>
+                <div>
+                    <span>Kanè epay</span>
+                    <strong>{{ irregular_saving_plans }}</strong>
+                </div>
+            </div>
+            <div class="admin-metric">
+                <i class="fa fa-line-chart"></i>
+                <div>
+                    <span>Gain du jour</span>
+                    <strong>{{ today_admin_gain|floatformat:0 }} HTG</strong>
+                </div>
+            </div>
+            <div class="admin-metric">
+                <i class="fa fa-calendar"></i>
+                <div>
+                    <span>Gain semaine</span>
+                    <strong>{{ week_admin_gain|floatformat:0 }} HTG</strong>
+                </div>
+            </div>
+        </div>
 
-        <div class="chatapi-windows ">
+        <div class="admin-section-title">
+            <div>
+                <h2>Operations</h2>
+                <p>Acces rapides aux modules principaux.</p>
+            </div>
+        </div>
 
+        <div class="admin-action-grid">
+            {% if accessible_sections|has_section:"admin_transactions" %}
+            <a href="{% url 'fund_pocket' %}" class="admin-action-card">
+                <span class="admin-action-icon green"><i class="fa fa-money"></i></span>
+                <span>
+                    <h3>Transaction</h3>
+                    <p>Depot et retrait pour clients</p>
+                </span>
+            </a>
+            {% endif %}
 
-        </div>   
-     </div>
- 
+            {% if accessible_sections|has_section:"admin_reports" %}
+            <a href="{% url 'report_list' %}" class="admin-action-card">
+                <span class="admin-action-icon gold"><i class="fa fa-line-chart"></i></span>
+                <span>
+                    <h3>Rapports financiers</h3>
+                    <p>Analyser soldes et volumes</p>
+                </span>
+            </a>
+            {% endif %}
 
+            {% if accessible_sections|has_section:"admin_settings" %}
+            <a href="{% url 'site_settings' %}" class="admin-action-card">
+                <span class="admin-action-icon orange"><i class="fa fa-cogs"></i></span>
+                <span>
+                    <h3>Parametres du site</h3>
+                    <p>Roles, theme, langues et PDF</p>
+                </span>
+            </a>
+            {% endif %}
 
+            {% if accessible_sections|has_section:"admin_users" %}
+            <a href="{% url 'user_list' %}" class="admin-action-card">
+                <span class="admin-action-icon blue"><i class="fa fa-users"></i></span>
+                <span>
+                    <h3>Utilisateurs</h3>
+                    <p>{{ total_users }} utilisateurs inscrits</p>
+                </span>
+            </a>
+            {% endif %}
 
+            {% if accessible_sections|has_section:"admin_agents" %}
+            <a href="{% url 'agent_list' %}" class="admin-action-card">
+                <span class="admin-action-icon dark"><i class="fa fa-briefcase"></i></span>
+                <span>
+                    <h3>Employes</h3>
+                    <p>{{ total_agents }} employe{{ total_agents|pluralize }} actif{{ total_agents|pluralize }}</p>
+                </span>
+            </a>
+            {% endif %}
 
+            {% if accessible_sections|has_section:"employee_payroll" %}
+            <a href="{% url 'employee_payroll' %}" class="admin-action-card">
+                <span class="admin-action-icon green"><i class="fa fa-money"></i></span>
+                <span>
+                    <h3>Payroll employe</h3>
+                    <p>Global, personnalise et rapport</p>
+                </span>
+            </a>
+            {% endif %}
 
-
-
+            {% if accessible_sections|has_section:"chat" %}
+            <a href="{% url 'chat' %}" class="admin-action-card">
+                <span class="admin-action-icon gray"><i class="fa fa-comments"></i></span>
+                <span>
+                    <h3>Messagerie</h3>
+                    <p>Ouvrir le chat instantane</p>
+                </span>
+            </a>
+            {% endif %}
+        </div>
+    </section>
+</section>
 {% endblock %}

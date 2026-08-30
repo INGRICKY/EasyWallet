@@ -2,67 +2,68 @@
 
 {% block extra_css %}
 <style>
-    .documents-shell {
-        padding: 24px;
-    }
-
-    .documents-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 18px;
-    }
-
-    .document-card {
-        padding: 20px;
-        border-radius: 18px;
-        border: 1px solid var(--border-soft);
-        background: rgba(31, 181, 172, 0.05);
-    }
-
-    .document-card h3 {
-        margin-top: 0;
-    }
+    .documents-shell { padding: 24px; }
+    .documents-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+    .document-card { padding:20px; border-radius:18px; border:1px solid var(--border-soft); background:rgba(31,181,172,.05); }
+    .document-card h3 { margin-top:0; }
+    .document-card--guide { border-color:color-mix(in srgb,var(--primary-color,#d8a933) 38%,var(--border-soft)); }
+    .document-access { display:inline-flex; align-items:center; gap:7px; margin-bottom:12px; font-size:.82rem; font-weight:700; color:var(--muted-text-color); }
+    @media (max-width:575.98px){ .documents-shell{padding:14px;} .documents-grid{grid-template-columns:1fr;} }
 </style>
 {% endblock %}
 
 {% block content %}
 <section id="main-content">
-    <section class="wrapper main-wrapper">
-        <div class="documents-shell">
-            <div class="app-actions" style="justify-content: space-between; margin-bottom: 20px;">
-                <div>
-                    <h1 class="title" style="margin: 0;">Documents d'aide et politique</h1>
-                    <p class="app-muted" style="margin: 6px 0 0;">Consultez ou telechargez les documents publics du site.</p>
-                </div>
-            </div>
-
-            <div class="documents-grid">
-                <div class="document-card">
-                    <h3>Guide d'aide</h3>
-                    <p class="app-muted">Documentation d'utilisation generale pour les utilisateurs, agents et administrateurs.</p>
-                    {% if site_settings.help_document %}
-                    <a href="{{ site_settings.help_document.url }}" target="_blank" class="btn btn-primary">Ouvrir le PDF</a>
-                    {% else %}
-                    <span class="app-pill">Aucun document charge</span>
-                    {% endif %}
-                </div>
-                <div class="document-card">
-                    <h3>Politique</h3>
-                    <p class="app-muted">Conditions, politique interne et informations de conformite accessibles a tous.</p>
-                    {% if site_settings.policy_document %}
-                    <a href="{{ site_settings.policy_document.url }}" target="_blank" class="btn btn-primary">Ouvrir le PDF</a>
-                    {% else %}
-                    <span class="app-pill">Aucun document charge</span>
-                    {% endif %}
-                </div>
-                <div class="document-card">
-                    <h3>Informations du site</h3>
-                    <p><strong>Nom:</strong> {{ site_settings.site_name }}</p>
-                    <p><strong>Email support:</strong> {{ site_settings.support_email|default:"Non renseigne" }}</p>
-                    <p><strong>Retraits autorises apres:</strong> {{ site_settings.withdrawals_allowed_after_days }} jour(s)</p>
-                </div>
-            </div>
+  <section class="wrapper main-wrapper">
+    <div class="documents-shell">
+      <div class="app-actions" style="justify-content:space-between;margin-bottom:20px;">
+        <div>
+          <h1 class="title" style="margin:0;">Documents</h1>
+          <p class="app-muted" style="margin:6px 0 0;">Le guide est commun à tous. La politique affichée dépend de votre rôle.</p>
         </div>
-    </section>
+      </div>
+
+      <div class="documents-grid">
+        <div class="document-card document-card--guide">
+          <div class="document-access"><i class="fa fa-users"></i> Accessible à tous</div>
+          <h3>Guide d’utilisation</h3>
+          <p class="app-muted">Guide général EasyWallet pour les clients, agents, administrateurs et superadministrateurs.</p>
+          {% if site_settings.help_document %}
+            <a href="{{ site_settings.help_document.url }}" target="_blank" rel="noopener" class="btn btn-primary">Ouvrir le guide</a>
+          {% else %}<span class="app-pill">Aucun guide chargé</span>{% endif %}
+        </div>
+
+        {% if profile_type == 'USER' %}
+        <div class="document-card">
+          <div class="document-access"><i class="fa fa-user"></i> Réservée aux clients</div>
+          <h3>Politique client</h3>
+          <p class="app-muted">Conditions et règles applicables aux titulaires de comptes clients.</p>
+          {% if site_settings.policy_client_document %}<a href="{{ site_settings.policy_client_document.url }}" target="_blank" rel="noopener" class="btn btn-primary">Ouvrir la politique</a>{% else %}<span class="app-pill">Aucune politique chargée</span>{% endif %}
+        </div>
+        {% elif profile_type == 'AGENT' %}
+        <div class="document-card">
+          <div class="document-access"><i class="fa fa-briefcase"></i> Réservée aux agents / employés</div>
+          <h3>Politique agent / employé</h3>
+          <p class="app-muted">Procédures, responsabilités et règles internes applicables aux agents et employés.</p>
+          {% if site_settings.policy_agent_document %}<a href="{{ site_settings.policy_agent_document.url }}" target="_blank" rel="noopener" class="btn btn-primary">Ouvrir la politique</a>{% else %}<span class="app-pill">Aucune politique chargée</span>{% endif %}
+        </div>
+        {% elif profile_type == 'ADMIN' or profile_type == 'SUPERADMIN' %}
+        <div class="document-card">
+          <div class="document-access"><i class="fa fa-shield"></i> Réservée à l’administration</div>
+          <h3>Politique administration</h3>
+          <p class="app-muted">Règles de gestion, de contrôle et de conformité destinées à l’administration.</p>
+          {% if site_settings.policy_admin_document %}<a href="{{ site_settings.policy_admin_document.url }}" target="_blank" rel="noopener" class="btn btn-primary">Ouvrir la politique</a>{% else %}<span class="app-pill">Aucune politique chargée</span>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="document-card">
+          <h3>Informations du site</h3>
+          <p><strong>Nom:</strong> {{ site_settings.site_name }}</p>
+          <p><strong>Email support:</strong> {{ site_settings.support_email|default:"Non renseigné" }}</p>
+          <p><strong>Retraits autorisés après:</strong> {{ site_settings.withdrawals_allowed_after_days }} jour(s)</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </section>
 {% endblock %}

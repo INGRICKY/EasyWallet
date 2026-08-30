@@ -435,6 +435,30 @@ body.app-body {
     text-decoration: none;
 }
 
+.page-sidebar .sidebar-logout-link {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    background: var(--surface-card);
+    color: var(--body-text-color) !important;
+    font-weight: 700;
+    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.page-sidebar .sidebar-logout-link:hover,
+.page-sidebar .sidebar-logout-link:focus {
+    transform: translateY(-1px);
+    border-color: #dc3545;
+    background: #dc3545;
+    color: #ffffff !important;
+    box-shadow: 0 10px 22px rgba(220, 53, 69, 0.22);
+}
+
 body.desktop-sidebar-collapsed .page-sidebar .page-sidebar-wrapper {
     padding-inline: 8px;
 }
@@ -822,9 +846,66 @@ body.desktop-sidebar-collapsed #main-content {
         top: 0;
         left: 0;
         width: var(--app-sidebar-width);
+        max-width: var(--app-sidebar-width);
         height: 100vh;
         z-index: 1055;
         transform: translateX(-100%);
+        overflow: hidden;
+    }
+
+    .page-sidebar.app-sidebar,
+    .page-sidebar.app-sidebar.collapseit,
+    body.desktop-sidebar-collapsed .page-sidebar.app-sidebar {
+        width: var(--app-sidebar-width) !important;
+        max-width: var(--app-sidebar-width) !important;
+        margin-left: 0 !important;
+    }
+
+    .page-sidebar.app-sidebar .page-sidebar-wrapper,
+    .page-sidebar.app-sidebar #main-menu-wrapper,
+    .page-sidebar.app-sidebar .wraplist {
+        width: 100% !important;
+        max-width: 100% !important;
+        background: transparent;
+    }
+
+    .page-sidebar.app-sidebar .page-sidebar-wrapper {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .page-sidebar.app-sidebar .profile-info {
+        width: auto !important;
+        margin: 0 0 16px !important;
+    }
+
+    .page-sidebar.app-sidebar .profile-details {
+        display: flex !important;
+        visibility: visible !important;
+    }
+
+    .page-sidebar.app-sidebar .project-info,
+    .page-sidebar.app-sidebar .wraplist li .title,
+    .page-sidebar.app-sidebar .wraplist li .arrow {
+        display: block !important;
+        visibility: visible !important;
+    }
+
+    .page-sidebar.app-sidebar #main-menu-wrapper li a,
+    .page-sidebar.app-sidebar .wraplist li a {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        padding-left: 14px !important;
+    }
+
+    .page-sidebar.app-sidebar #main-menu-wrapper li a i,
+    .page-sidebar.app-sidebar .wraplist li a .fa {
+        width: 18px !important;
+        min-width: 18px !important;
+        height: auto !important;
+        line-height: 1 !important;
+        float: none !important;
     }
 
     #main-content {
@@ -997,4 +1078,73 @@ body.desktop-sidebar-collapsed #main-content {
         flex-basis: 98px;
         min-width: 98px;
     }
+}
+
+/* EasyWallet responsive density pass - v6 */
+html { -webkit-text-size-adjust: 100%; }
+body.app-body { font-size: 14px; overflow-x: hidden; }
+img, video, canvas, svg { max-width: 100%; height: auto; }
+input, select, textarea, button { max-width: 100%; }
+
+/* Keep the banking UI compact on desktop without becoming cramped. */
+.app-page-shell { padding: 18px; }
+.main-wrapper { padding: 18px 18px 0; }
+.app-card, .app-panel { padding: 18px; border-radius: 16px; }
+.app-topbar__inner { min-height: 66px; padding: 9px 0; }
+.app-brand img { width: 42px; height: 42px; }
+.app-icon-link, .sidebar-toggle-btn, .app-back-btn { width: 38px; height: 38px; min-height: 38px; }
+.language-switcher select { height: 38px; }
+.app-user-chip { min-height: 40px; }
+.grid-form, .app-filter-grid { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; }
+.profile-card--wide { grid-column: 1 / -1; }
+.field-group { min-width: 0; }
+.field-group h3 { font-size: 1.05rem; margin: 6px 0; }
+.form-control, select.form-control, input.form-control, textarea.form-control { min-height: 40px; font-size: 14px; }
+textarea.form-control { min-height: 92px; }
+.btn { white-space: normal; }
+.styled-table th, .styled-table td, .app-table th, .app-table td, .table th, .table td { padding: 10px 12px; font-size: 13px; }
+.table-responsive, .app-table-wrap { width: 100%; max-width: 100%; -webkit-overflow-scrolling: touch; }
+
+/* Prevent legacy theme fixed widths from forcing horizontal page overflow. */
+#main-content, .wrapper, .main-wrapper, .app-page-shell, .app-panel, .app-card, .container, .container-fluid { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.row { max-width: 100%; }
+
+@media (min-width: 992px) and (max-width: 1366px) {
+  body.app-body { --app-sidebar-width: 235px; --app-sidebar-collapsed-width: 56px; }
+  .page-sidebar.app-sidebar { width: var(--app-sidebar-width); }
+  .app-page-shell, .main-wrapper { padding-left: 14px; padding-right: 14px; }
+  .app-card, .app-panel { padding: 16px; }
+}
+
+@media (max-width: 991.98px) {
+  .app-page-shell, .main-wrapper { padding: 14px 12px 0; }
+  .app-card, .app-panel { padding: 15px; border-radius: 14px; }
+  .grid-form, .app-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .app-actions { gap: 8px; }
+  .app-actions > .btn, .app-actions > a.btn { flex: 0 1 auto; }
+  .title, h1.title { font-size: clamp(1.35rem, 5vw, 1.8rem); }
+}
+
+@media (max-width: 640px) {
+  body.app-body { font-size: 13px; }
+  .app-page-shell, .main-wrapper { padding: 10px 8px 0; }
+  .app-card, .app-panel { padding: 12px; border-radius: 12px; }
+  .grid-form, .app-filter-grid { grid-template-columns: 1fr; gap: 10px; }
+  .profile-card--wide { grid-column: auto; }
+  .field-group h3 { font-size: 1rem; }
+  .form-control, select.form-control, input.form-control { min-height: 42px; font-size: 16px; } /* avoids iOS zoom */
+  .app-actions { align-items: stretch; }
+  .app-actions > .btn, .app-actions > a.btn { width: 100%; }
+  .webcam-capture video, .webcam-capture .cameraPreview { width: 100% !important; }
+  .styled-table, .app-table, .table { min-width: 620px; }
+  .table-responsive .styled-table, .table-responsive .app-table, .table-responsive .table,
+  .app-table-wrap .styled-table, .app-table-wrap .app-table, .app-table-wrap .table { min-width: 620px; }
+  .modal-dialog { margin: 8px; max-width: calc(100vw - 16px); }
+}
+
+@media (max-width: 480px) {
+  .app-brand__text small, .language-switcher { display: none; }
+  .app-topbar__right { gap: 6px; }
+  .app-topbar__tools { justify-content: flex-end; }
+  .app-page-shell, .main-wrapper { padding-left: 6px; padding-right: 6px; }
 }

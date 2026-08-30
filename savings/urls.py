@@ -19,6 +19,9 @@ urlpatterns = [
     path('saving-plans/', views.saving_plans_list, name='saving_plans_list'),
     path('saving-plans/create/', views.saving_plans_create, name='saving_plans_create'),
     path('saving-plans/<int:pk>/passbook/', views.saving_plan_passbook, name='saving_plan_passbook'),
+    path('saving-plans/passbook/print-history/', views.passbook_print_history, name='passbook_print_history'),
+    path('saving-plans/passbook/calibration/', views.passbook_printer_calibration, name='passbook_printer_calibration'),
+    path('saving-plans/<int:pk>/passbook/confirm-print/', views.saving_plan_passbook_confirm_print, name='saving_plan_passbook_confirm_print'),
     path('saving-plans/update/<int:pk>/', views.saving_plans_update, name='saving_plans_update'),
     path('saving-plans/delete/<int:pk>/', views.saving_plans_delete, name='saving_plans_delete'),
     

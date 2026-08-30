@@ -22,6 +22,11 @@
         background: var(--login-black);
     }
 
+    body.app-body {
+        padding-top: 0 !important;
+        background: var(--login-black) !important;
+    }
+
     #global-loader,
     .main > .col-12.pt-5 {
         display: none;
@@ -106,12 +111,28 @@
     }
 
     .login-card-pro {
+        position: relative;
         width: min(100%, 430px);
         padding: clamp(24px, 4vw, 38px);
         border: 1px solid var(--login-border);
         border-radius: 8px;
         background: var(--login-panel);
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34), 0 32px 70px rgba(216, 169, 51, 0.18);
+    }
+
+    .login-card-pro::after {
+        content: "";
+        position: absolute;
+        left: 10%;
+        right: 10%;
+        bottom: -34px;
+        height: 72px;
+        border-radius: 999px;
+        background:
+            radial-gradient(ellipse at center, rgba(255, 224, 138, 0.58), rgba(216, 169, 51, 0.28) 42%, transparent 72%);
+        filter: blur(14px);
+        pointer-events: none;
+        z-index: -1;
     }
 
     .login-card-logo {
@@ -155,11 +176,22 @@
         font-weight: 700;
     }
 
-    .login-card-pro label {
-        color: rgba(255, 255, 255, 0.78);
+    /* Text visibility only: keep the existing theme/layout untouched. */
+    .login-card-pro label,
+    .login-card-pro .form-label,
+    .login-card-pro .control-label,
+    .login-card-pro .requiredField {
+        color: rgba(248, 250, 252, 0.86) !important;
         font-size: 13px;
         font-weight: 700;
     }
+
+    .login-card-pro .asteriskField,
+    .login-card-pro label .asteriskField,
+    .login-card-pro .requiredField .asteriskField {
+        color: var(--login-gold-soft) !important;
+    }
+
 
     .login-card-pro .form-control {
         min-height: 48px;
@@ -225,6 +257,10 @@
         margin-bottom: 18px;
     }
 
+    .auth-switch-mobile {
+        display: none;
+    }
+
     @media (max-width: 900px) {
         .login-page {
             grid-template-columns: 1fr;
@@ -251,18 +287,37 @@
         }
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 1024px) {
+        html,
         body {
-            overflow: hidden;
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+            padding: 0 !important;
+            overflow-x: hidden;
+            background: var(--login-black);
+        }
+
+        .main,
+        .main > .body.mt-5 {
+            width: 100%;
+            min-height: 100dvh;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: var(--login-black) !important;
+            overflow-x: hidden;
         }
 
         .login-page {
+            width: 100%;
+            max-width: 100vw;
             min-height: 100vh;
             min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
             background: var(--login-black);
+            overflow-x: hidden;
         }
 
         .login-brand-panel {
@@ -271,24 +326,42 @@
 
         .login-form-panel {
             width: 100%;
-            padding: 14px;
+            max-width: 100vw;
+            padding: 14px 12px;
             background: transparent;
             backdrop-filter: none;
         }
 
         .login-card-pro {
             width: 100%;
-            max-width: 420px;
+            max-width: min(420px, calc(100vw - 24px));
+            box-sizing: border-box;
             padding: 20px 18px;
             border: 1px solid var(--login-border);
             background: var(--login-panel);
-            box-shadow: 0 22px 58px rgba(0, 0, 0, 0.36);
+            box-shadow: 0 22px 58px rgba(0, 0, 0, 0.36), 0 30px 62px rgba(216, 169, 51, 0.22);
         }
 
-        .login-heading,
         .login-card-pro > p,
         .socialaccount_ballot {
             display: none;
+        }
+
+        .login-heading {
+            display: block;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .login-heading h2 {
+            margin-bottom: 6px;
+            font-size: 24px;
+        }
+
+        .login-heading p {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.45;
         }
 
         .login-card-logo {
@@ -313,6 +386,20 @@
 
         .login-submit {
             width: 100%;
+        }
+
+        .login-card-pro .auth-switch-mobile {
+            display: block;
+            margin: 14px 0 0;
+            color: var(--login-muted);
+            font-size: 13px;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .login-card-pro .auth-switch-mobile a {
+            color: var(--login-gold-soft);
+            font-weight: 800;
         }
     }
 </style>
@@ -380,6 +467,7 @@
                     <button class="primaryAction btn login-submit" id="button-allauth" type="submit">Connexion</button>
                 </div>
             </form>
+            <div class="auth-switch-mobile">Vous n'avez pas encore de compte ? <a href="{{ signup_url }}">Inscrivez-vous</a>.</div>
         </div>
     </section>
 </main>

@@ -10,9 +10,18 @@
                     <p class="app-muted" style="margin: 6px 0 0;">Historique imprimable des mouvements du plan.</p>
                 </div>
                 <div class="print-toolbar no-print">
+                    {% if pending_count %}
                     <button type="button" class="btn btn-primary" onclick="window.print()">
-                        <i class="fa fa-print"></i> Imprimer livret
+                        <i class="fa fa-print"></i> Imprimer {{ pending_count }} nouvelle(s) ligne(s)
                     </button>
+                    <form method="post" action="{% url 'saving_plan_passbook_confirm_print' plan.pk %}" style="display:inline" onsubmit="return confirm('Confirmer uniquement apres une impression physique reussie. Continuer ?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Confirmer impression</button>
+                    </form>
+                    {% else %}
+                    <span class="btn btn-light disabled">Livret a jour</span>
+                    {% endif %}
+                    <a href="{% url 'passbook_printer_calibration' %}" class="btn btn-light"><i class="fa fa-cog"></i> Calibrer imprimante</a>
                     <a href="{% url 'saving_plans_list' %}" class="btn btn-light">Retour</a>
                 </div>
                 <div class="passbook-stamp print-only">{{ site_settings.site_name|default:"EasyWallet" }}</div>
@@ -50,27 +59,27 @@
                 </div>
             </div>
 
-            <div class="app-table-wrap">
+            <div class="app-table-wrap no-print">
                 <table class="app-table">
                     <thead>
                         <tr>
-                            <th>Date</th>
-                            <th>Code</th>
-                            <th>Operation</th>
-                            <th>Debit</th>
-                            <th>Credit</th>
+                            <th>Date transaction</th>
+                            <th>Transaction</th>
+                            <th>Date fixee</th>
+                            <th>Jour paye</th>
+                            <th>Montant</th>
                             <th>Solde</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for entry in entries %}
-                        <tr>
-                            <td>{{ entry.date|date:"Y-m-d H:i" }}</td>
-                            <td>{{ entry.code }}</td>
-                            <td>{{ entry.label }}</td>
-                            <td>{% if entry.debit %}{{ entry.debit|floatformat:2 }}{% else %}-{% endif %}</td>
-                            <td>{% if entry.credit %}{{ entry.credit|floatformat:2 }}{% else %}-{% endif %}</td>
-                            <td>{{ entry.balance|floatformat:2 }} HTG</td>
+                        <tr class="{% if entry.is_printed %}passbook-already-printed{% else %}passbook-pending{% endif %}">
+                            <td>{{ entry.date|date:"d/m/Y H:i" }}</td>
+                            <td><strong>{{ entry.label }}</strong><br><small>{{ entry.code }}</small></td>
+                            <td>{% if entry.fixed_date %}{{ entry.fixed_date|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                            <td>{{ entry.paid_day }}</td>
+                            <td>{{ entry.amount|floatformat:2 }} HTG</td>
+                            <td>{{ entry.balance|floatformat:2 }} HTG{% if entry.is_printed %}<br><small class="no-print">Deja imprime</small>{% else %}<br><small class="no-print"><strong>A imprimer</strong></small>{% endif %}</td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -81,6 +90,20 @@
                 </table>
             </div>
 
+            <div class="print-only passbook-physical-output" style="--pb-width:{{ page_width_mm }}mm;--pb-height:{{ page_height_mm }}mm;--pb-top:{{ printer.top_offset_mm }}mm;--pb-left:{{ printer.left_offset_mm }}mm;--pb-right:{{ printer.right_margin_mm }}mm;--pb-bottom:{{ printer.bottom_margin_mm }}mm;--pb-row:{{ printer.row_height_mm }}mm;--pb-font:{{ printer.font_size_pt }}pt;">
+                {% for page in print_pages %}
+                <section class="passbook-physical-page">
+                    {% if printer.show_print_header %}<div class="passbook-physical-header">{{ site_settings.site_name|default:"EasyWallet" }} — Livret client — Page {{ page.number }}</div>{% endif %}
+                    {% if forloop.first and page.start_line > 1 %}<div class="passbook-line-spacer" style="height:calc(var(--pb-row) * {{ page.start_line|add:'-1' }});"></div>{% endif %}
+                    <table class="passbook-print-table"><tbody>
+                    {% for entry in page.entries %}<tr>
+                      <td>{{ entry.date|date:"d/m/Y" }}</td><td>{{ entry.label }}</td><td>{% if entry.fixed_date %}{{ entry.fixed_date|date:"d/m/Y" }}{% else %}-{% endif %}</td><td>{{ entry.paid_day }}</td><td>{{ entry.amount|floatformat:2 }}</td><td>{{ entry.balance|floatformat:2 }}</td>
+                    </tr>{% endfor %}
+                    </tbody></table>
+                </section>
+                {% endfor %}
+            </div>
+
             <div class="print-only print-signatures">
                 <div class="print-signature-line">Signature client</div>
                 <div class="print-signature-line">Signature caisse</div>
@@ -88,4 +111,18 @@
         </div>
     </section>
 </section>
+<style>
+@media print {
+  @page { size: {{ page_width_mm }}mm {{ page_height_mm }}mm; margin: 0; }
+  .passbook-title, .print-document-header, .print-meta-grid, .print-signatures { display:none !important; }
+  .passbook-physical-output { display:block !important; }
+  .passbook-physical-page { width:var(--pb-width); height:var(--pb-height); box-sizing:border-box; padding:var(--pb-top) var(--pb-right) var(--pb-bottom) var(--pb-left); page-break-after:always; overflow:hidden; font-size:var(--pb-font); }
+  .passbook-physical-page:last-child { page-break-after:auto; }
+  .passbook-physical-header { height:var(--pb-row); line-height:var(--pb-row); font-weight:700; white-space:nowrap; overflow:hidden; }
+  .passbook-print-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+  .passbook-print-table tr { height:var(--pb-row); }
+  .passbook-print-table td { padding:0 1mm; border:0; vertical-align:middle; white-space:nowrap; overflow:hidden; text-overflow:clip; }
+  .passbook-print-table td:nth-child(1){width:16%;}.passbook-print-table td:nth-child(2){width:20%;}.passbook-print-table td:nth-child(3){width:16%;}.passbook-print-table td:nth-child(4){width:12%;}.passbook-print-table td:nth-child(5){width:18%;text-align:right}.passbook-print-table td:nth-child(6){width:18%;text-align:right}
+}
+</style>
 {% endblock %}

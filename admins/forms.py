@@ -13,17 +13,24 @@ class HomeBannerForm(forms.ModelForm):
             "subtitle",
             "description",
             "image",
+            "mobile_image",
+            "image_alt",
             "primary_button_label",
             "primary_button_url",
             "secondary_button_label",
             "secondary_button_url",
             "order",
+            "publish_from",
+            "publish_until",
             "is_active",
         ]
         widgets = {
             "title": forms.TextInput(attrs={"class": "form-control"}),
             "subtitle": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+            "image_alt": forms.TextInput(attrs={"class": "form-control", "placeholder": "Description accessible de l image"}),
+            "publish_from": forms.DateTimeInput(attrs={"class": "form-control", "type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+            "publish_until": forms.DateTimeInput(attrs={"class": "form-control", "type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
             "primary_button_label": forms.TextInput(attrs={"class": "form-control"}),
             "primary_button_url": forms.TextInput(attrs={"class": "form-control"}),
             "secondary_button_label": forms.TextInput(attrs={"class": "form-control"}),
@@ -50,7 +57,9 @@ class SiteSettingsForm(forms.ModelForm):
             "appearance_mode",
             "withdrawals_allowed_after_days",
             "help_document",
-            "policy_document",
+            "policy_client_document",
+            "policy_agent_document",
+            "policy_admin_document",
         ]
         labels = {
             "site_name": "Nom du site",
@@ -58,7 +67,9 @@ class SiteSettingsForm(forms.ModelForm):
             "appearance_mode": "Theme",
             "withdrawals_allowed_after_days": "Delai minimum avant retrait (jours)",
             "help_document": "Guide d'aide",
-            "policy_document": "Document de politique",
+            "policy_client_document": "Politique clients",
+            "policy_agent_document": "Politique agents / employés",
+            "policy_admin_document": "Politique administration",
         }
         widgets = {
             "site_name": forms.TextInput(attrs={"class": "form-control"}),

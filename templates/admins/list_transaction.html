@@ -9,9 +9,15 @@
                     <h1 class="title" style="margin: 0;">Transactions</h1>
                     <p class="app-muted" style="margin: 6px 0 0;">Administration</p>
                 </div>
+                <div class="app-actions transaction-header-actions">
+                    <a href="{% url 'fund_pocket' %}" class="btn btn-primary">Nouvelle transaction</a>
+                    <button type="button" class="btn btn-outline-primary transaction-filter-open" data-toggle="modal" data-target="#transactionFilterModal" data-bs-toggle="modal" data-bs-target="#transactionFilterModal">
+                        Filtrer
+                    </button>
+                </div>
             </div>
 
-            <form method="get" class="filter-grid" style="margin-bottom: 18px;">
+            <form method="get" class="filter-grid transaction-filter-inline" style="margin-bottom: 18px;">
                 <div class="field-group">
                     <label for="search">Recherche</label>
                     <input id="search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email">
@@ -44,13 +50,11 @@
                     </select>
                 </div>
                 <div class="field-group">
-                    <label for="user_id">Utilisateur</label>
-                    <select id="user_id" name="user_id" class="form-control">
+                    <label for="savings_type">Type kanè</label>
+                    <select id="savings_type" name="savings_type" class="form-control">
                         <option value="">Tous</option>
-                        {% for current_user in users %}
-                        <option value="{{ current_user.id }}" {% if request.GET.user_id == current_user.id|stringformat:'s' %}selected{% endif %}>
-                            {{ current_user.get_full_name|default:current_user.email }} ({{ current_user.profile.type|default:"USER" }})
-                        </option>
+                        {% for value, label in savings_type_choices %}
+                        <option value="{{ value }}" {% if request.GET.savings_type == value %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -68,6 +72,75 @@
                 </div>
             </form>
 
+            <div class="modal fade" id="transactionFilterModal" tabindex="-1" role="dialog" aria-labelledby="transactionFilterModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title" id="transactionFilterModalLabel">Filtrer transactions</h4>
+                            <button type="button" class="close btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <form method="get">
+                            <div class="modal-body transaction-filter-modal-grid">
+                                <div class="field-group">
+                                    <label for="modal_search">Recherche</label>
+                                    <input id="modal_search" type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Code, nom, email">
+                                </div>
+                                <div class="field-group">
+                                    <label for="modal_transaction_type">Type</label>
+                                    <select id="modal_transaction_type" name="transaction_type" class="form-control">
+                                        <option value="">Tous</option>
+                                        {% for value, label in transaction_types %}
+                                        <option value="{{ value }}" {% if request.GET.transaction_type == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="modal_status">Statut</label>
+                                    <select id="modal_status" name="status" class="form-control">
+                                        <option value="">Tous</option>
+                                        {% for value, label in statuses %}
+                                        <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="modal_profile_type">Role</label>
+                                    <select id="modal_profile_type" name="profile_type" class="form-control">
+                                        <option value="">Tous</option>
+                                        {% for value, label in profile_types %}
+                                        <option value="{{ value }}" {% if request.GET.profile_type == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="modal_savings_type">Type kanè</label>
+                                    <select id="modal_savings_type" name="savings_type" class="form-control">
+                                        <option value="">Tous</option>
+                                        {% for value, label in savings_type_choices %}
+                                        <option value="{{ value }}" {% if request.GET.savings_type == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="field-group">
+                                    <label for="modal_start_date">Date debut</label>
+                                    <input id="modal_start_date" type="date" name="start_date" value="{{ request.GET.start_date }}" class="form-control">
+                                </div>
+                                <div class="field-group">
+                                    <label for="modal_end_date">Date fin</label>
+                                    <input id="modal_end_date" type="date" name="end_date" value="{{ request.GET.end_date }}" class="form-control">
+                                </div>
+                            </div>
+                            <div class="modal-footer transaction-filter-modal-actions">
+                                <a href="{% url 'transaction_list' %}" class="btn btn-outline-secondary">Reinitialiser</a>
+                                <button type="submit" class="btn btn-primary">OK</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
             <div class="app-table-wrap">
                 <table class="app-table">
                     <thead>
@@ -81,7 +154,7 @@
                             <th>Montant</th>
                             <th>Statut</th>
                             <th>Date</th>
-                            <th>Historique</th>
+                            <th>Historique / Impression</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -97,9 +170,8 @@
                             <td>{{ transaction.get_status_display }}</td>
                             <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#adminHistoryModal{{ transaction.id }}">
-                                    Voir l'historique
-                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#adminHistoryModal{{ transaction.id }}">Voir l'historique</button>
+                                <a class="btn btn-sm btn-outline-secondary" target="_blank" href="{% url 'transaction_print' transaction.id %}">Imprimer</a>
                             </td>
                         </tr>
                         <div class="modal fade" id="adminHistoryModal{{ transaction.id }}" tabindex="-1" role="dialog" aria-hidden="true">
@@ -147,6 +219,26 @@
     align-items: end;
 }
 
+.transaction-filter-open {
+    display: none;
+}
+
+.transaction-header-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+.transaction-filter-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.transaction-filter-modal-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
 .history-item {
     padding: 14px;
     border-radius: 14px;
@@ -155,8 +247,80 @@
     margin-bottom: 10px;
 }
 
-@media (max-width: 992px) {
-    .filter-grid {
+@media (max-width: 1200px) {
+    .transaction-filter-inline {
+        display: none;
+    }
+
+    .transaction-filter-open {
+        display: inline-flex;
+    }
+
+    .transaction-header-actions {
+        justify-content: flex-start;
+        overflow-x: auto;
+        max-width: 100%;
+        scrollbar-width: thin;
+    }
+
+    .transaction-header-actions .btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .transaction-filter-modal-actions {
+        justify-content: stretch;
+    }
+
+    .transaction-filter-modal-actions .btn {
+        min-width: 0;
+        flex: 1;
+        white-space: nowrap;
+    }
+
+    #transactionFilterModal .modal-dialog {
+        width: min(980px, calc(100vw - 20px));
+        margin: 10px;
+        max-width: none;
+    }
+
+    #transactionFilterModal .modal-content {
+        display: flex;
+        max-height: calc(100vh - 20px);
+        overflow: hidden;
+    }
+
+    #transactionFilterModal form {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    #transactionFilterModal .modal-body {
+        min-height: 0;
+        overflow-y: auto;
+        padding-bottom: 18px;
+    }
+
+    #transactionFilterModal .modal-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        flex-wrap: nowrap;
+        background: #fff;
+        border-top: 1px solid var(--border-soft);
+    }
+}
+
+@media (max-width: 900px) {
+    .transaction-filter-modal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .transaction-filter-modal-grid {
         grid-template-columns: 1fr;
     }
 }
