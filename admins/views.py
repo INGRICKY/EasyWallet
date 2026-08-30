@@ -62,7 +62,7 @@ ADMIN_ROUTE_SECTIONS = {
     "report_list": "admin_reports",
     "pocket_list": "admin_pockets",
     "create_pocket": "admin_pockets",
-    "fund_pocket": "admin_pockets",
+    "fund_pocket": "admin_transactions",
     "manage_plan_configurations": "admin_plans",
     "manage_home_banners": "admin_settings",
     "delete_home_banner": "admin_settings",
@@ -1530,33 +1530,43 @@ def create_pocket(request):
 
 @admin_panel_required
 def fund_pocket(request):
+    clients = User.objects.select_related("profile").filter(
+        profile__type=ProfileType.USER
+    ).order_by("first_name", "last_name", "email")
+    recent_transactions = Transaction.objects.filter(
+        type__in=[TansactionType.DEPOSIT, TansactionType.WITHDRAWAL],
+    ).filter(
+        Q(meta_data__deposit_dict__admin_direct=True)
+        | Q(meta_data__withdrawal_dict__admin_direct=True)
+    ).select_related("user", "sender", "recipient").order_by("-created_at", "-pk")[:12]
+
     if request.method == "POST":
-        agent_id = request.POST.get("agent_pocket")
-        amount = request.POST.get("amount")
+        client_id = request.POST.get("client_id")
+        try:
+            selected_user = User.objects.select_related("profile").get(
+                pk=client_id,
+                profile__type=ProfileType.USER,
+            )
+            account = _admin_apply_client_account_transaction(request, selected_user)
+            operation_label = "Depo" if request.POST.get("operation") == "credit" else "Retrait"
+            messages.success(
+                request,
+                f"{operation_label} kliyan an anrejistre. Nouvo balans: {float(account.amount or 0):.2f} HTG.",
+            )
+            return redirect("fund_pocket")
+        except User.DoesNotExist:
+            messages.error(request, "Chwazi yon kliyan valid.")
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0] if hasattr(exc, "messages") else str(exc))
 
-        if agent_id and amount:
-            try:
-                agent_profile = Profile.objects.get(
-                    user__id=agent_id, type=ProfileType.AGENT
-                )
-                amount_value = float(amount)
-                if amount_value <= 0:
-                    raise ValueError
-
-                pocket, _ = Pocket.objects.get_or_create(
-                    agent=agent_profile.user,
-                    defaults={"admin_user": request.user, "amount": 0},
-                )
-                pocket.amount += amount_value
-                pocket.save(update_fields=["amount"])
-                return redirect("pocket_list")
-            except (Profile.DoesNotExist, ValueError, TypeError):
-                pockets = Pocket.objects.select_related("agent", "admin_user").all()
-                return render(request, "admins/fund_pocket.html", {"pockets": pockets})
-
-    pockets = Pocket.objects.select_related("agent", "admin_user").all()
-
-    return render(request, "admins/fund_pocket.html", {"pockets": pockets})
+    return render(
+        request,
+        "admins/fund_pocket.html",
+        {
+            "clients": clients,
+            "recent_transactions": recent_transactions,
+        },
+    )
 
 @admin_panel_required
 def notifications_view(request):

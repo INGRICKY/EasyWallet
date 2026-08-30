@@ -748,6 +748,11 @@ body.desktop-sidebar-collapsed #main-content {
 }
 
 @media (max-width: 991px) {
+    body.app-body {
+        --app-sidebar-width: min(86vw, 320px);
+        --app-topbar-offset: 0px;
+    }
+
     .page-topbar.app-topbar {
         box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
@@ -816,8 +821,9 @@ body.desktop-sidebar-collapsed #main-content {
         position: fixed;
         top: 0;
         left: 0;
+        width: var(--app-sidebar-width);
         height: 100vh;
-        z-index: 1000;
+        z-index: 1055;
         transform: translateX(-100%);
     }
 
@@ -827,6 +833,10 @@ body.desktop-sidebar-collapsed #main-content {
 
     body.mobile-sidebar-open .page-sidebar.app-sidebar {
         transform: translateX(0);
+    }
+
+    body.mobile-sidebar-open {
+        overflow: hidden;
     }
 
     .banner-grid,

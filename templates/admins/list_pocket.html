@@ -86,7 +86,7 @@
     <section class="wrapper main-wrapper app-page-shell" style=''>
         {% if accessible_sections|has_section:"admin_pockets" %}
         <a href="{% url 'create_pocket' %}" class="create-btn">Créer un nouveau Pocket</a>
-        <a href="{% url 'fund_pocket' %}" class="create-btn secondary-action">Financer un Pocket</a>
+        <a href="{% url 'fund_pocket' %}" class="create-btn secondary-action">Transaction</a>
         {% endif %}
         
         <table class="styled-table">
@@ -113,7 +113,7 @@
                         <td>{{ pocket.created_at|date:"Y-m-d H:i" }}</td>
                         <td>
                             <a href="{% url 'admin_user_detail' pocket.agent.id %}" class="create-btn table-action">Profil employe</a>
-                            <a href="{% url 'fund_pocket' %}" class="create-btn table-action secondary-action">Financer</a>
+                            <a href="{% url 'fund_pocket' %}" class="create-btn table-action secondary-action">Transaction</a>
                         </td>
                     </tr>
                 {% empty %}

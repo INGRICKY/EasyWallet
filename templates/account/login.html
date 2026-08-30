@@ -252,26 +252,54 @@
     }
 
     @media (max-width: 520px) {
+        body {
+            overflow: hidden;
+        }
+
+        .login-page {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--login-black);
+        }
+
         .login-brand-panel {
-            min-height: auto;
-            padding: 28px 18px 14px;
-        }
-
-        .login-brand-logo {
-            width: 148px;
-        }
-
-        .login-brand-inner h1 {
-            margin-top: 18px;
-            font-size: 32px;
+            display: none;
         }
 
         .login-form-panel {
-            padding: 12px 14px 24px;
+            width: 100%;
+            padding: 14px;
+            background: transparent;
+            backdrop-filter: none;
         }
 
         .login-card-pro {
-            padding: 22px 18px;
+            width: 100%;
+            max-width: 420px;
+            padding: 20px 18px;
+            border: 1px solid var(--login-border);
+            background: var(--login-panel);
+            box-shadow: 0 22px 58px rgba(0, 0, 0, 0.36);
+        }
+
+        .login-heading,
+        .login-card-pro > p,
+        .socialaccount_ballot {
+            display: none;
+        }
+
+        .login-card-logo {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 18px;
+        }
+
+        .login-card-logo img {
+            width: 58px;
+            height: 58px;
         }
 
         .login-actions {

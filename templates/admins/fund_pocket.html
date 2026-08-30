@@ -1,37 +1,49 @@
 {% extends 'admins/base.html' %}
 {% load static %}
 
-{% load crispy_forms_tags %}
-
 {% block extra_css %}
 <style>
-    .pocket-form {
-        max-width: 600px;
+    .transaction-shell {
+        max-width: 980px;
         margin: 30px auto;
+    }
+
+    .transaction-panel {
         padding: 20px;
         background: var(--surface-card);
-        border-radius: 18px;
         border: 1px solid var(--border-soft);
+        border-radius: 8px;
         box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
-    }
-    
-    .pocket-form h2 {
-        color: var(--brand-secondary);
-        text-align: center;
         margin-bottom: 20px;
     }
-    
+
+    .transaction-panel h2 {
+        color: var(--brand-secondary);
+        margin: 0 0 8px;
+    }
+
+    .transaction-panel p {
+        margin: 0 0 18px;
+        color: var(--text-muted);
+    }
+
+    .transaction-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
     .form-group {
         margin-bottom: 15px;
     }
-    
+
     .form-group label {
         display: block;
         margin-bottom: 5px;
         font-weight: bold;
         color: #555;
     }
-    
+
     .form-group select,
     .form-group input {
         width: 100%;
@@ -40,12 +52,32 @@
         border-radius: 4px;
         font-size: 16px;
     }
-    
+
+    .operation-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .operation-option {
+        flex: 1 1 180px;
+        border: 1px solid var(--border-soft);
+        border-radius: 8px;
+        padding: 12px;
+        cursor: pointer;
+        background: #fff;
+    }
+
+    .operation-option input {
+        width: auto;
+        margin-right: 8px;
+    }
+
     .form-actions {
-        text-align: center;
+        text-align: right;
         margin-top: 20px;
     }
-    
+
     .btn-submit {
         background-color: var(--brand-primary);
         color: white;
@@ -55,16 +87,32 @@
         cursor: pointer;
         font-size: 16px;
     }
-    
+
     .btn-submit:hover {
         background-color: var(--brand-secondary);
     }
-    
-    .errorlist {
-        color: #ff0000;
-        margin-top: 5px;
-        padding-left: 0;
-        list-style: none;
+
+    .transaction-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .transaction-table th,
+    .transaction-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-soft);
+        text-align: left;
+    }
+
+    .transaction-table th {
+        background: rgba(var(--brand-primary-rgb), 0.08);
+        color: var(--brand-secondary);
+    }
+
+    @media (max-width: 720px) {
+        .transaction-grid {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
 {% endblock %}
@@ -72,48 +120,97 @@
 {% block content %}
 <section id="main-content">
     <section class="wrapper main-wrapper app-page-shell">
-        <div class="pocket-form">
-            <h2>Recharger un poste</h2>
-            
-            <form method="post" action="{% url 'fund_pocket' %}">
-                {% csrf_token %}
-                
-                <div class="form-group">
-                    <label for="agent">Employe</label>
-                    <select id="agent" name="agent_pocket" required>
-                        <option value="">Selectionner un employe</option>
-                        {% for p in pockets %}
-                            <option value="{{ p.agent.pk}}">
-                                {{ p.agent.get_full_name }} ({{ p.agent.email }})
-                            </option>
-                        {% endfor %}
-                    </select>
-                    {% if form.agent.errors %}
-                        <ul class="errorlist">
-                            {% for error in form.agent.errors %}
-                                <li>{{ error }}</li>
+        <div class="transaction-shell">
+            <div class="transaction-panel">
+                <h2>Transaction</h2>
+                <p>Gerer depot ak retrait pou kliyan yo.</p>
+
+                <form method="post" action="{% url 'fund_pocket' %}">
+                    {% csrf_token %}
+
+                    <div class="transaction-grid">
+                        <div class="form-group">
+                            <label for="client_id">Kliyan</label>
+                            <select id="client_id" name="client_id" required>
+                                <option value="">Chwazi yon kliyan</option>
+                                {% for client in clients %}
+                                    <option value="{{ client.pk }}">
+                                        {{ client.get_full_name|default:client.email }} - {{ client.telephone }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="amount">Montan HTG</label>
+                            <input type="number" id="amount" name="amount" step="0.01" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Operasyon</label>
+                        <div class="operation-group">
+                            <label class="operation-option">
+                                <input type="radio" name="operation" value="credit" checked>
+                                Depot
+                            </label>
+                            <label class="operation-option">
+                                <input type="radio" name="operation" value="debit">
+                                Retrait
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="note">Note</label>
+                        <input type="text" id="note" name="note" placeholder="Motif oswa referans transaction lan">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-submit">Valider transaction</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="transaction-panel">
+                <h2>Denye transactions</h2>
+                <div class="table-responsive">
+                    <table class="transaction-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Kliyan</th>
+                                <th>Tip</th>
+                                <th>Montan</th>
+                                <th>Dat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in recent_transactions %}
+                                <tr>
+                                    <td>{{ transaction.transaction_code|default:transaction.order_id }}</td>
+                                    <td>{{ transaction.user.get_full_name|default:transaction.user.email }}</td>
+                                    <td>{{ transaction.get_type_display }}</td>
+                                    <td>
+                                        {% if transaction.meta_data.deposit_dict.amount %}
+                                            {{ transaction.meta_data.deposit_dict.amount|floatformat:2 }} HTG
+                                        {% elif transaction.meta_data.withdrawal_dict.amount %}
+                                            {{ transaction.meta_data.withdrawal_dict.amount|floatformat:2 }} HTG
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ transaction.created_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5">Pa gen transaction kliyan ki anrejistre anko.</td>
+                                </tr>
                             {% endfor %}
-                        </ul>
-                    {% endif %}
+                        </tbody>
+                    </table>
                 </div>
-                
-                <div class="form-group">
-                    <label for="amount">Montant:</label>
-                    <input type="number" id="amount" name="amount" step="0.01" min="0" required>
-                    {% if form.amount.errors %}
-                        <ul class="errorlist">
-                            {% for error in form.amount.errors %}
-                                <li>{{ error }}</li>
-                            {% endfor %}
-                        </ul>
-                    {% endif %}
-                </div>
-                
-                <div class="form-actions">
-                    <button type="submit" class="btn-submit">Recharger</button>
-                    <a href="{% url 'admin_space' %}" style="margin-left: 10px; color: var(--brand-secondary);">Annuler</a>
-                </div>
-            </form>
+            </div>
         </div>
     </section>
 </section>

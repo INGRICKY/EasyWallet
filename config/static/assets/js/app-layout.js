@@ -2,12 +2,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const body = document.body;
     const toggleButtons = document.querySelectorAll("[data-sidebar-toggle]");
     const sidebar = document.querySelector(".page-sidebar");
+    const sidebarScroller = sidebar ? sidebar.querySelector(".page-sidebar-wrapper") : null;
     const backdrop = document.querySelector(".sidebar-backdrop");
     const mainContent = document.querySelector("#main-content");
     const topbar = document.querySelector(".page-topbar");
     const desktopKey = "easywallet-sidebar-collapsed";
     const mobileMedia = window.matchMedia("(max-width: 991.98px)");
     const urlParams = new URLSearchParams(window.location.search);
+    let resizeFrame = null;
+    let sidebarTouchStartY = 0;
+    let sidebarTouchStartScrollTop = 0;
 
     if (!sidebar || !toggleButtons.length) {
         return;
@@ -33,6 +37,17 @@ document.addEventListener("DOMContentLoaded", function () {
         body.style.setProperty("--app-topbar-offset", `${topbarHeight}px`);
     };
 
+    const scheduleLayoutSync = function () {
+        if (resizeFrame) {
+            window.cancelAnimationFrame(resizeFrame);
+        }
+
+        resizeFrame = window.requestAnimationFrame(function () {
+            syncTopbarOffset();
+            resizeFrame = null;
+        });
+    };
+
     const applyDesktopSidebar = function (collapsed) {
         sidebar.classList.toggle("collapseit", collapsed);
         body.classList.toggle("desktop-sidebar-collapsed", collapsed);
@@ -42,6 +57,36 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         syncToggleState();
+    };
+
+    const bindMobileSidebarTouchScroll = function () {
+        if (!sidebarScroller) {
+            return;
+        }
+
+        sidebarScroller.addEventListener("touchstart", function (event) {
+            if (!mobileMedia.matches || !body.classList.contains("mobile-sidebar-open") || !event.touches.length) {
+                return;
+            }
+
+            sidebarTouchStartY = event.touches[0].clientY;
+            sidebarTouchStartScrollTop = sidebarScroller.scrollTop;
+        }, { passive: true });
+
+        sidebarScroller.addEventListener("touchmove", function (event) {
+            if (!mobileMedia.matches || !body.classList.contains("mobile-sidebar-open") || !event.touches.length) {
+                return;
+            }
+
+            const deltaY = sidebarTouchStartY - event.touches[0].clientY;
+
+            if (Math.abs(deltaY) < 2) {
+                return;
+            }
+
+            sidebarScroller.scrollTop = sidebarTouchStartScrollTop + deltaY;
+            event.preventDefault();
+        }, { passive: false });
     };
 
     if (urlParams.get("reset_display") === "1") {
@@ -55,9 +100,11 @@ document.addEventListener("DOMContentLoaded", function () {
         applyDesktopSidebar(window.localStorage.getItem(desktopKey) === "true");
     } else {
         applyDesktopSidebar(false);
+        closeMobileSidebar();
     }
 
     syncTopbarOffset();
+    bindMobileSidebarTouchScroll();
 
     toggleButtons.forEach(function (button) {
         button.addEventListener("click", function (event) {
@@ -94,7 +141,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     window.addEventListener("resize", function () {
-        syncTopbarOffset();
+        scheduleLayoutSync();
 
         if (mobileMedia.matches) {
             applyDesktopSidebar(false);
@@ -105,6 +152,7 @@ document.addEventListener("DOMContentLoaded", function () {
         applyDesktopSidebar(window.localStorage.getItem(desktopKey) === "true");
     });
 
+    window.addEventListener("orientationchange", scheduleLayoutSync);
     window.addEventListener("load", syncTopbarOffset);
 
     syncToggleState();
