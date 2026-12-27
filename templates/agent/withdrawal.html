@@ -29,14 +29,14 @@
                     <div class="row">
                         <div class="col-lg-8 col-md-9 col-12">
                             {% if error_message %}
-                                <div class="alert alert-danger">{{ error_message }}</div>
+                                <div class="alert alert-danger" role="alert">{{ error_message }}</div>
                             {% endif %}
 
                             <div class="alert alert-info">
                                 L'agent envoie seulement la demande. L'utilisateur choisira ensuite le carnet et les jours a retirer depuis ses notifications.
                             </div>
 
-                            <form method="POST">
+                            <form method="POST" class="app-form">
                                 {% csrf_token %}
                                 <div class="form-group">
                                     <label for="withdrawal-user"><strong>Utilisateur</strong></label>

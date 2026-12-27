@@ -132,3 +132,56 @@ class VisualShellTests(SimpleTestCase):
     def test_long_identity_text_has_visual_truncation_without_losing_content(self):
         self.assertIn(".app-truncate", self.professional_css)
         self.assertIn("text-overflow:ellipsis", self.professional_css)
+
+
+class VisualFormTests(SimpleTestCase):
+    form_templates = (
+        "templates/account/login.html",
+        "templates/account/signup.html",
+        "templates/agent/deposit.html",
+        "templates/agent/withdrawal.html",
+        "templates/user-account/transfer.html",
+        "templates/user-account/withdrawal_request.html",
+        "templates/admins/create_client.html",
+        "templates/admins/create_employee.html",
+        "templates/admins/site_settings.html",
+        "templates/admins/manage_home_banners.html",
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        root = Path(settings.BASE_DIR)
+        cls.templates = {
+            path: (root / path).read_text(encoding="utf-8") for path in cls.form_templates
+        }
+
+    def test_representative_forms_use_shared_form_contract(self):
+        for path, source in self.templates.items():
+            with self.subTest(path=path):
+                self.assertIn("app-form", source)
+
+    def test_financial_forms_keep_post_contract_and_accessible_feedback(self):
+        expected = {
+            "templates/agent/deposit.html": ("method=\"POST\"", "aria-live=\"polite\""),
+            "templates/agent/withdrawal.html": ("method=\"POST\"", "role=\"alert\""),
+            "templates/user-account/transfer.html": ("method=\"POST\"", "role=\"alert\""),
+            "templates/user-account/withdrawal_request.html": (
+                "method=\"post\"",
+                "role=\"alert\"",
+            ),
+        }
+        for path, contracts in expected.items():
+            with self.subTest(path=path):
+                for contract in contracts:
+                    self.assertIn(contract, self.templates[path])
+
+    def test_management_forms_expose_consistent_action_regions(self):
+        for path in (
+            "templates/admins/create_client.html",
+            "templates/admins/create_employee.html",
+            "templates/admins/site_settings.html",
+            "templates/admins/manage_home_banners.html",
+        ):
+            with self.subTest(path=path):
+                self.assertIn("app-actions", self.templates[path])

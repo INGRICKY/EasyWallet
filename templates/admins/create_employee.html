@@ -12,7 +12,7 @@
                 <a href="{% url 'agent_list' %}" class="btn btn-outline-secondary">Retour aux employes</a>
             </div>
 
-            <form method="post" enctype="multipart/form-data" class="grid-form">
+            <form method="post" enctype="multipart/form-data" class="grid-form app-form">
                 {% csrf_token %}
                 <div class="field-group">
                     <label for="first_name">Prenom</label>

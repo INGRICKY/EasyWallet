@@ -22,14 +22,14 @@
 
                 <div class="content-body">
                     {% if error_message %}
-                        <div class="alert alert-danger">{{ error_message }}</div>
+                        <div class="alert alert-danger" role="alert">{{ error_message }}</div>
                     {% endif %}
 
                     <div class="alert alert-info">
                         Choisissez votre carnet, les jours a retirer, puis entrez le code de l'agent qui devra valider le retrait.
                     </div>
 
-                    <form method="post" id="withdrawal-request-form">
+                    <form method="post" id="withdrawal-request-form" class="app-form">
                         {% csrf_token %}
                         <input type="hidden" name="selected_days_payload" value="[]">
 

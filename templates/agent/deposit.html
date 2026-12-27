@@ -372,7 +372,7 @@
                             </div>
                         </div>
 
-                        <form method="POST" @submit.prevent="submitForm">
+                        <form method="POST" class="app-form" @submit.prevent="submitForm">
                             {% csrf_token %}
                             <input type="hidden" name="selected_user" :value="selectedUserId">
                             <input type="hidden" name="plan" :value="selectedPlanId">
@@ -461,7 +461,7 @@
                             <div class="alert alert-danger mt-3" v-if="errors.selected_user">
                                 [[ errors.selected_user ]]
                             </div>
-                            <div class="alert alert-danger mt-3" v-if="errors.non_field_errors">
+                            <div class="alert alert-danger mt-3" v-if="errors.non_field_errors" aria-live="polite">
                                 [[ errors.non_field_errors ]]
                             </div>
                         </form>

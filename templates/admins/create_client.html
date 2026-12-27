@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded',()=>{
                 <a href="{% url 'client_list' %}" class="btn btn-outline-secondary">Retour aux clients</a>
             </div>
 
-            <form id="strictClientForm" method="post" enctype="multipart/form-data" class="grid-form" data-strict-identity="true">
+            <form id="strictClientForm" method="post" enctype="multipart/form-data" class="grid-form app-form" data-strict-identity="true">
                 {% csrf_token %}
                 <div class="field-group">
                     <label for="first_name">Prenom</label>

@@ -33,8 +33,9 @@
                         <div class="content-body">
                             <div class="row">
                                 <div class="col-lg-8 col-md-9 col-10">
-                                    <form method="POST">
+                                    <form method="POST" class="app-form">
                                         {% csrf_token %}
+                                        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
                                         <div class="form-group">
                                        
                                             {{form.plan|as_crispy_field}}
