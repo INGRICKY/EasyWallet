@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from django.conf import settings
+from django.template.loader import get_template
 from django.test import SimpleTestCase
 
 
@@ -242,3 +243,47 @@ class VisualDataViewTests(SimpleTestCase):
             with self.subTest(path=path):
                 self.assertIn("aria-label=", self.templates[path])
                 self.assertNotIn("word-break: break-all", self.templates[path])
+
+
+class VisualCoverageTests(SimpleTestCase):
+    representative_templates = (
+        "home/home.html",
+        "home/documents.html",
+        "account/login.html",
+        "account/password_reset.html",
+        "errors/error_page.html",
+        "saving_plans/passbook.html",
+        "saving_plans/print_history.html",
+        "admins/transaction_print.html",
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        root = Path(settings.BASE_DIR)
+        cls.sources = {
+            name: (root / "templates" / name).read_text(encoding="utf-8")
+            for name in cls.representative_templates
+        }
+        cls.account_base = (root / "templates/account/base.html").read_text(
+            encoding="utf-8"
+        )
+
+    def test_representative_templates_compile(self):
+        for name in self.representative_templates:
+            with self.subTest(name=name):
+                self.assertIsNotNone(get_template(name))
+
+    def test_public_account_and_error_pages_have_main_landmarks(self):
+        self.assertIn('<main class="splash-page"', self.sources["home/home.html"])
+        self.assertIn('<main class="body', self.account_base)
+        self.assertIn("app-page-shell", self.sources["errors/error_page.html"])
+        self.assertIn('role="alert"', self.sources["errors/error_page.html"])
+        self.assertNotIn('style="', self.sources["errors/error_page.html"])
+
+    def test_secondary_and_print_pages_use_the_shared_shell_contract(self):
+        self.assertIn("app-page-shell", self.sources["home/documents.html"])
+        self.assertIn("print-area", self.sources["saving_plans/passbook.html"])
+        self.assertIn("no-print", self.sources["saving_plans/passbook.html"])
+        self.assertIn("app-page-shell", self.sources["saving_plans/print_history.html"])
+        self.assertNotIn("app-topbar", self.sources["admins/transaction_print.html"])
