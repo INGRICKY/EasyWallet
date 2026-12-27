@@ -61,3 +61,74 @@ class VisualSystemStaticTests(SimpleTestCase):
         )[-1]
         self.assertNotIn("@media (max-width", active_theme_styles)
         self.assertNotIn("@media(max-width", active_theme_styles)
+
+
+class VisualShellTests(SimpleTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        root = Path(settings.BASE_DIR)
+        cls.header = (root / "templates/partials/_header.html").read_text(encoding="utf-8")
+        cls.sidebar_templates = [
+            (root / path).read_text(encoding="utf-8")
+            for path in (
+                "templates/partials/_sidebars.html",
+                "templates/admins/_sidebars.html",
+                "templates/agent/_sidebars.html",
+            )
+        ]
+        cls.base_templates = [
+            (root / path).read_text(encoding="utf-8")
+            for path in (
+                "templates/base.html",
+                "templates/admins/base.html",
+                "templates/agent/base.html",
+                "templates/transactions/base.html",
+            )
+        ]
+        cls.layout_js = (root / "config/static/assets/js/app-layout.js").read_text(
+            encoding="utf-8"
+        )
+        cls.professional_css = (
+            root / "config/static/assets/css/professional-ui.css"
+        ).read_text(encoding="utf-8")
+
+    def test_header_exposes_accessible_controls_and_full_brand_identity(self):
+        self.assertIn('data-app-drawer-toggle', self.header)
+        self.assertIn('aria-controls="app-sidebar"', self.header)
+        self.assertIn('aria-expanded="false"', self.header)
+        self.assertIn('class="app-brand__name app-truncate"', self.header)
+        self.assertIn('aria-label="{{ site_settings.site_name', self.header)
+        self.assertNotIn('title="Chat instantane" data-topbar', self.header)
+
+    def test_all_role_sidebars_are_labelled_navigation_regions(self):
+        for sidebar in self.sidebar_templates:
+            with self.subTest(sidebar=sidebar[:80]):
+                self.assertIn('<aside', sidebar)
+                self.assertIn('id="app-sidebar"', sidebar)
+                self.assertIn('aria-label=', sidebar)
+                self.assertIn('<nav', sidebar)
+
+    def test_all_shells_have_an_accessible_drawer_backdrop(self):
+        for base in self.base_templates:
+            with self.subTest(base=base[:80]):
+                self.assertIn('data-app-drawer-backdrop', base)
+                self.assertIn('aria-hidden="true"', base)
+                self.assertIn('assets/js/app-layout.js', base)
+
+    def test_drawer_controller_closes_predictably_and_restores_focus(self):
+        for contract in (
+            "function initAppDrawer()",
+            'querySelectorAll("[data-app-drawer-toggle]")',
+            'querySelector("[data-app-drawer-backdrop]")',
+            'event.key === "Escape"',
+            'setAttribute("aria-expanded"',
+            'body.classList.remove("mobile-sidebar-open")',
+            "drawerOpener.focus()",
+        ):
+            with self.subTest(contract=contract):
+                self.assertIn(contract, self.layout_js)
+
+    def test_long_identity_text_has_visual_truncation_without_losing_content(self):
+        self.assertIn(".app-truncate", self.professional_css)
+        self.assertIn("text-overflow:ellipsis", self.professional_css)

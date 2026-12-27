@@ -1,6 +1,6 @@
 /* EasyWallet Professional UI v19 — global visual + responsive hardening */
 :root{--ew-font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;--ew-space-1:4px;--ew-space-2:8px;--ew-space-3:12px;--ew-space-4:16px;--ew-space-5:24px;--ew-space-6:32px;--ew-radius:14px;--ew-radius-sm:10px;--ew-shadow:0 8px 24px rgba(15,23,42,.07);--ew-shadow-lg:0 18px 48px rgba(15,23,42,.13);--ew-control:42px;--ew-content:1600px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body.app-body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;letter-spacing:-.005em;background:var(--body-bg-color);color:var(--body-text-color)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body.app-body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;letter-spacing:-.005em;background:var(--body-bg-color);color:var(--body-text-color)}.app-truncate{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 a{transition:color .16s ease,background .16s ease,border-color .16s ease,opacity .16s ease}button,input,select,textarea{font:inherit}
 #main-content{min-height:calc(100vh - var(--app-topbar-offset,66px));transition:margin-left .22s ease}.main-wrapper,.app-page-shell{width:100%;max-width:var(--ew-content);margin-inline:auto;padding:22px 22px 30px}.main-wrapper:before,.main-wrapper:after{display:none!important}
 /* Topbar */

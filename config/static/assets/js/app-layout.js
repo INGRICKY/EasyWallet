@@ -1,9 +1,9 @@
-document.addEventListener("DOMContentLoaded", function () {
+function initAppDrawer() {
     const body = document.body;
-    const toggleButtons = document.querySelectorAll("[data-sidebar-toggle]");
+    const toggleButtons = document.querySelectorAll("[data-app-drawer-toggle]");
     const sidebar = document.querySelector(".page-sidebar");
     const sidebarScroller = sidebar ? sidebar.querySelector(".page-sidebar-wrapper") : null;
-    const backdrop = document.querySelector(".sidebar-backdrop");
+    const backdrop = document.querySelector("[data-app-drawer-backdrop]");
     const mainContent = document.querySelector("#main-content");
     const topbar = document.querySelector(".page-topbar");
     const desktopKey = "easywallet-sidebar-collapsed";
@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
     let resizeFrame = null;
     let sidebarTouchStartY = 0;
     let sidebarTouchStartScrollTop = 0;
+    let drawerOpener = null;
 
     if (!sidebar || !toggleButtons.length) {
         return;
@@ -27,9 +28,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     };
 
-    const closeMobileSidebar = function () {
+    const closeMobileSidebar = function (restoreFocus) {
         body.classList.remove("mobile-sidebar-open");
         syncToggleState();
+        if (restoreFocus && drawerOpener) {
+            drawerOpener.focus();
+        }
     };
 
     const syncTopbarOffset = function () {
@@ -112,6 +116,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (mobileMedia.matches) {
                 applyDesktopSidebar(false);
+                drawerOpener = event.currentTarget;
                 body.classList.toggle("mobile-sidebar-open");
                 syncToggleState();
                 return;
@@ -124,7 +129,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     if (backdrop) {
-        backdrop.addEventListener("click", closeMobileSidebar);
+        backdrop.addEventListener("click", function () {
+            closeMobileSidebar(true);
+        });
     }
 
     sidebar.querySelectorAll("a").forEach(function (link) {
@@ -137,7 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
-            closeMobileSidebar();
+            closeMobileSidebar(true);
         }
     });
 
@@ -157,7 +164,9 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("load", syncTopbarOffset);
 
     syncToggleState();
-});
+}
+
+document.addEventListener("DOMContentLoaded", initAppDrawer);
 
 /* Highlight the current navigation destination without requiring every view to set a flag. */
 (function () {
