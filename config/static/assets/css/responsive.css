@@ -1080,6 +1080,31 @@ body.desktop-sidebar-collapsed #main-content {
     }
 }
 
+/* Shared accessibility and motion behavior belongs with responsive policy. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .app-icon-link, .sidebar-toggle-btn, .app-back-btn,
+  .app-message-menu__toggle, .app-actions > .btn {
+    min-height: 40px;
+  }
+  .app-table-wrap, .table-responsive { overflow-x: auto; overscroll-behavior-inline: contain; }
+}
+
+@media (max-width: 640px) {
+  .app-page-header { align-items: stretch; flex-direction: column; }
+  .app-page-header__actions { display: grid; grid-template-columns: 1fr; width: 100%; }
+  .app-page-header__actions > .btn, .app-form__grid { width: 100%; }
+  .app-form__grid { grid-template-columns: 1fr; }
+}
+
 /* EasyWallet responsive density pass - v6 */
 html { -webkit-text-size-adjust: 100%; }
 body.app-body { font-size: 14px; overflow-x: hidden; }
