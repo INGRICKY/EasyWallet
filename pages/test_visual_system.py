@@ -185,3 +185,60 @@ class VisualFormTests(SimpleTestCase):
         ):
             with self.subTest(path=path):
                 self.assertIn("app-actions", self.templates[path])
+
+
+class VisualDataViewTests(SimpleTestCase):
+    page_templates = (
+        "templates/user-account/index.html",
+        "templates/user-account/transactions.html",
+        "templates/user-account/saving_plans.html",
+        "templates/user-account/subscriptions.html",
+        "templates/agent/agent_space.html",
+        "templates/agent/transactions.html",
+        "templates/admins/admin_space.html",
+        "templates/admins/list_user.html",
+        "templates/admins/list_agent.html",
+        "templates/admins/list_transaction.html",
+        "templates/admins/report_list.html",
+        "templates/admins/payroll_center.html",
+        "templates/admins/manage_plans.html",
+    )
+    table_templates = (
+        "templates/user-account/transactions.html",
+        "templates/user-account/saving_plans.html",
+        "templates/agent/transactions.html",
+        "templates/admins/list_user.html",
+        "templates/admins/list_agent.html",
+        "templates/admins/list_transaction.html",
+        "templates/admins/report_list.html",
+        "templates/admins/payroll_center.html",
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        root = Path(settings.BASE_DIR)
+        cls.templates = {
+            path: (root / path).read_text(encoding="utf-8") for path in cls.page_templates
+        }
+
+    def test_every_operational_view_uses_the_shared_page_shell(self):
+        for path, source in self.templates.items():
+            with self.subTest(path=path):
+                self.assertIn("app-page-shell", source)
+
+    def test_every_dense_table_has_a_scroll_container_and_empty_state(self):
+        for path in self.table_templates:
+            with self.subTest(path=path):
+                self.assertIn("app-table-wrap", self.templates[path])
+                self.assertIn("app-empty-state", self.templates[path])
+
+    def test_transaction_tables_keep_full_values_and_accessible_names(self):
+        for path in (
+            "templates/user-account/transactions.html",
+            "templates/agent/transactions.html",
+            "templates/admins/list_transaction.html",
+        ):
+            with self.subTest(path=path):
+                self.assertIn("aria-label=", self.templates[path])
+                self.assertNotIn("word-break: break-all", self.templates[path])

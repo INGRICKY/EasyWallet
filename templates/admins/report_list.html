@@ -1,6 +1,6 @@
 {% extends 'admins/base.html' %}
 {% block content %}
-<section id="main-content"><section class="wrapper main-wrapper finance-report print-area">
+<section id="main-content"><section class="wrapper main-wrapper app-page-shell finance-report print-area">
   <header class="report-hero">
     <div>
       <span class="report-eyebrow">FINANCE · CONTRÔLE & PILOTAGE</span>
@@ -78,7 +78,7 @@
     <div class="card-head"><div><span class="mini-label">GRAND LIVRE</span><h2>Transactions détaillées</h2></div><span class="app-pill">{{ summaries.filtered_transactions_count }} résultat(s)</span></div>
     <div class="app-table-wrap"><table class="app-table finance-table"><thead><tr><th>Date / heure</th><th>Référence</th><th>Utilisateur</th><th>Rôle</th><th>Opération</th><th>Statut</th><th>Montant</th></tr></thead><tbody>
       {% for report in reports %}<tr><td>{{ report.created_at|date:"d/m/Y H:i" }}</td><td><code>{{ report.transaction_code|default:report.order_id }}</code></td><td>{{ report.user.get_full_name|default:report.user.email }}</td><td>{{ report.user.profile.type|default:"USER" }}</td><td>{{ report.get_type_display }}</td><td><span class="status-dot status-{{ report.status|lower }}">{{ report.get_status_display }}</span></td><td class="amount-cell">{% if report.meta_data.deposit_dict.batch_total_amount %}{{ report.meta_data.deposit_dict.batch_total_amount }}{% elif report.meta_data.deposit_dict.amount %}{{ report.meta_data.deposit_dict.amount }}{% elif report.meta_data.withdrawal_dict.amount %}{{ report.meta_data.withdrawal_dict.amount }}{% elif report.meta_data.transfer_dict.amount %}{{ report.meta_data.transfer_dict.amount }}{% elif report.meta_data.payroll_dict.amount %}{{ report.meta_data.payroll_dict.amount }}{% else %}0{% endif %} HTG</td></tr>
-      {% empty %}<tr><td colspan="7" class="empty-cell">Aucune transaction ne correspond aux critères sélectionnés.</td></tr>{% endfor %}
+      {% empty %}<tr><td colspan="7" class="empty-cell app-empty-state">Aucune transaction ne correspond aux critères sélectionnés.</td></tr>{% endfor %}
     </tbody></table></div>
   </section>
   <div class="print-only print-signatures"><div>Préparé par<br><span>____________________________</span></div><div>Contrôle comptable<br><span>____________________________</span></div><div>Direction<br><span>____________________________</span></div></div>

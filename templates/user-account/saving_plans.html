@@ -4,7 +4,7 @@
 
 {% block content %}
 <section id="main-content" class=" ">
-    <section class="wrapper main-wrapper" style=''>
+    <section class="wrapper main-wrapper app-page-shell" style=''>
         <div class='col-xl-12 col-lg-12 col-md-12 col-12'>
             <div class="page-title">
                 <div class="float-left">
@@ -55,7 +55,7 @@
                             </div>
                         </div>
 
-                        <div class="table-responsive" v-if="availablePlans.length">
+                        <div class="table-responsive app-table-wrap" v-if="availablePlans.length">
                             <table class="table table-bordered table-hover">
                                 <thead>
                                     <tr>
@@ -87,7 +87,7 @@
                                         <td>1 HTG = [[ plan.easywallet_to_gourde_rate ]] gourdes</td>
                                     </tr>
                                     <tr v-if="!filteredPlans.length">
-                                        <td colspan="9" class="text-center">Aucun plan ne correspond aux filtres.</td>
+                                        <td colspan="9" class="text-center app-empty-state">Aucun plan ne correspond aux filtres.</td>
                                     </tr>
                                 </tbody>
                             </table>

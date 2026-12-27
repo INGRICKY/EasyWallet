@@ -170,7 +170,7 @@
                 <div class="payroll-report-kpi"><small>À payer</small><strong>{{ report_pending_amount|floatformat:2 }} HTG</strong></div>
                 <div class="payroll-report-kpi"><small>Disponible employés</small><strong>{{ pending_total|floatformat:2 }} HTG</strong></div>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive app-table-wrap">
                 <table class="payroll-report-table">
                     <thead>
                         <tr>
@@ -213,7 +213,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="10">Aucun payroll dans ce rapport.</td>
+                            <td colspan="10" class="app-empty-state">Aucun payroll dans ce rapport.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

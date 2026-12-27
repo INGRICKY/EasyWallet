@@ -8,7 +8,7 @@
 </style>
 {% endblock %}
 {% block content %}
-<section id="main-content"><section class="wrapper main-wrapper plan-pro">
+<section id="main-content"><section class="wrapper main-wrapper app-page-shell plan-pro">
 <div class="hero"><div><h1>Plans & tarification</h1><p class="sub">Configurez les offres, commissions et règles de rémunération depuis un seul espace.</p></div><a class="btn-pro primary" href="{% url 'manage_plan_configurations' %}">+ Nouveau plan</a></div>
 <div class="kpis"><div class="kpi"><small>Total plans</small><strong>{{ plan_stats.total }}</strong></div><div class="kpi"><small>Actifs</small><strong>{{ plan_stats.active }}</strong></div><div class="kpi"><small>Inactifs</small><strong>{{ plan_stats.inactive }}</strong></div><div class="kpi"><small>Souscriptions</small><strong>{{ plan_stats.subscriptions }}</strong></div></div>
 <div class="panel">
