@@ -48,8 +48,8 @@
                 </div>
             </form>
 
-            <div class="app-table-wrap">
-                <table class="app-table">
+            <div class="app-table-wrap" tabindex="0" role="region" aria-label="Historique des transactions client; faites défiler horizontalement sur petit écran">
+                <table class="app-table" aria-label="Transactions client">
                     <thead>
                         <tr>
                             <th>Code</th>
@@ -111,7 +111,7 @@
                         </div>
                         {% empty %}
                         <tr>
-                            <td colspan="9" class="app-empty-state">Transactions indisponibles.</td>
+                            <td colspan="9"><div class="app-empty-state">Transactions indisponibles.</div></td>
                         </tr>
                         {% endfor %}
                     </tbody>

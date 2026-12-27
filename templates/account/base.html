@@ -10,13 +10,13 @@
     -->
     <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
     <meta charset="utf-8" />
-    <title>EasyWallet</title>
+    <title>{{ site_settings.site_name|default:"EasyWallet" }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta content="" name="description" />
     <meta content="" name="author" />
 
-    <link rel="shortcut icon" href="{% static 'assets/images/TF_icon.png' %}" type="image/png" />
-    <link rel="apple-touch-icon-precomposed" href="{% static 'assets/images/TF_icon.png' %}">
+    <link rel="shortcut icon" href="{% if site_settings.favicon %}{{ site_settings.favicon.url }}{% else %}{% static 'assets/images/TF_icon.png' %}{% endif %}" type="image/png" />
+    <link rel="apple-touch-icon-precomposed" href="{% if site_settings.favicon %}{{ site_settings.favicon.url }}{% else %}{% static 'assets/images/TF_icon.png' %}{% endif %}">
     <link rel="apple-touch-icon-precomposed" sizes="114x114" href="{% static 'assets/images/TF_icon.png' %}">
     <link rel="apple-touch-icon-precomposed" sizes="72x72" href="{% static 'assets/images/TF_icon.png' %}">
     <link rel="apple-touch-icon-precomposed" sizes="144x144" href="{% static 'assets/images/TF_icon.png' %}">
@@ -42,6 +42,7 @@
     <!-- CORE CSS TEMPLATE - START -->
     <link href="{% static "assets/css/style.css" %}" rel="stylesheet" type="text/css"/>
     <link href="{% static "assets/css/responsive.css" %}" rel="stylesheet" type="text/css"/>
+    <link href="{% static "assets/css/professional-ui.css" %}" rel="stylesheet" type="text/css"/>
     {% include "partials/_theme_styles.html" %}
     {% block extra_css %}{% endblock %}
     <!-- CORE CSS TEMPLATE - END -->

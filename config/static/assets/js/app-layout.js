@@ -1,9 +1,9 @@
 function initAppDrawer() {
     const body = document.body;
-    const toggleButtons = document.querySelectorAll("[data-app-drawer-toggle]");
+    const toggleButtons = document.querySelectorAll("[data-app-drawer-toggle], [data-sidebar-toggle]");
     const sidebar = document.querySelector(".page-sidebar");
     const sidebarScroller = sidebar ? sidebar.querySelector(".page-sidebar-wrapper") : null;
-    const backdrop = document.querySelector("[data-app-drawer-backdrop]");
+    const backdrop = document.querySelector("[data-app-drawer-backdrop], .sidebar-backdrop");
     const mainContent = document.querySelector("#main-content");
     const topbar = document.querySelector(".page-topbar");
     const desktopKey = "easywallet-sidebar-collapsed";
@@ -19,9 +19,9 @@ function initAppDrawer() {
     }
 
     const syncToggleState = function () {
-        const expanded =
-            body.classList.contains("mobile-sidebar-open") ||
-            !body.classList.contains("desktop-sidebar-collapsed");
+        const expanded = mobileMedia.matches
+            ? body.classList.contains("mobile-sidebar-open")
+            : !body.classList.contains("desktop-sidebar-collapsed");
 
         toggleButtons.forEach(function (button) {
             button.setAttribute("aria-expanded", expanded ? "true" : "false");
@@ -34,6 +34,7 @@ function initAppDrawer() {
         if (restoreFocus && drawerOpener) {
             drawerOpener.focus();
         }
+        drawerOpener = null;
     };
 
     const syncTopbarOffset = function () {
@@ -143,7 +144,7 @@ function initAppDrawer() {
     });
 
     document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" && body.classList.contains("mobile-sidebar-open")) {
             closeMobileSidebar(true);
         }
     });

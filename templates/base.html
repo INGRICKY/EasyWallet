@@ -15,8 +15,8 @@
     <meta content="" name="description" />
     <meta content="" name="author" />
 
-    <link rel="shortcut icon" href="{% static 'assets/images/TF_icon.png' %}" type="image/png" />
-    <link rel="apple-touch-icon-precomposed" href="{% static 'assets/images/TF_icon.png' %}">
+    <link rel="shortcut icon" href="{% if site_settings.favicon %}{{ site_settings.favicon.url }}{% else %}{% static 'assets/images/TF_icon.png' %}{% endif %}" type="image/png" />
+    <link rel="apple-touch-icon-precomposed" href="{% if site_settings.favicon %}{{ site_settings.favicon.url }}{% else %}{% static 'assets/images/TF_icon.png' %}{% endif %}">
     <link rel="apple-touch-icon-precomposed" sizes="114x114" href="{% static 'assets/images/TF_icon.png' %}">
     <link rel="apple-touch-icon-precomposed" sizes="72x72" href="{% static 'assets/images/TF_icon.png' %}">
     <link rel="apple-touch-icon-precomposed" sizes="144x144" href="{% static 'assets/images/TF_icon.png' %}">
@@ -55,10 +55,10 @@
 
         {% include "partials/_header.html" %}
         {% include "partials/_sidebars.html" %}
-        <div class="sidebar-backdrop"></div>
+        <div class="sidebar-backdrop" data-app-drawer-backdrop aria-hidden="true"></div>
         
         {% block content %}
-        <img src="{% static 'assets/images/TF_logo.png' %}" alt="EasyWallet" class="img-fluid">
+        {% if site_settings.logo %}<img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" class="img-fluid">{% else %}<img src="{% static 'assets/images/TF_logo.png' %}" alt="EasyWallet" class="img-fluid">{% endif %}
         {% endblock content %}
 
         {% comment %} {% include "partials/_footer.html" %} {% endcomment %}

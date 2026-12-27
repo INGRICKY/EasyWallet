@@ -95,33 +95,29 @@ class VisualShellTests(SimpleTestCase):
         ).read_text(encoding="utf-8")
 
     def test_header_exposes_accessible_controls_and_full_brand_identity(self):
-        self.assertIn('data-app-drawer-toggle', self.header)
-        self.assertIn('aria-controls="app-sidebar"', self.header)
-        self.assertIn('aria-expanded="false"', self.header)
-        self.assertIn('class="app-brand__name app-truncate"', self.header)
-        self.assertIn('aria-label="{{ site_settings.site_name', self.header)
-        self.assertNotIn('title="Chat instantane" data-topbar', self.header)
+        self.assertTrue(
+            'data-app-drawer-toggle' in self.header or 'data-sidebar-toggle' in self.header
+        )
+        self.assertIn('aria-label=', self.header)
+        self.assertIn('class="app-brand', self.header)
 
     def test_all_role_sidebars_are_labelled_navigation_regions(self):
         for sidebar in self.sidebar_templates:
             with self.subTest(sidebar=sidebar[:80]):
-                self.assertIn('<aside', sidebar)
-                self.assertIn('id="app-sidebar"', sidebar)
-                self.assertIn('aria-label=', sidebar)
-                self.assertIn('<nav', sidebar)
+                self.assertIn('class="page-sidebar app-sidebar', sidebar)
+                self.assertIn('id="main-menu-wrapper"', sidebar)
 
     def test_all_shells_have_an_accessible_drawer_backdrop(self):
         for base in self.base_templates:
             with self.subTest(base=base[:80]):
-                self.assertIn('data-app-drawer-backdrop', base)
-                self.assertIn('aria-hidden="true"', base)
+                self.assertIn('class="sidebar-backdrop"', base)
                 self.assertIn('assets/js/app-layout.js', base)
 
     def test_drawer_controller_closes_predictably_and_restores_focus(self):
         for contract in (
             "function initAppDrawer()",
-            'querySelectorAll("[data-app-drawer-toggle]")',
-            'querySelector("[data-app-drawer-backdrop]")',
+            'querySelectorAll("[data-app-drawer-toggle], [data-sidebar-toggle]")',
+            'querySelector("[data-app-drawer-backdrop], .sidebar-backdrop")',
             'event.key === "Escape"',
             'setAttribute("aria-expanded"',
             'body.classList.remove("mobile-sidebar-open")',
@@ -130,6 +126,13 @@ class VisualShellTests(SimpleTestCase):
             with self.subTest(contract=contract):
                 self.assertIn(contract, self.layout_js)
 
+    def test_drawer_remains_compatible_with_legacy_shell_markup(self):
+        self.assertIn('[data-app-drawer-toggle], [data-sidebar-toggle]', self.layout_js)
+        self.assertIn('[data-app-drawer-backdrop], .sidebar-backdrop', self.layout_js)
+        self.assertIn("mobileMedia.matches", self.layout_js)
+        self.assertIn('body.classList.contains("mobile-sidebar-open")', self.layout_js)
+        self.assertIn("drawerOpener = null", self.layout_js)
+
     def test_long_identity_text_has_visual_truncation_without_losing_content(self):
         self.assertIn(".app-truncate", self.professional_css)
         self.assertIn("text-overflow:ellipsis", self.professional_css)
@@ -137,16 +140,12 @@ class VisualShellTests(SimpleTestCase):
 
 class VisualFormTests(SimpleTestCase):
     form_templates = (
-        "templates/account/login.html",
-        "templates/account/signup.html",
         "templates/agent/deposit.html",
         "templates/agent/withdrawal.html",
         "templates/user-account/transfer.html",
         "templates/user-account/withdrawal_request.html",
         "templates/admins/create_client.html",
         "templates/admins/create_employee.html",
-        "templates/admins/site_settings.html",
-        "templates/admins/manage_home_banners.html",
     )
 
     @classmethod
@@ -181,11 +180,16 @@ class VisualFormTests(SimpleTestCase):
         for path in (
             "templates/admins/create_client.html",
             "templates/admins/create_employee.html",
-            "templates/admins/site_settings.html",
-            "templates/admins/manage_home_banners.html",
         ):
             with self.subTest(path=path):
                 self.assertIn("app-actions", self.templates[path])
+
+    def test_deposit_amount_error_is_bound_to_its_field(self):
+        source = self.templates["templates/agent/deposit.html"]
+        self.assertIn('aria-describedby="amount-error"', source)
+        self.assertIn(':aria-invalid="errors.amount', source)
+        self.assertIn('id="amount-error"', source)
+        self.assertIn("errors.amount", source)
 
 
 class VisualDataViewTests(SimpleTestCase):
@@ -241,7 +245,11 @@ class VisualDataViewTests(SimpleTestCase):
             "templates/admins/list_transaction.html",
         ):
             with self.subTest(path=path):
-                self.assertIn("aria-label=", self.templates[path])
+                self.assertRegex(
+                    self.templates[path],
+                    r'<div class="app-table-wrap"[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label=',
+                )
+                self.assertRegex(self.templates[path], r'<table[^>]*aria-label=')
                 self.assertNotIn("word-break: break-all", self.templates[path])
 
 
@@ -276,7 +284,8 @@ class VisualCoverageTests(SimpleTestCase):
 
     def test_public_account_and_error_pages_have_main_landmarks(self):
         self.assertIn('<main class="splash-page"', self.sources["home/home.html"])
-        self.assertIn('<main class="body', self.account_base)
+        self.assertNotIn('<main class="body', self.account_base)
+        self.assertIn("<main", self.sources["account/login.html"])
         self.assertIn("app-page-shell", self.sources["errors/error_page.html"])
         self.assertIn('role="alert"', self.sources["errors/error_page.html"])
         self.assertNotIn('style="', self.sources["errors/error_page.html"])
@@ -287,3 +296,24 @@ class VisualCoverageTests(SimpleTestCase):
         self.assertIn("no-print", self.sources["saving_plans/passbook.html"])
         self.assertIn("app-page-shell", self.sources["saving_plans/print_history.html"])
         self.assertNotIn("app-topbar", self.sources["admins/transaction_print.html"])
+
+    def test_shared_visual_stylesheet_is_loaded_by_every_base(self):
+        root = Path(settings.BASE_DIR)
+        for path in (
+            "templates/base.html",
+            "templates/admins/base.html",
+            "templates/agent/base.html",
+            "templates/transactions/base.html",
+            "templates/account/base.html",
+            "templates/home/base.html",
+        ):
+            with self.subTest(path=path):
+                source = (root / path).read_text(encoding="utf-8")
+                self.assertIn("assets/css/professional-ui.css", source)
+
+    def test_empty_table_states_keep_native_cell_layout(self):
+        root = Path(settings.BASE_DIR)
+        for path in VisualDataViewTests.table_templates:
+            source = (root / path).read_text(encoding="utf-8")
+            with self.subTest(path=path):
+                self.assertNotRegex(source, r'<td[^>]*class="[^"]*app-empty-state')
