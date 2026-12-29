@@ -2,6 +2,7 @@ from django.db.models import Q
 from django.shortcuts import render
 from savings.models import SavingPlans, Deposit, Transaction
 from admins.models import HomeBanner
+from enterprises.models import Enterprise
 
 from django.contrib.auth.decorators import login_required
 from savings.views import sync_plan_activation, sync_plan_balance
@@ -45,7 +46,8 @@ def home(request):
 
 # this for welcome page
 def welcome_page(request):
-    banners = HomeBanner.objects.filter(is_active=True).order_by('order', '-created_at')
+    enterprise = getattr(request, "enterprise", None) or Enterprise.get_default()
+    banners = HomeBanner.objects.filter(enterprise=enterprise, is_active=True).order_by('order', '-created_at')
     return render(request, 'home/home.html', {
         'banners': banners,
     })

@@ -19,12 +19,12 @@
 
     body {
         min-height: 100vh;
-        background: var(--login-black);
+        background: #fff;
     }
 
     body.app-body {
         padding-top: 0 !important;
-        background: var(--login-black) !important;
+        background: #fff !important;
     }
 
     #global-loader,
@@ -47,9 +47,7 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(360px, 520px);
         color: var(--login-text);
-        background:
-            radial-gradient(circle at 24% 24%, rgba(216, 169, 51, 0.22), transparent 28%),
-            linear-gradient(135deg, #030403 0%, #12130f 48%, #070806 100%);
+        background: #fff;
     }
 
     .login-brand-panel {
@@ -59,17 +57,14 @@
         justify-content: center;
         padding: clamp(32px, 6vw, 72px);
         overflow: hidden;
+        background: #fff;
     }
 
     .login-brand-panel::before {
         content: "";
         position: absolute;
         inset: 0;
-        background-image:
-            linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-        background-size: 46px 46px;
-        mask-image: linear-gradient(90deg, black 0%, transparent 94%);
+        background: none;
     }
 
     .login-brand-inner {
@@ -77,6 +72,17 @@
         z-index: 1;
         width: min(440px, 100%);
     }
+
+    .login-carousel { width: 100%; }
+    .login-slide { display:none; position:relative; min-height:75vh; padding:42px; border-radius:18px; background-size:cover; background-position:center; overflow:hidden; color:#fff; }
+    .login-slide.is-active { display:flex; align-items:flex-end; }
+    .login-slide::before { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.05)); }
+    .login-slide-content { position:relative; z-index:1; }
+    .login-slide h1 { margin:8px 0; color:#fff; }
+    .login-slide p { color:rgba(255,255,255,.9); }
+    .login-dots { display:flex; gap:8px; justify-content:center; margin-top:14px; }
+    .login-dot { width:9px; height:9px; border:0; border-radius:50%; background:#c9c9c9; }
+    .login-dot.is-active { background:var(--login-gold); }
 
     .login-brand-logo {
         width: min(260px, 72vw);
@@ -101,12 +107,13 @@
         line-height: 1.7;
     }
 
+
     .login-form-panel {
         display: flex;
         align-items: center;
         justify-content: center;
         padding: clamp(18px, 4vw, 48px);
-        background: rgba(0, 0, 0, 0.32);
+            background: #fff;
         backdrop-filter: blur(18px);
     }
 
@@ -272,13 +279,8 @@
             text-align: center;
         }
 
-        .login-brand-logo {
-            margin-inline: auto;
-        }
-
-        .login-brand-inner p {
-            margin-inline: auto;
-        }
+        .login-brand-logo { margin-inline: auto; }
+        .login-brand-inner p { margin-inline: auto; }
 
         .login-form-panel {
             align-items: flex-start;
@@ -405,21 +407,29 @@
 </style>
 {% endblock %}
 
+{% block extra_body %}<script>
+document.addEventListener('DOMContentLoaded',function(){const s=[...document.querySelectorAll('.login-slide')],d=[...document.querySelectorAll('.login-dot')];if(s.length<2)return;let i=0;setInterval(()=>{s[i].classList.remove('is-active');if(d[i])d[i].classList.remove('is-active');i=(i+1)%s.length;s[i].classList.add('is-active');if(d[i])d[i].classList.add('is-active')},5000);});
+</script>{% endblock %}
+
 {% block body %}
 <main class="login-page">
-    <section class="login-brand-panel" aria-label="EasyWallet">
+    <section class="login-brand-panel" aria-label="{{ site_settings.site_name|default:'EasyWallet' }}"{% if site_settings.hero_image %} style="background-image:linear-gradient(rgba(5,8,6,.72),rgba(5,8,6,.72)),url('{{ site_settings.hero_image.url }}');background-size:cover;background-position:center;"{% endif %}>
         <div class="login-brand-inner">
-            <img class="login-brand-logo" src="{% static 'assets/images/TF_logo.png' %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
+            <div class="login-carousel" aria-label="Bannières publicitaires">
+            {% for banner in login_banners %}<article class="login-slide{% if forloop.first %} is-active{% endif %}" style="background-image:url('{{ banner.image.url }}')"><div class="login-slide-content"><small>PUBLICITE</small><h1>{{ banner.title }}</h1><p>{{ banner.subtitle|default:banner.description }}</p></div></article>{% empty %}
+            <img class="login-brand-logo" src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'assets/images/TF_logo.png' %}{% endif %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
             <h1>{{ site_settings.site_name|default:"EasyWallet" }}</h1>
             <p>Connectez-vous pour une experience claire et securisee.</p>
             <span>Developpee par Technology Fun Association</span>
+            {% endfor %}</div>
+            {% if login_banners|length > 1 %}<div class="login-dots">{% for banner in login_banners %}<button class="login-dot{% if forloop.first %} is-active{% endif %}" type="button" aria-label="Banner {{ forloop.counter }}"></button>{% endfor %}</div>{% endif %}
         </div>
     </section>
 
     <section class="login-form-panel" aria-label="Formulaire de connexion">
         <div class="login-card-pro">
             <div class="login-card-logo">
-                <img src="{% static 'assets/images/TF_icon.png' %}" alt="">
+                <img src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'assets/images/TF_icon.png' %}{% endif %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
             </div>
 
             {% if request.session.login_error %}
@@ -456,7 +466,7 @@
             <p>Vous n'avez pas encore de compte ? <a href="{{ signup_url }}">Inscrivez-vous</a>.</p>
             {% endif %}
 
-            <form class="login business" method="POST" action="{% url 'account_login' %}">
+            <form class="login business app-form" method="POST" action="{% url 'account_login' %}">
                 {% csrf_token %}
                 {{ form|crispy }}
                 {% if redirect_field_value %}

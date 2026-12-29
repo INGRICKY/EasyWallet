@@ -118,7 +118,9 @@ INSTALLED_APPS = [
     'accounts',
     'savings',
     'agent',
-    'admins'
+    'admins',
+    'devices',
+    'enterprises',
     # "anymail",
 
     # Optional -- requires install using `django-allauth[socialaccount]`.
@@ -249,6 +251,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'enterprises.middleware.ActiveEnterpriseMiddleware',
     'accounts.middleware.SectionAccessMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',

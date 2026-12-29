@@ -121,8 +121,8 @@
     }
 </style>
 
-<div class="page-sidebar app-sidebar user-sidebar">
-    <div class="page-sidebar-wrapper" id="main-menu-wrapper">
+<aside class="page-sidebar app-sidebar user-sidebar" id="app-sidebar" aria-label="Navigation client">
+    <nav class="page-sidebar-wrapper" id="main-menu-wrapper" aria-label="Menu principal client">
         <div class="profile-info row g-0">
             <div class="profile-image col-4">
                 <a href="{% url 'profile' %}">
@@ -259,7 +259,7 @@
             </li>
             {% endif %}
         </ul>
-    </div>
+    </nav>
 
     <div class="project-info">
         <div class="block1">
@@ -271,4 +271,4 @@
             </div>
         </div>
     </div>
-</div>
+</aside>

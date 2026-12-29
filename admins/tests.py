@@ -1,8 +1,11 @@
+import base64
+from io import BytesIO
 from types import SimpleNamespace
 
 from django.test import TestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
+from PIL import Image, ImageDraw
 
 from accounts.context_processors import get_notifications_count
 from accounts.models import EmployeeStatus, ProfileType, User
@@ -32,6 +35,18 @@ class EmployeeCreationTests(TestCase):
 
     def image_file(self, name="photo.jpg"):
         return SimpleUploadedFile(name, b"image-content", content_type="image/jpeg")
+
+    def camera_image_data_url(self):
+        image = Image.new("RGB", (600, 600), "white")
+        draw = ImageDraw.Draw(image)
+        for y in range(0, 600, 20):
+            for x in range(0, 600, 20):
+                if (x // 20 + y // 20) % 2:
+                    draw.rectangle((x, y, x + 19, y + 19), fill="black")
+        payload = BytesIO()
+        image.save(payload, format="JPEG", quality=90)
+        encoded = base64.b64encode(payload.getvalue()).decode("ascii")
+        return f"data:image/jpeg;base64,{encoded}"
 
     def test_admin_can_register_active_employee_without_pocket(self):
         admin_user = self.create_user("admin-employee@example.com")
@@ -103,6 +118,7 @@ class EmployeeCreationTests(TestCase):
         admin_user.profile.type = ProfileType.ADMIN
         admin_user.profile.save(update_fields=["type"])
 
+        live_document_image = self.camera_image_data_url()
         client = _create_client_account(
             {
                 "first_name": "Client",
@@ -111,6 +127,12 @@ class EmployeeCreationTests(TestCase):
                 "telephone": "11112222",
                 "nif_or_cin": "CLIIMG",
                 "password": "pass1234",
+                "id_document_live_recto": "1",
+                "id_document_live_verso": "1",
+                "id_document_camera_photo": live_document_image,
+                "id_document_back_camera_photo": live_document_image,
+                "id_document_issue_date": "2020-01-01",
+                "id_document_expiry_date": "2099-01-01",
             },
             files={
                 "identity_photo": self.image_file("client-identity.jpg"),
@@ -121,6 +143,7 @@ class EmployeeCreationTests(TestCase):
         client.refresh_from_db()
         self.assertTrue(client.identity_photo.name)
         self.assertTrue(client.id_document_photo.name)
+        self.assertTrue(client.id_document_back_photo.name)
 
     def test_admin_can_update_user_account(self):
         admin_user = self.create_user("admin-update-user@example.com")

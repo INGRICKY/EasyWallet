@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
 <section id="main-content">
@@ -14,6 +15,10 @@
                     <button type="button" class="btn btn-primary" onclick="window.print()">
                         <i class="fa fa-print"></i> Imprimer {{ pending_count }} nouvelle(s) ligne(s)
                     </button>
+                    <button type="button" class="btn btn-outline-primary" data-device-passbook-print data-plan-id="{{ plan.pk }}">
+                        <i class="fa fa-plug"></i> Imprimer avec Device Bridge
+                    </button>
+                    <span class="app-muted" data-device-passbook-status aria-live="polite"></span>
                     <form method="post" action="{% url 'saving_plan_passbook_confirm_print' plan.pk %}" style="display:inline" onsubmit="return confirm('Confirmer uniquement apres une impression physique reussie. Continuer ?');">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-success"><i class="fa fa-check"></i> Confirmer impression</button>
@@ -125,4 +130,89 @@
   .passbook-print-table td:nth-child(1){width:16%;}.passbook-print-table td:nth-child(2){width:20%;}.passbook-print-table td:nth-child(3){width:16%;}.passbook-print-table td:nth-child(4){width:12%;}.passbook-print-table td:nth-child(5){width:18%;text-align:right}.passbook-print-table td:nth-child(6){width:18%;text-align:right}
 }
 </style>
+<script src="{% static 'assets/js/device_bridge.js' %}"></script>
+<script>
+(function () {
+  var button = document.querySelector('[data-device-passbook-print]');
+  if (!button || !window.EasyWalletDeviceBridge) return;
+  var statusNode = document.querySelector('[data-device-passbook-status]');
+  var csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+  function installationId() {
+    var key = 'easywallet_device_installation_id';
+    var value = localStorage.getItem(key);
+    if (!value) {
+      value = 'browser_' + (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '_device');
+      localStorage.setItem(key, value);
+    }
+    return value;
+  }
+  async function djangoPost(url, payload) {
+    var response = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfInput ? csrfInput.value : ''},
+      body: JSON.stringify(payload)
+    });
+    var data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Operation appareil impossible.');
+    return data;
+  }
+  button.addEventListener('click', async function () {
+    var pairingSession = window.easyWalletBridgePairingSession || sessionStorage.getItem('easywallet_bridge_pairing_session');
+    if (!pairingSession) {
+      statusNode.textContent = 'Device Bridge non associe. Utilisez impression systeme.';
+      return;
+    }
+    button.disabled = true;
+    statusNode.textContent = 'Preparation du travail...';
+    try {
+      var djangoJob = await djangoPost('{% url "device_passbook_job_create" plan.pk %}', {installation_id: installationId()});
+      var client = window.EasyWalletDeviceBridge.createClient({origin: 'https://127.0.0.1:8766'});
+      var workstation = installationId();
+      var bridgeResult;
+      if (djangoJob.state === 'accepted' || djangoJob.state === 'printing') {
+        bridgeResult = await client.jobStatus(djangoJob.bridge_job_id, pairingSession);
+      } else if (djangoJob.state === 'completed') {
+        bridgeResult = {state: 'ready', bridge_state: 'completed', bridge_job_id: djangoJob.bridge_job_id};
+      } else {
+        bridgeResult = await client.submitPassbook(djangoJob.bridge_payload, pairingSession);
+      }
+      if (!bridgeResult.bridge_state || bridgeResult.bridge_state === 'ready') throw new Error('Device Bridge hors ligne.');
+      await djangoPost(djangoJob.update_url, {
+        installation_id: workstation,
+        state: bridgeResult.bridge_state,
+        bridge_job_id: bridgeResult.bridge_job_id || '',
+        device_descriptor: bridgeResult.device || {}
+      });
+      for (var poll = 0; poll < 60 && ['accepted', 'printing'].indexOf(bridgeResult.bridge_state) >= 0; poll++) {
+        await new Promise(function (resolve) { setTimeout(resolve, 1000); });
+        bridgeResult = await client.jobStatus(bridgeResult.bridge_job_id, pairingSession);
+        await djangoPost(djangoJob.update_url, {
+          installation_id: workstation,
+          state: bridgeResult.bridge_state,
+          bridge_job_id: bridgeResult.bridge_job_id || '',
+          error_code: bridgeResult.error_code || ''
+        });
+      }
+      if (bridgeResult.bridge_state === 'completed') {
+        statusNode.innerHTML = '';
+        var form = document.createElement('form');
+        form.method = 'post';
+        form.action = djangoJob.confirm_url;
+        form.style.display = 'inline';
+        form.innerHTML = '<input type="hidden" name="csrfmiddlewaretoken" value="' + (csrfInput ? csrfInput.value : '') + '"><input type="hidden" name="installation_id" value="' + workstation + '"><button class="btn btn-success" type="submit">Konfime enpresyon fizik</button>';
+        statusNode.appendChild(form);
+      } else if (bridgeResult.bridge_state === 'failed' || bridgeResult.bridge_state === 'unknown') {
+        throw new Error('Enpresyon an pa konfime: ' + bridgeResult.bridge_state);
+      } else {
+        statusNode.textContent = 'Travay la resevwa pa Device Bridge: ' + bridgeResult.bridge_state;
+      }
+    } catch (error) {
+      statusNode.textContent = error.message + ' Fallback impression systeme disponib.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
 {% endblock %}

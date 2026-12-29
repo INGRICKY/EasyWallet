@@ -31,6 +31,8 @@ urlpatterns = [
     path('agent/',include('agent.urls')),
     path('admins/',include('admins.urls')),
     path('savings/',include('savings.urls') ),
+    path('devices/', include('devices.urls')),
+    path('enterprises/', include('enterprises.urls')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

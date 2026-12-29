@@ -5,25 +5,37 @@
         <div class="app-topbar__inner">
             <div class="app-topbar__left">
                 <div class="app-topbar__controls">
-                    <button type="button" class="sidebar-toggle-btn btn btn-sm btn-outline-secondary" data-sidebar-toggle aria-label="Basculer le menu">
+                    <button type="button" class="sidebar-toggle-btn btn btn-sm btn-outline-secondary" data-sidebar-toggle data-app-drawer-toggle aria-label="Basculer le menu" aria-controls="app-sidebar" aria-expanded="false">
                         <i class="fa fa-bars"></i>
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary app-back-btn" onclick="window.history.back()">
+                    <button type="button" class="btn btn-sm btn-outline-secondary app-back-btn" onclick="window.history.back()" aria-label="Retour à la page précédente">
                         <i class="fa fa-arrow-left"></i>
                         <span>Retour</span>
                     </button>
                 </div>
-                <a href="{% url 'welcome_page' %}" class="app-brand">
+                <a href="{% url 'welcome_page' %}" class="app-brand" aria-label="{{ site_settings.site_name|default:'EasyWallet' }} — accueil">
                     {% if site_settings.logo %}
                     <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}">
                     {% else %}
                     <img src="{% static 'assets/images/TF_icon.png' %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
                     {% endif %}
                     <div class="app-brand__text">
-                        <strong>{{ site_settings.site_name|default:"EasyWallet" }}</strong>
+                        <strong class="app-brand__name app-truncate">{{ site_settings.site_name|default:"EasyWallet" }}</strong>
                         <small>{{ user.profile.type }}</small>
                     </div>
                 </a>
+                {% if available_enterprise_memberships|length > 1 %}
+                <form method="post" action="{% url 'enterprise_switch' %}" class="enterprise-switcher">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <label class="visually-hidden" for="enterprise-switch-select">Antrepriz aktif</label>
+                    <select id="enterprise-switch-select" name="enterprise_id" onchange="this.form.submit()" aria-label="Chwazi antrepriz aktif">
+                        {% for membership in available_enterprise_memberships %}
+                        <option value="{{ membership.enterprise_id }}" {% if membership.enterprise_id == enterprise.id %}selected{% endif %}>{{ membership.enterprise.display_name }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                {% endif %}
             </div>
 
             <div class="app-topbar__right">
@@ -38,7 +50,7 @@
 
                     {% if 'chat' in accessible_sections %}
                     <div class="topbar-preview" data-topbar-preview>
-                        <button type="button" class="app-icon-link topbar-preview__toggle" title="Chat instantane" data-topbar-preview-toggle aria-expanded="false">
+                        <button type="button" class="app-icon-link topbar-preview__toggle" title="Chat instantane" aria-label="Ouvrir le chat instantané" data-topbar-preview-toggle aria-expanded="false">
                             <i class="fa fa-comments"></i>
                             {% if chat_unread_count %}
                             <span class="badge bg-warning text-dark">{{ chat_unread_count }}</span>
@@ -69,7 +81,7 @@
 
                     {% if 'notifications' in accessible_sections or 'admin_space' in accessible_sections %}
                     <div class="topbar-preview" data-topbar-preview>
-                        <button type="button" class="app-icon-link topbar-preview__toggle" title="Notifications" data-topbar-preview-toggle aria-expanded="false">
+                        <button type="button" class="app-icon-link topbar-preview__toggle" title="Notifications" aria-label="Ouvrir les notifications" data-topbar-preview-toggle aria-expanded="false">
                             <i class="fa fa-bell"></i>
                             {% if withdrawal_transactions_count %}
                             <span class="badge bg-warning text-dark">{{ withdrawal_transactions_count }}</span>
@@ -100,7 +112,7 @@
 
                     {% if 'documents' in accessible_sections %}
                     <div class="topbar-preview" data-topbar-preview>
-                        <button type="button" class="app-icon-link topbar-preview__toggle" title="Documents" data-topbar-preview-toggle aria-expanded="false">
+                        <button type="button" class="app-icon-link topbar-preview__toggle" title="Documents" aria-label="Ouvrir les documents" data-topbar-preview-toggle aria-expanded="false">
                             <i class="fa fa-file-pdf-o"></i>
                         </button>
                         <div class="topbar-preview__panel" data-topbar-preview-panel>
@@ -127,7 +139,7 @@
                     {% endif %}
 
                     <div class="topbar-preview no-print" data-topbar-preview>
-                        <button type="button" class="app-icon-link topbar-preview__toggle" title="Historique des impressions" data-topbar-preview-toggle aria-expanded="false">
+                        <button type="button" class="app-icon-link topbar-preview__toggle" title="Historique des impressions" aria-label="Ouvrir l'historique des impressions" data-topbar-preview-toggle aria-expanded="false">
                             <i class="fa fa-print"></i>
                         </button>
                         <div class="topbar-preview__panel topbar-preview__panel--right" data-topbar-preview-panel>
@@ -155,11 +167,11 @@
                 </div>
 
                 <div class="app-user-chip">
-                    <a href="{% url 'profile' %}">
+                    <a href="{% url 'profile' %}" aria-label="Voir le profil de {{ user.get_full_name|default:user.email }}">
                         <i class="fa fa-user-circle"></i>
                         <span>{{ user.get_full_name|default:user.email }}</span>
                     </a>
-                    <a href="{% url 'account_logout' %}" class="app-logout-link">
+                    <a href="{% url 'account_logout' %}" class="app-logout-link" aria-label="Se déconnecter">
                         <i class="fa fa-sign-out"></i>
                     </a>
                 </div>

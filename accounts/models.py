@@ -44,6 +44,7 @@ ACCESS_SECTION_CHOICES = [
     ("admin_reports", "Rapports"),
     ("admin_settings", "Parametres du site"),
     ("admin_plans", "Plans d'epargne"),
+    ("devices", "Appareils"),
 ]
 
 ACCESS_SECTION_VALUES = {value for value, _ in ACCESS_SECTION_CHOICES}
@@ -67,6 +68,7 @@ def get_default_access_sections(profile_type):
             "chat",
             "documents",
             "agent_space",
+            "devices",
         ],
         ProfileType.ADMIN: [
             "home",
@@ -86,6 +88,7 @@ def get_default_access_sections(profile_type):
             "employee_payroll",
             "admin_settings",
             "admin_plans",
+            "devices",
         ],
         ProfileType.SUPERADMIN: [value for value, _ in ACCESS_SECTION_CHOICES],
     }
@@ -104,6 +107,7 @@ def get_default_employee_access_sections(employee_status):
             "notifications",
             "chat",
             "documents",
+            "devices",
         ],
         EmployeeStatus.ACCOUNTANT: [
             "home",
@@ -117,6 +121,7 @@ def get_default_employee_access_sections(employee_status):
             "notifications",
             "chat",
             "documents",
+            "devices",
         ],
         EmployeeStatus.SECRETARY: [
             "home",
@@ -129,6 +134,7 @@ def get_default_employee_access_sections(employee_status):
             "notifications",
             "chat",
             "documents",
+            "devices",
         ],
         EmployeeStatus.HUMAN_RESOURCES: [
             "home",
@@ -141,6 +147,7 @@ def get_default_employee_access_sections(employee_status):
             "notifications",
             "chat",
             "documents",
+            "devices",
         ],
     }
     return list(default_sections.get(employee_status, default_sections[EmployeeStatus.CASHIER]))

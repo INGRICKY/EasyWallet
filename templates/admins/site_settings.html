@@ -22,45 +22,62 @@
             <div class="settings-binder__body">
         <div class="banner-grid">
             <div class="app-card settings-binder__panel is-active" data-settings-panel="general" role="tabpanel">
-                <h1 style="margin-top: 0;">Parametres du site</h1>
-                <p class="app-muted">Marque, guide commun, politiques séparées, thème TF et règles générales.</p>
+                <h1 style="margin-top: 0;">Paramètres de {{ enterprise.display_name }}</h1>
+                <p class="app-muted">Idantité, kontak, logo, imaj, dokiman ak règ ki pwòp pou antrepriz sa a.</p>
 
-                <form method="post" enctype="multipart/form-data">
+                <form method="post" enctype="multipart/form-data" class="app-form">
                     {% csrf_token %}
-                    <input type="hidden" name="action" value="site_settings">
+                    <input type="hidden" name="action" value="identity_settings">
+                    <h2>Idantité ak kontak</h2>
                     <div class="grid-form">
-                        {% for field in site_form %}
-                        {% if field.name != "appearance_mode" %}
+                        {% for field in identity_form %}
                         <div class="field-group">
-                            <label for="{{ field.id_for_label }}">
-                                {% if field.name == "site_name" %}{{ field.label }}
-                                {% elif field.name == "support_email" %}{{ field.label }}
-                                {% elif field.name == "primary_color" %}{{ field.label }}
-                                {% elif field.name == "secondary_color" %}{{ field.label }}
-                                {% elif field.name == "heading_text_color" %}{{ field.label }}
-                                {% elif field.name == "body_text_color" %}{{ field.label }}
-                                {% elif field.name == "muted_text_color" %}{{ field.label }}
-                                {% elif field.name == "sidebar_background_color" %}{{ field.label }}
-                                {% elif field.name == "sidebar_text_color" %}{{ field.label }}
-                                {% elif field.name == "appearance_mode" %}{{ field.label }}
-                                {% elif field.name == "withdrawals_allowed_after_days" %}{{ field.label }}
-                                {% elif field.name == "help_document" %}{{ field.label }}
-                                {% elif field.name == "policy_client_document" %}{{ field.label }}
-                                {% elif field.name == "policy_agent_document" %}{{ field.label }}
-                                {% elif field.name == "policy_admin_document" %}{{ field.label }}
-                                {% else %}{{ field.label }}{% endif %}
-                            </label>
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                             {{ field }}
                             {% if field.errors %}{{ field.errors }}{% endif %}
                         </div>
-                        {% endif %}
                         {% endfor %}
                     </div>
                     <div class="app-actions" style="margin-top: 18px;">
-                        <button type="submit" class="btn btn-primary">Enregistrer</button>
-                        {% if accessible_sections|has_section:"documents" %}
-                        <a href="{% url 'site_documents' %}" class="btn btn-outline-secondary">Documents</a>
-                        {% endif %}
+                        <button type="submit" class="btn btn-primary">Anrejistre idantité</button>
+                    </div>
+                </form>
+
+                <hr>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="branding_settings">
+                    <h2>Logo ak imaj</h2>
+                    {% if site_settings.logo %}<p><img src="{{ site_settings.logo.url }}" alt="Logo aktyèl" style="max-height:72px;max-width:220px;"></p>{% endif %}
+                    <div class="grid-form">
+                        {% for field in branding_form %}
+                        <div class="field-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}{{ field.errors }}{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="app-actions" style="margin-top:18px;"><button type="submit" class="btn btn-primary">Anrejistre mak la</button></div>
+                </form>
+
+                <hr>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="operations_settings">
+                    <h2>Dokiman ak règ finansye</h2>
+                    <div class="grid-form">
+                        {% for field in operations_form %}
+                        <div class="field-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}{{ field.errors }}{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="app-actions" style="margin-top:18px;">
+                        <button type="submit" class="btn btn-primary">Anrejistre règ yo</button>
+                        {% if accessible_sections|has_section:"documents" %}<a href="{% url 'site_documents' %}" class="btn btn-outline-secondary">Dokiman</a>{% endif %}
                     </div>
                 </form>
             </div>

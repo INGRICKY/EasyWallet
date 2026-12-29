@@ -128,10 +128,10 @@
     }
 </style>
 
-<main class="splash-page" aria-label="EasyWallet">
+<main class="splash-page" aria-label="{{ site_settings.site_name|default:'EasyWallet' }}"{% if site_settings.hero_image %} style="background-image:linear-gradient(rgba(5,8,6,.72),rgba(5,8,6,.72)),url('{{ site_settings.hero_image.url }}');background-size:cover;background-position:center;"{% endif %}>
     <section class="splash-inner">
         <div class="splash-logo-ring">
-            <img src="{% static 'assets/images/TF_icon.png' %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
+            <img src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'assets/images/TF_icon.png' %}{% endif %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
         </div>
         <h1>{{ site_settings.site_name|default:"EasyWallet" }}</h1>
         <p>Ouverture de votre espace securise.</p>

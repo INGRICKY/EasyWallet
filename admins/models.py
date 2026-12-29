@@ -5,6 +5,11 @@ from django.utils.crypto import get_random_string
 
 
 class HomeBanner(models.Model):
+    enterprise = models.ForeignKey(
+        "enterprises.Enterprise",
+        on_delete=models.CASCADE,
+        related_name="home_banners",
+    )
     title = models.CharField(max_length=200)
     subtitle = models.CharField(max_length=200, blank=True)
     description = models.TextField(blank=True)

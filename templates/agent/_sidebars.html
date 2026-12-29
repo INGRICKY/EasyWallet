@@ -121,8 +121,8 @@
     }
 </style>
 
-<div class="page-sidebar app-sidebar agent-sidebar">
-    <div class="page-sidebar-wrapper" id="main-menu-wrapper">
+<aside class="page-sidebar app-sidebar agent-sidebar" id="app-sidebar" aria-label="Navigation caissier">
+    <nav class="page-sidebar-wrapper" id="main-menu-wrapper" aria-label="Menu principal caissier">
         <div class="profile-info row g-0">
             <div class="profile-image col-4">
                 <a href="{% url 'profile' %}">
@@ -208,6 +208,10 @@
             </li>
             {% endif %}
 
+            {% if 'devices' in accessible_sections %}
+            <li><a href="{% url 'device_dashboard' %}"><i class="fa fa-plug"></i><span class="title">Appareils</span></a></li>
+            {% endif %}
+
             <li class="menu-section">Profil</li>
 
             <li>
@@ -217,7 +221,7 @@
                 </a>
             </li>
         </ul>
-    </div>
+    </nav>
 
     <div class="project-info">
         <div class="block1">
@@ -229,4 +233,4 @@
             </div>
         </div>
     </div>
-</div>
+</aside>

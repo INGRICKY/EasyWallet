@@ -1,0 +1,69 @@
+{% extends base_template %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.device-shell{padding:24px}.device-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:20px}.device-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.device-card{padding:18px;border:1px solid var(--border-soft);border-radius:16px;background:var(--surface-card)}.device-card__status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:rgba(var(--brand-primary-rgb),.1);font-weight:800;font-size:12px}.device-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}@media(max-width:900px){.device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.device-shell{padding:14px}.device-head{flex-direction:column}.device-grid{grid-template-columns:1fr}}
+</style>
+{% endblock %}
+
+{% block content %}
+<main id="main-content" class="device-shell">
+  <div class="device-head"><div><h1>Appareils</h1><p class="app-muted">Diagnostic USB, Bluetooth, reseau, impression et authentification.</p></div><a class="btn btn-light" href="{% url 'passbook_printer_calibration' %}"><i class="fa fa-sliders"></i> Calibrer</a></div>
+  <section class="device-grid" aria-label="Etat des appareils">
+    <article class="device-card" data-device-card="bridge"><h2>Device Bridge</h2><span class="device-card__status" data-device-status="bridge">Verification en attente</span></article>
+    <article class="device-card" data-device-card="printer"><h2>Imprimante passbook</h2><span class="device-card__status" data-device-status="printer">Fallback systeme disponible</span></article>
+    <article class="device-card" data-device-card="biometric"><h2>Biometrique</h2><span class="device-card__status" data-device-status="biometric">WebAuthn a verifier</span></article>
+    <article class="device-card" data-device-card="keypad"><h2>Clavier numerique</h2><span class="device-card__status" data-device-status="keypad">Mode clavier HID</span><input class="form-control" inputmode="numeric" data-keypad-test placeholder="Tester le clavier"></article>
+    <article class="device-card" data-device-card="browser"><h2>Support navigateur</h2><span class="device-card__status" data-device-status="browser">Detection locale</span></article>
+    <article class="device-card" data-device-card="network"><h2>Reseau</h2><span class="device-card__status" data-device-status="network">HTTPS local securise</span></article>
+  </section>
+  <div class="device-actions"><button class="btn btn-primary" type="button" data-device-pair>Associer Device Bridge</button><button class="btn btn-light" type="button" data-device-refresh>Actualiser</button><a class="btn btn-light" href="{% url 'passbook_printer_calibration' %}">Tester impression</a><button class="btn btn-light" type="button" data-device-biometric-test>Tester biometrique</button><button class="btn btn-light" type="button" data-device-keypad-button>Tester clavier</button></div>
+  {{ bridge_config|json_script:"device-bridge-config" }}
+</main>
+<script src="{% static 'assets/js/device_bridge.js' %}"></script>
+<script>
+(function () {
+  var configNode = document.getElementById('device-bridge-config');
+  if (!configNode || !window.EasyWalletDeviceBridge) return;
+  var config = JSON.parse(configNode.textContent);
+  var client = window.EasyWalletDeviceBridge.createClient({
+    origin: config.bridge_origin,
+    healthTimeoutMs: config.health_timeout_ms,
+    submitTimeoutMs: config.submit_timeout_ms,
+    maxRows: config.max_rows,
+    maxPayloadBytes: config.max_payload_bytes
+  });
+  var status = function (name) { return document.querySelector('[data-device-status="' + name + '"]'); };
+  function renderCapabilities() {
+    var values = client.capabilities();
+    status('browser').textContent = Object.keys(values).filter(function (key) { return values[key]; }).join(', ') || 'Fallback navigateur';
+    var biometric = window.EasyWalletDeviceBridge.webauthnCapability();
+    status('biometric').textContent = biometric.supported ? 'WebAuthn pare' : 'WebAuthn indisponible';
+  }
+  async function refresh() {
+    var result = await client.health();
+    status('bridge').textContent = result.state === 'ready' ? 'Connecte' : 'Hors ligne - fallback actif';
+  }
+  async function pair() {
+    status('bridge').textContent = 'Association en cours...';
+    var result = await client.pair();
+    if (result.state === 'ready' && result.pairing_session) {
+      sessionStorage.setItem('easywallet_bridge_pairing_session', result.pairing_session);
+      window.easyWalletBridgePairingSession = result.pairing_session;
+      status('bridge').textContent = 'Associe et connecte';
+    } else {
+      status('bridge').textContent = 'Association impossible';
+    }
+  }
+  renderCapabilities();
+  var keypadInput = document.querySelector('[data-keypad-test]');
+  window.EasyWalletDeviceBridge.attachKeypadDiagnostic(keypadInput, status('keypad'));
+  document.querySelector('[data-device-refresh]').addEventListener('click', refresh);
+  document.querySelector('[data-device-pair]').addEventListener('click', pair);
+  document.querySelector('[data-device-biometric-test]').addEventListener('click', function () { renderCapabilities(); });
+  document.querySelector('[data-device-keypad-button]').addEventListener('click', function () { keypadInput.focus(); });
+})();
+</script>
+{% endblock %}
+

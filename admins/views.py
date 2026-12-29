@@ -59,6 +59,8 @@ from savings.views import (
 )
 from .forms import AccessControlForm, HomeBannerForm, RoleAssignmentForm, SiteSettingsForm
 from .models import HomeBanner, SiteSettings, SystemNotification, Incident, IncidentPriority, IncidentStatus, NotificationSeverity
+from enterprises.forms import EnterpriseBrandingForm, EnterpriseIdentityForm, EnterpriseOperationsForm
+from enterprises.models import EnterpriseMembership, EnterpriseSettings
 
 from accounts.models import EmployeeStatus, ProfileType, Profile, AccountSignatory, BiometricCredential, UserCode
 from accounts.views import _webauthn_server, _webauthn_creation_options_json, _webauthn_json_value
@@ -172,7 +174,18 @@ def admin_panel_required(view_func):
             and required_section
             and required_section in getattr(profile, "effective_access_sections", [])
         )
-        if profile_type not in ADMIN_PANEL_ROLES and not has_section_access:
+        enterprise_role = getattr(getattr(request, "enterprise_membership", None), "role", None)
+        is_enterprise_branding_route = route_name in {
+            "site_settings", "manage_home_banners", "delete_home_banner"
+        }
+        has_enterprise_branding_access = (
+            request.user.is_superuser
+            or enterprise_role in {EnterpriseMembership.Role.OWNER, EnterpriseMembership.Role.ADMIN}
+        )
+        if is_enterprise_branding_route and not has_enterprise_branding_access:
+            messages.error(request, "Vous n'avez pas l'autorisation d'acceder a cet espace.")
+            return redirect("home")
+        if not is_enterprise_branding_route and profile_type not in ADMIN_PANEL_ROLES and not has_section_access:
             messages.error(request, "Vous n'avez pas l'autorisation d'acceder a cet espace.")
             return redirect("home")
         return view_func(request, *args, **kwargs)
@@ -638,7 +651,7 @@ def _generate_employee_payroll(employee, actor_user, plan=None, amount=None, cus
             source_meta={
                 "payroll_entry_ids": list(pending_entries.values_list("id", flat=True)),
                 "generated_at": timezone.localtime().isoformat(),
-                "base_employee_payroll": profile_payroll_amount,
+                "base_employee_payroll": str(profile_payroll_amount),
                 "payroll_plan_id": plan.pk,
                 "custom_amount": amount not in (None, ""),
                 "custom_label": custom_label,
@@ -658,8 +671,8 @@ def _generate_employee_payroll(employee, actor_user, plan=None, amount=None, cus
                 "payroll_dict": {
                     "payroll_id": payroll.pk,
                     "entries_count": payroll.activation_count,
-                    "amount": payroll.amount,
-                    "base_employee_payroll": profile_payroll_amount,
+                    "amount": str(payroll.amount),
+                    "base_employee_payroll": str(profile_payroll_amount),
                     "payroll_plan_id": plan.pk,
                     "admin_user": actor_user.pk,
                     "custom_label": custom_label,
@@ -2510,16 +2523,17 @@ def manage_plan_configurations(request):
 
 @admin_panel_required
 def manage_home_banners(request):
+    enterprise = request.enterprise
     edit_id = request.GET.get("edit")
     banner_to_edit = None
     if edit_id:
-        banner_to_edit = get_object_or_404(HomeBanner, pk=edit_id)
+        banner_to_edit = get_object_or_404(HomeBanner, pk=edit_id, enterprise=enterprise)
 
     if request.method == "POST":
         action = request.POST.get("action", "save")
         action_banner_id = request.POST.get("action_banner_id")
         if action in {"toggle", "duplicate"} and action_banner_id:
-            source = get_object_or_404(HomeBanner, pk=action_banner_id)
+            source = get_object_or_404(HomeBanner, pk=action_banner_id, enterprise=enterprise)
             if action == "toggle":
                 source.is_active = not source.is_active
                 source.save(update_fields=["is_active", "updated_at"])
@@ -2528,22 +2542,24 @@ def manage_home_banners(request):
                 source.pk = None
                 source.title = f"{source.title} - Copie"
                 source.is_active = False
-                source.order = HomeBanner.objects.count() + 1
+                source.order = HomeBanner.objects.filter(enterprise=enterprise).count() + 1
                 source.save()
                 messages.success(request, "Bannière dupliquée en mode inactif.")
             return redirect("manage_home_banners")
 
         banner_id = request.POST.get("banner_id")
-        instance = HomeBanner.objects.filter(pk=banner_id).first() if banner_id else None
+        instance = get_object_or_404(HomeBanner, pk=banner_id, enterprise=enterprise) if banner_id else None
         form = HomeBannerForm(request.POST, request.FILES, instance=instance)
         if form.is_valid():
-            form.save()
+            banner = form.save(commit=False)
+            banner.enterprise = enterprise
+            banner.save()
             messages.success(request, "Bannière enregistrée avec succès.")
             return redirect("manage_home_banners")
     else:
         form = HomeBannerForm(instance=banner_to_edit)
 
-    banners = HomeBanner.objects.all()
+    banners = HomeBanner.objects.filter(enterprise=enterprise)
     search = (request.GET.get("search") or "").strip()
     status = request.GET.get("status")
     start_date = _parse_report_date(request.GET.get("start_date"))
@@ -2565,7 +2581,7 @@ def manage_home_banners(request):
         banners = banners.filter(created_at__date__lte=end_date)
 
     banners = banners.order_by("order", "-created_at")
-    all_banners = HomeBanner.objects.all()
+    all_banners = HomeBanner.objects.filter(enterprise=enterprise)
     banner_stats = {
         "total": all_banners.count(),
         "live": sum(1 for item in all_banners if item.publication_status == "live"),
@@ -2577,12 +2593,13 @@ def manage_home_banners(request):
         "banners": banners,
         "banner_to_edit": banner_to_edit,
         "banner_stats": banner_stats,
+        "enterprise": enterprise,
     })
 
 
 @admin_panel_required
 def delete_home_banner(request, pk):
-    banner = get_object_or_404(HomeBanner, pk=pk)
+    banner = get_object_or_404(HomeBanner, pk=pk, enterprise=request.enterprise)
     if request.method == "POST":
         banner.delete()
     return redirect("manage_home_banners")
@@ -2591,22 +2608,43 @@ def delete_home_banner(request, pk):
 @admin_panel_required
 def site_settings_view(request):
     """Permet a l'administration de piloter apparence, documents et droits."""
-    settings_obj = SiteSettings.get_solo()
+    enterprise = request.enterprise
+    settings_obj = EnterpriseSettings.for_enterprise(enterprise)
     can_manage_roles = getattr(request.user.profile, "type", None) == ProfileType.SUPERADMIN
     can_manage_access = getattr(request.user.profile, "type", None) in {ProfileType.ADMIN, ProfileType.SUPERADMIN}
 
-    site_form = SiteSettingsForm(instance=settings_obj)
+    identity_form = EnterpriseIdentityForm(instance=enterprise)
+    branding_form = EnterpriseBrandingForm(instance=settings_obj)
+    operations_form = EnterpriseOperationsForm(instance=settings_obj)
     role_form = RoleAssignmentForm()
     access_form = AccessControlForm()
 
     if request.method == "POST":
         action = request.POST.get("action")
 
-        if action == "site_settings":
-            site_form = SiteSettingsForm(request.POST, request.FILES, instance=settings_obj)
-            if site_form.is_valid():
-                site_form.save()
-                messages.success(request, "Les parametres du site ont ete enregistres.")
+        if action == "identity_settings":
+            identity_form = EnterpriseIdentityForm(request.POST, instance=enterprise)
+            if identity_form.is_valid():
+                identity_form.save()
+                messages.success(request, "Idantite antrepriz la mete ajou.")
+                return redirect("site_settings")
+
+        if action == "branding_settings":
+            branding_form = EnterpriseBrandingForm(
+                request.POST, request.FILES, instance=settings_obj
+            )
+            if branding_form.is_valid():
+                branding_form.save()
+                messages.success(request, "Mak ak koule antrepriz la mete ajou.")
+                return redirect("site_settings")
+
+        if action in {"operations_settings", "site_settings"}:
+            operations_form = EnterpriseOperationsForm(
+                request.POST, request.FILES, instance=settings_obj
+            )
+            if operations_form.is_valid():
+                operations_form.save()
+                messages.success(request, "Reg ak dokiman antrepriz la mete ajou.")
                 return redirect("site_settings")
 
         if action == "appearance_settings":
@@ -2616,7 +2654,7 @@ def site_settings_view(request):
                 return redirect("site_settings")
             settings_obj.appearance_mode = appearance_mode
             settings_obj.save(update_fields=["appearance_mode"])
-            messages.success(request, "Le theme d'EasyWallet a ete mis a jour.")
+            messages.success(request, "Tem antrepriz la mete ajou.")
             return redirect("site_settings")
 
         if action == "assign_role":
@@ -2681,7 +2719,10 @@ def site_settings_view(request):
             messages.success(request, f"Les acces par defaut de {target_user.email} ont ete restaures.")
             return redirect("site_settings")
 
-    users = User.objects.select_related("profile").order_by("first_name", "last_name", "email")
+    users = User.objects.select_related("profile").filter(
+        enterprise_memberships__enterprise=enterprise,
+        enterprise_memberships__is_active=True,
+    ).distinct().order_by("first_name", "last_name", "email")
     for current_user in users:
         current_user.profile, _ = Profile.objects.get_or_create(
             user=current_user,
@@ -2692,7 +2733,10 @@ def site_settings_view(request):
         request,
         "admins/site_settings.html",
         {
-            "site_form": site_form,
+            "enterprise": enterprise,
+            "identity_form": identity_form,
+            "branding_form": branding_form,
+            "operations_form": operations_form,
             "role_form": role_form,
             "access_form": access_form,
             "users": users,

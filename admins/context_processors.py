@@ -2,12 +2,16 @@ from django.db.models import Q
 
 from accounts.models import ChatMessage, ProfileType
 from savings.models import PassbookPrintedEntry, Pocket, PocketAdmin, Status, TansactionType, Transaction
+from .models import HomeBanner
+from django.utils import timezone
 
-from .models import SiteSettings
+from enterprises.models import Enterprise, EnterpriseSettings
 
 
 def global_site_context(request):
-    site_settings = SiteSettings.get_solo()
+    active_enterprise = getattr(request, "enterprise", None)
+    enterprise = active_enterprise or Enterprise.get_default()
+    site_settings = EnterpriseSettings.for_enterprise(enterprise)
     user = getattr(request, "user", None)
     profile = getattr(user, "profile", None) if user and user.is_authenticated else None
     resolved_appearance_mode = (
@@ -39,6 +43,9 @@ def global_site_context(request):
     theme_palette = tf_palettes[resolved_appearance_mode]
     accessible_sections = list(getattr(profile, "effective_access_sections", [])) if profile else []
     context = {
+        "enterprise": enterprise,
+        "has_active_enterprise": active_enterprise is not None,
+        "available_enterprise_memberships": [],
         "site_settings": site_settings,
         "resolved_appearance_mode": resolved_appearance_mode,
         "theme_palette": theme_palette,
@@ -51,10 +58,21 @@ def global_site_context(request):
         "topbar_print_count": 0,
         "admin_pocket_amount": 0,
         "agent_pocket_amount": 0,
+        "login_banners": HomeBanner.objects.filter(enterprise=enterprise, is_active=True).filter(
+            Q(publish_from__isnull=True) | Q(publish_from__lte=timezone.now()),
+            Q(publish_until__isnull=True) | Q(publish_until__gte=timezone.now()),
+        ).order_by("order", "-created_at")[:8],
     }
 
     if not user or not user.is_authenticated:
         return context
+
+    context["available_enterprise_memberships"] = list(
+        user.enterprise_memberships.select_related("enterprise").filter(
+            is_active=True,
+            enterprise__is_active=True,
+        ).order_by("enterprise__display_name", "pk")
+    )
 
     context["chat_unread_count"] = ChatMessage.objects.filter(
         recipient=user,
@@ -80,7 +98,8 @@ def global_site_context(request):
     context["topbar_notifications_preview"] = pending_notifications.order_by("-created_at", "-pk")[:4]
 
     documents_preview = []
-    if site_settings.help_document:
+    can_read_enterprise_documents = active_enterprise is not None
+    if can_read_enterprise_documents and site_settings.help_document:
         documents_preview.append({"label": "Guide d’utilisation", "url": site_settings.help_document.url})
 
     profile_type = getattr(profile, "type", None)
@@ -96,7 +115,7 @@ def global_site_context(request):
         policy_document = site_settings.policy_admin_document
         policy_label = "Politique administration"
 
-    if policy_document:
+    if can_read_enterprise_documents and policy_document:
         documents_preview.append({"label": policy_label, "url": policy_document.url})
     context["topbar_documents_preview"] = documents_preview
 

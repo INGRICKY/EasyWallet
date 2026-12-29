@@ -37,8 +37,8 @@
     }
 </style>
 
-<div class="page-sidebar app-sidebar">
-    <div class="page-sidebar-wrapper" id="main-menu-wrapper">
+<aside class="page-sidebar app-sidebar admin-sidebar" id="app-sidebar" aria-label="Navigation administration">
+    <nav class="page-sidebar-wrapper" id="main-menu-wrapper" aria-label="Menu principal administration">
         <div class="profile-info row g-0">
             <div class="profile-image col-4">
                 <a href="{% url 'profile' %}">
@@ -185,6 +185,10 @@
             </li>
             {% endif %}
 
+            {% if 'devices' in accessible_sections %}
+            <li><a href="{% url 'device_dashboard' %}"><i class="fa fa-plug"></i><span class="title">Appareils</span></a></li>
+            {% endif %}
+
             {% if 'chat' in accessible_sections or 'documents' in accessible_sections or 'admin_space' in accessible_sections or 'home' in accessible_sections %}
             <li class="menu-section">Communication</li>
             {% endif %}
@@ -228,7 +232,7 @@
             </li>
             {% endif %}
         </ul>
-    </div>
+    </nav>
 
     <div class="project-info">
         <div class="block1">
@@ -240,4 +244,4 @@
             </div>
         </div>
     </div>
-</div>
+</aside>

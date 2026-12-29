@@ -13,6 +13,11 @@ ROUTE_SECTION_MAP = {
     "site_documents": "documents",
     "agent_space": "agent_space",
     "deposit_create": "agent_space",
+    "device_dashboard": "devices",
+    "device_preference_api": "devices",
+    "device_passbook_job_create": "devices",
+    "device_job_update": "devices",
+    "device_passbook_job_confirm": "devices",
 }
 
 LOGIN_REDIRECT_ROUTES = {"deposit_create"}

@@ -446,7 +446,7 @@
 <main class="signup-page">
     <section class="signup-brand-panel" aria-label="EasyWallet">
         <div class="signup-brand-inner">
-            <img class="signup-brand-logo" src="{% static 'assets/images/TF_logo.png' %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
+            <img class="signup-brand-logo" src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'assets/images/TF_logo.png' %}{% endif %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
             <h1>{{ site_settings.site_name|default:"EasyWallet" }}</h1>
             <p>Creez votre compte et preparez votre espace financier personnel en quelques etapes.</p>
             <span>¨Dévéloppée par Technology Fun Association¨</span>
@@ -464,7 +464,7 @@
                 <p>Vous avez deja un compte ? <a href="{{ login_url }}">Connectez-vous</a>.</p>
             </div>
 
-            <form class="signup business" id="signup_form" method="post" action="{% url 'account_signup' %}" enctype="multipart/form-data">
+            <form class="signup business app-form" id="signup_form" method="post" action="{% url 'account_signup' %}" enctype="multipart/form-data">
                 {% csrf_token %}
 
                 <div class="signup-grid">

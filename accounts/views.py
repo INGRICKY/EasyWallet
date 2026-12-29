@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
@@ -35,7 +35,7 @@ from savings.views import (
     send_transaction_chat_notifications,
 )
 from savings.models import PayrollEventType
-from admins.models import SiteSettings
+from enterprises.models import Enterprise, EnterpriseSettings
 
 from .forms import PasswordChangeForm, UserCodeForm, UserPreferenceForm, UserUpdateForm
 from .models import ChatMessage, Profile, ProfileType, User
@@ -634,7 +634,10 @@ def chat_send_api(request):
 
 @login_required
 def site_documents_view(request):
-    site_settings = SiteSettings.get_solo()
+    enterprise = getattr(request, "enterprise", None)
+    if enterprise is None:
+        raise PermissionDenied("Ou bezwen yon membership antrepriz aktif pou gade dokiman sa yo.")
+    site_settings = EnterpriseSettings.for_enterprise(enterprise)
     base_template = 'base.html' if getattr(request, 'user', None) and request.user.is_authenticated else 'home/base.html'
     return render(
         request,
