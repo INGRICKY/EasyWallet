@@ -8,23 +8,23 @@
 {% block extra_css %}
 <style>
     :root {
-        --login-black: #060705;
-        --login-panel: rgba(17, 18, 15, 0.92);
-        --login-gold: #d8a933;
-        --login-gold-soft: #ffe08a;
+        --login-black: #111418;
+        --login-panel: #111418;
+        --login-red: #e3182d;
+        --login-turquoise: #00b8cc;
         --login-border: rgba(255, 255, 255, 0.12);
-        --login-text: #f8fafc;
-        --login-muted: rgba(248, 250, 252, 0.66);
+        --login-text: #ffffff;
+        --login-muted: #aeb4bd;
     }
 
     body {
         min-height: 100vh;
-        background: #fff;
+        background: #f5f7fa;
     }
 
     body.app-body {
         padding-top: 0 !important;
-        background: #fff !important;
+        background: #f5f7fa !important;
     }
 
     #global-loader,
@@ -44,20 +44,20 @@
     .login-page {
         min-height: 100vh;
         min-height: 100dvh;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(360px, 520px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
         color: var(--login-text);
-        background: #fff;
+        background: linear-gradient(135deg, #f5f7fa, #e4e9ef);
     }
 
     .login-brand-panel {
         position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: clamp(32px, 6vw, 72px);
+        display: block;
+        padding: 0;
         overflow: hidden;
-        background: #fff;
+        background: transparent;
     }
 
     .login-brand-panel::before {
@@ -70,11 +70,12 @@
     .login-brand-inner {
         position: relative;
         z-index: 1;
-        width: min(440px, 100%);
+        width: 100%;
     }
 
-    .login-carousel { width: 100%; }
-    .login-slide { display:none; position:relative; min-height:75vh; padding:42px; border-radius:18px; background-size:cover; background-position:center; overflow:hidden; color:#fff; }
+    .login-container { display:grid; grid-template-columns:minmax(0,57fr) minmax(0,43fr); width:100%; max-width:1400px; min-height:700px; background:var(--login-black); border-radius:26px; overflow:hidden; box-shadow:0 25px 65px rgba(0,0,0,.18); }
+    .login-carousel { position:relative; width:100%; height:100%; min-height:700px; overflow:hidden; border-right:5px solid var(--login-red); }
+    .login-slide { display:none; position:absolute; inset:0; min-height:100%; padding:42px; border-radius:0; background-size:cover; background-position:center; overflow:hidden; color:#fff; }
     .login-slide.is-active { display:flex; align-items:flex-end; }
     .login-slide::before { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.05)); }
     .login-slide-content { position:relative; z-index:1; }
@@ -82,13 +83,13 @@
     .login-slide p { color:rgba(255,255,255,.9); }
     .login-dots { display:flex; gap:8px; justify-content:center; margin-top:14px; }
     .login-dot { width:9px; height:9px; border:0; border-radius:50%; background:#c9c9c9; }
-    .login-dot.is-active { background:var(--login-gold); }
+    .login-dot.is-active { background:var(--login-red); }
 
     .login-brand-logo {
         width: min(260px, 72vw);
         height: auto;
         display: block;
-        filter: drop-shadow(0 26px 56px rgba(216, 169, 51, 0.2));
+        filter: drop-shadow(0 26px 56px rgba(227,24,45,.2));
     }
 
     .login-brand-inner h1 {
@@ -113,7 +114,8 @@
         align-items: center;
         justify-content: center;
         padding: clamp(18px, 4vw, 48px);
-            background: #fff;
+        padding:50px;
+        background: linear-gradient(145deg, #181b1e, #101214);
         backdrop-filter: blur(18px);
     }
 
@@ -124,7 +126,7 @@
         border: 1px solid var(--login-border);
         border-radius: 8px;
         background: var(--login-panel);
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34), 0 32px 70px rgba(216, 169, 51, 0.18);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34), 0 32px 70px rgba(227,24,45,.18);
     }
 
     .login-card-pro::after {
@@ -136,7 +138,7 @@
         height: 72px;
         border-radius: 999px;
         background:
-            radial-gradient(ellipse at center, rgba(255, 224, 138, 0.58), rgba(216, 169, 51, 0.28) 42%, transparent 72%);
+            radial-gradient(ellipse at center, rgba(0,184,204,.38), rgba(0,184,204,.28) 42%, transparent 72%);
         filter: blur(14px);
         pointer-events: none;
         z-index: -1;
@@ -148,7 +150,7 @@
         display: grid;
         place-items: center;
         margin-bottom: 22px;
-        border: 1px solid rgba(216, 169, 51, 0.28);
+        border: 1px solid rgba(0,184,204,.28);
         border-radius: 8px;
         background: #050604;
     }
@@ -179,7 +181,7 @@
     }
 
     .login-card-pro a {
-        color: var(--login-gold-soft);
+        color: var(--login-turquoise);
         font-weight: 700;
     }
 
@@ -196,7 +198,7 @@
     .login-card-pro .asteriskField,
     .login-card-pro label .asteriskField,
     .login-card-pro .requiredField .asteriskField {
-        color: var(--login-gold-soft) !important;
+        color: var(--login-red) !important;
     }
 
 
@@ -210,9 +212,9 @@
     }
 
     .login-card-pro .form-control:focus {
-        border-color: rgba(216, 169, 51, 0.76);
+        border-color: var(--login-turquoise);
         background: rgba(255, 255, 255, 0.11);
-        box-shadow: 0 0 0 3px rgba(216, 169, 51, 0.14);
+        box-shadow: 0 0 0 3px rgba(0,184,204,.14);
     }
 
     .login-card-pro .form-control::placeholder {
@@ -237,17 +239,17 @@
         min-width: 150px;
         border: 0;
         border-radius: 8px;
-        background: linear-gradient(135deg, var(--login-gold), var(--login-gold-soft));
-        color: #11120f;
+        background: var(--login-red);
+        color: #fff;
         font-weight: 800;
-        box-shadow: 0 16px 32px rgba(216, 169, 51, 0.2);
+        box-shadow: 0 16px 32px rgba(227,24,45,.2);
     }
 
     .login-submit:hover,
     .login-submit:focus {
-        color: #11120f;
+        color: #fff;
         transform: translateY(-1px);
-        box-shadow: 0 20px 36px rgba(216, 169, 51, 0.28);
+        box-shadow: 0 20px 36px rgba(0,184,204,.28);
     }
 
     .forgot-link {
@@ -341,7 +343,7 @@
             padding: 20px 18px;
             border: 1px solid var(--login-border);
             background: var(--login-panel);
-            box-shadow: 0 22px 58px rgba(0, 0, 0, 0.36), 0 30px 62px rgba(216, 169, 51, 0.22);
+            box-shadow: 0 22px 58px rgba(0, 0, 0, 0.36), 0 30px 62px rgba(227,24,45,.22);
         }
 
         .login-card-pro > p,
@@ -400,33 +402,55 @@
         }
 
         .login-card-pro .auth-switch-mobile a {
-            color: var(--login-gold-soft);
+            color: var(--login-turquoise);
             font-weight: 800;
         }
     }
 </style>
+<style>
+/* Colbert Autopart V2 */
+.ca-auth-page{--ca-red:#e3182d;--ca-red-hover:#c81024;--ca-teal:#00bfd2;--ca-dark:#111316;--ca-muted:#b9bec5;box-sizing:border-box;width:100%;min-height:100vh;display:grid;place-items:center;padding:clamp(28px,6.8vh,72px) 6.85vw;background:linear-gradient(145deg,#f1f4f8,#e4e9f0);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.ca-auth-page *{box-sizing:border-box}.ca-auth-shell{display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);width:100%;max-width:1660px;min-height:clamp(620px,85.8vh,830px);overflow:hidden;border-radius:30px;background:var(--ca-dark);box-shadow:0 20px 55px rgba(24,36,50,.19)}
+.ca-auth-ads{position:relative;min-width:0;overflow:hidden;border-right:5px solid var(--ca-red)}.ca-auth-carousel{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}.ca-auth-carousel .login-slide{inset:0;width:100%;height:100%;min-height:0;padding:0;border-radius:0}.ca-auth-carousel .login-slide::before,.ca-auth-carousel .login-slide-content{display:none}.ca-auth-carousel .login-dots{position:absolute;z-index:3;bottom:24px;left:0;right:0;margin:0}.ca-auth-carousel .login-dot.is-active{background:var(--ca-red)}
+.ca-auth-arrow{position:absolute;z-index:4;top:50%;transform:translateY(-50%);width:44px;height:44px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:28px}.ca-auth-arrow.prev{left:18px}.ca-auth-arrow.next{right:18px}
+.ca-auth-panel{min-width:0;padding:50px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,#181b1e,#101214)}.ca-auth-panel .login-card-pro{width:100%;max-width:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.ca-auth-panel .login-card-pro::after{display:none}.ca-auth-panel .login-card-logo{width:120px;height:112px;margin-bottom:24px;border:2px solid var(--ca-teal);border-radius:14px;background:#fff}.ca-auth-panel .login-submit{width:100%;min-height:64px;border-radius:12px;background:var(--ca-red);color:#fff;font-family:inherit}.ca-auth-panel .login-submit:hover{background:var(--ca-red-hover)}
+@media(max-width:768px){.ca-auth-page{padding:15px}.ca-auth-shell{grid-template-columns:1fr;min-height:auto}.ca-auth-panel{order:1;padding:30px 25px}.ca-auth-ads{order:2;min-height:300px;border-right:0;border-top:5px solid var(--ca-red)}.ca-auth-carousel{min-height:300px}}
+.ca-auth-shell{grid-template-columns:minmax(0,52fr) minmax(0,48fr)}
+.ca-auth-panel{padding:40px}
+@media (max-width: 1024px) {
+  .login-page { background:#f5f7fa !important; }
+  .login-container { grid-template-columns:1fr; min-height:auto; }
+  .login-brand-panel { display:block; order:2; min-height:300px; }
+  .login-carousel { min-height:300px; }
+  .login-slide { min-height:300px; }
+  .login-form-panel { order:1; background:linear-gradient(145deg,#181b1e,#101214) !important; }
+}
+</style>
+<style>
+/* V3 full-width laptop sizing overrides. */
+.ca-auth-page{min-height:100svh!important;padding:clamp(12px,2.7vh,26px) clamp(12px,1.8vw,30px)!important;max-width:none!important}
+.ca-auth-shell{grid-template-columns:minmax(0,57fr) minmax(0,43fr)!important;max-width:none!important;min-height:calc(100svh - clamp(12px,2.7vh,26px)*2)!important;border-radius:28px!important}
+.ca-auth-panel{padding:clamp(24px,4.2vh,48px) clamp(28px,3.3vw,64px) clamp(24px,4.2vh,48px) clamp(36px,5.1vw,85px)!important}
+@media(max-width:768px){.ca-auth-page{padding:12px!important}.ca-auth-shell{grid-template-columns:1fr!important;min-height:auto!important}.ca-auth-panel{order:1;padding:30px 25px!important}.ca-auth-ads{order:2;min-height:300px}.ca-auth-carousel{min-height:300px}}
+</style>
 {% endblock %}
 
 {% block extra_body %}<script>
-document.addEventListener('DOMContentLoaded',function(){const s=[...document.querySelectorAll('.login-slide')],d=[...document.querySelectorAll('.login-dot')];if(s.length<2)return;let i=0;setInterval(()=>{s[i].classList.remove('is-active');if(d[i])d[i].classList.remove('is-active');i=(i+1)%s.length;s[i].classList.add('is-active');if(d[i])d[i].classList.add('is-active')},5000);});
+document.addEventListener('DOMContentLoaded',function(){const s=[...document.querySelectorAll('.login-slide')],d=[...document.querySelectorAll('.login-dot')];if(s.length<2)return;let i=0;const show=n=>{s[i].classList.remove('is-active');if(d[i])d[i].classList.remove('is-active');i=(n+s.length)%s.length;s[i].classList.add('is-active');if(d[i])d[i].classList.add('is-active')};document.querySelector('.ca-auth-arrow.prev')?.addEventListener('click',()=>show(i-1));document.querySelector('.ca-auth-arrow.next')?.addEventListener('click',()=>show(i+1));d.forEach((b,n)=>b.addEventListener('click',()=>show(n)));setInterval(()=>show(i+1),5000);});
 </script>{% endblock %}
 
 {% block body %}
-<main class="login-page">
-    <section class="login-brand-panel" aria-label="{{ site_settings.site_name|default:'EasyWallet' }}"{% if site_settings.hero_image %} style="background-image:linear-gradient(rgba(5,8,6,.72),rgba(5,8,6,.72)),url('{{ site_settings.hero_image.url }}');background-size:cover;background-position:center;"{% endif %}>
+<main class="login-page ca-auth-page"><div class="login-container ca-auth-shell">
+    <section class="login-brand-panel ca-auth-ads" aria-label="Publicités">
         <div class="login-brand-inner">
-            <div class="login-carousel" aria-label="Bannières publicitaires">
-            {% for banner in login_banners %}<article class="login-slide{% if forloop.first %} is-active{% endif %}" style="background-image:url('{{ banner.image.url }}')"><div class="login-slide-content"><small>PUBLICITE</small><h1>{{ banner.title }}</h1><p>{{ banner.subtitle|default:banner.description }}</p></div></article>{% empty %}
-            <img class="login-brand-logo" src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'assets/images/TF_logo.png' %}{% endif %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
-            <h1>{{ site_settings.site_name|default:"EasyWallet" }}</h1>
-            <p>Connectez-vous pour une experience claire et securisee.</p>
-            <span>Developpee par Technology Fun Association</span>
-            {% endfor %}</div>
-            {% if login_banners|length > 1 %}<div class="login-dots">{% for banner in login_banners %}<button class="login-dot{% if forloop.first %} is-active{% endif %}" type="button" aria-label="Banner {{ forloop.counter }}"></button>{% endfor %}</div>{% endif %}
+            <div class="login-carousel ca-auth-carousel" aria-label="Bannières publicitaires">
+            <article class="login-slide ca-ad-slide is-active" style="background-image:url('{% static 'assets/images/login/colbert-zelle-banner.jpeg' %}')" aria-label="Colbert Autopart - Money Transfert Zelle"></article>
+            {% for banner in login_banners %}<article class="login-slide ca-ad-slide" style="background-image:url('{{ banner.image.url }}')" aria-label="{{ banner.image_alt|default:banner.title }}"></article>{% endfor %}</div>
+            <div class="login-dots"><button class="login-dot is-active" type="button" aria-label="Banner Colbert Autopart"></button>{% for banner in login_banners %}<button class="login-dot" type="button" aria-label="Banner {{ forloop.counter }}"></button>{% endfor %}</div><button type="button" class="ca-auth-arrow prev" aria-label="Publicité précédente">‹</button><button type="button" class="ca-auth-arrow next" aria-label="Publicité suivante">›</button>
         </div>
     </section>
 
-    <section class="login-form-panel" aria-label="Formulaire de connexion">
+    <section class="login-form-panel login-panel ca-auth-panel" aria-label="Formulaire de connexion">
         <div class="login-card-pro">
             <div class="login-card-logo">
                 <img src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'assets/images/TF_icon.png' %}{% endif %}" alt="{{ site_settings.site_name|default:'EasyWallet' }}">
@@ -480,5 +504,5 @@ document.addEventListener('DOMContentLoaded',function(){const s=[...document.que
             <div class="auth-switch-mobile">Vous n'avez pas encore de compte ? <a href="{{ signup_url }}">Inscrivez-vous</a>.</div>
         </div>
     </section>
-</main>
+</div></main>
 {% endblock %}
