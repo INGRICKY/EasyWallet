@@ -6,6 +6,14 @@ from .models import HomeBanner, SiteSettings
 
 
 class HomeBannerForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            if name != "image":
+                field.required = False
+        if not self.instance or not self.instance.pk:
+            self.fields["is_active"].initial = False
+
     class Meta:
         model = HomeBanner
         fields = [

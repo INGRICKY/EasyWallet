@@ -60,7 +60,7 @@ class SiteSettings(models.Model):
     support_email = models.EmailField(blank=True)
     logo = models.ImageField(upload_to="site/", blank=True, null=True)
     hero_image = models.ImageField(upload_to="site/", blank=True, null=True)
-    primary_color = models.CharField(max_length=20, default="#d8a933")
+    primary_color = models.CharField(max_length=20, default="#00b8cc")
     secondary_color = models.CharField(max_length=20, default="#11120f")
     heading_text_color = models.CharField(max_length=20, default="#f8fafc")
     body_text_color = models.CharField(max_length=20, default="#e5e7eb")

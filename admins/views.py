@@ -130,6 +130,9 @@ def _validate_client_withdrawal_authorization(request, selected_user):
         request.session.pop(session_key, None)
         return
 
+    if request.POST.get("photo_verified") == "1" and selected_user.identity_photo:
+        return
+
     secret_code = (request.POST.get("secret_code") or "").strip()
     if secret_code:
         user_code = getattr(selected_user, "user_code", None)
@@ -322,6 +325,9 @@ def _admin_apply_client_account_transaction(request, selected_user):
 
     if operation not in {"credit", "debit"}:
         raise ValidationError("Type d'operation invalide.")
+
+    if operation == "credit" and not SavingPlans.objects.filter(user=selected_user).exists():
+        raise ValidationError("Impossible d'ajouter de l'argent: ce client n'a encore aucun carnet. Ajoutez d'abord un carnet epay ou un carnet plan.")
 
     _validate_client_withdrawal_authorization(request, selected_user)
 
@@ -688,6 +694,8 @@ def _generate_employee_payroll(employee, actor_user, plan=None, amount=None, cus
 
 
 def _attach_employee_payroll_data(employees):
+    today = timezone.localdate()
+    month_start = today.replace(day=1)
     for employee in employees:
         Profile.objects.get_or_create(
             user=employee,
@@ -712,6 +720,16 @@ def _attach_employee_payroll_data(employees):
         employee.employee_payroll_amount = Decimal(str(getattr(employee.profile, "employee_payroll_amount", 0) or 0)).quantize(Decimal("0.01"))
         employee.payroll_available_amount = employee.pending_payroll_total_amount or employee.employee_payroll_amount
         employee.pending_payroll_event_stats = [event_totals[event_value] for event_value, _ in PayrollEventType.choices]
+        deposits = Deposit.objects.filter(pocket__agent=employee)
+        withdrawals = Withdrawal.objects.filter(agent=employee)
+        books = UserFee.objects.filter(agent=employee)
+        employee.deposit_amount_today = deposits.filter(created_at__date=today).aggregate(total=Sum("amount"))["total"] or 0
+        employee.deposit_amount_month = deposits.filter(created_at__date__gte=month_start).aggregate(total=Sum("amount"))["total"] or 0
+        employee.withdrawal_amount_today = withdrawals.filter(created_at__date=today).aggregate(total=Sum("amount"))["total"] or 0
+        employee.withdrawal_amount_month = withdrawals.filter(created_at__date__gte=month_start).aggregate(total=Sum("amount"))["total"] or 0
+        employee.books_today = books.filter(created_at__date=today).count()
+        employee.books_month = books.filter(created_at__date__gte=month_start).count()
+        employee.payrolls_month = [payroll for payroll in employee.payrolls.all() if payroll.created_at.date() >= month_start]
     return employees
 
 
@@ -1065,6 +1083,18 @@ def _update_user_account(request, selected_user):
         selected_user.id_document_back_photo = request.FILES["id_document_back_photo"]
     elif request.POST.get("id_document_back_camera_photo"):
         selected_user.id_document_back_photo = _camera_photo_from_data_url(request.POST.get("id_document_back_camera_photo"), f"client_{selected_user.pk}_id_document_verso")
+
+    signature = request.FILES.get("account_signature") or _camera_photo_from_data_url(
+        request.POST.get("account_signature_camera"), f"client_{selected_user.pk}_signature"
+    )
+    if signature:
+        signatory, _ = AccountSignatory.objects.get_or_create(
+            account_owner=selected_user,
+            full_name=(selected_user.get_full_name() or selected_user.email)[:180],
+            defaults={"can_deposit": True, "can_withdraw": True, "can_transfer": True},
+        )
+        signatory.signature_specimen = signature
+        signatory.save(update_fields=["signature_specimen", "updated_at"])
 
     selected_user.save(update_fields=[
         "email",
@@ -1617,15 +1647,16 @@ def client_create(request):
     form_data = {}
     if request.method == "POST":
         form_data = request.POST
-        plan_configuration_id = request.POST.get("plan_configuration")
+        plan_configuration_ids = request.POST.getlist("initial_carnets") or ([request.POST.get("plan_configuration")] if request.POST.get("plan_configuration") else [])
 
         try:
             with db_transaction.atomic():
                 client = _create_client_account(request.POST, files=request.FILES)
-                if plan_configuration_id:
-                    plan_configuration = PlanConfiguration.objects.filter(pk=plan_configuration_id, is_active=True).first()
-                    if plan_configuration is not None:
-                        _create_plan_for_client(client, plan_configuration)
+                for plan_configuration_id in plan_configuration_ids:
+                    if plan_configuration_id and plan_configuration_id != "bank":
+                        plan_configuration = PlanConfiguration.objects.filter(pk=plan_configuration_id, is_active=True).first()
+                        if plan_configuration is not None:
+                            _create_plan_for_client(client, plan_configuration)
             messages.success(request, f"Dossier client cree: {client.email}. Enrolement biometrique obligatoire avant activation.")
             return render(request, "admins/create_client.html", {
                 "plan_configurations": plan_configurations,
@@ -1768,6 +1799,8 @@ def user_detail(request, user_id):
         return redirect("admin_user_detail", user_id=selected_user.pk)
 
     plans = list(SavingPlans.objects.filter(user=selected_user).order_by("-created_at"))
+    plan_carnets = [p for p in plans if getattr(p, "savings_type", "") == "regular"]
+    saving_carnets = [p for p in plans if getattr(p, "savings_type", "") != "regular"]
     for plan in plans:
         sync_plan_balance(plan)
         plan.realtime_target_amount = float(plan.total_target_amount or 0)
@@ -1853,6 +1886,8 @@ def user_detail(request, user_id):
         {
             "selected_user": selected_user,
             "plans": plans,
+            "saving_carnets": saving_carnets,
+            "plan_carnets": plan_carnets,
             "recent_transactions": recent_transactions,
             "recent_transactions_count": filtered_transactions_count,
             "transaction_type_choices": TansactionType.choices,
@@ -2618,9 +2653,34 @@ def site_settings_view(request):
     operations_form = EnterpriseOperationsForm(instance=settings_obj)
     role_form = RoleAssignmentForm()
     access_form = AccessControlForm()
+    banner_edit = get_object_or_404(HomeBanner, pk=request.GET.get("banner_edit"), enterprise=enterprise) if request.GET.get("banner_edit") else None
+    banner_form = HomeBannerForm(instance=banner_edit)
 
     if request.method == "POST":
         action = request.POST.get("action")
+
+        if action == "banner_settings":
+            banner_id = request.POST.get("banner_id")
+            instance = get_object_or_404(HomeBanner, pk=banner_id, enterprise=enterprise) if banner_id else None
+            banner_form = HomeBannerForm(request.POST, request.FILES, instance=instance)
+            if banner_form.is_valid():
+                banner = banner_form.save(commit=False)
+                banner.enterprise = enterprise
+                banner.is_active = True
+                banner.save()
+                messages.success(request, "Bannière enregistrée avec succès.")
+                return redirect("site_settings")
+
+        if action in {"banner_toggle", "banner_delete"}:
+            banner = get_object_or_404(HomeBanner, pk=request.POST.get("banner_id"), enterprise=enterprise)
+            if action == "banner_toggle":
+                banner.is_active = not banner.is_active
+                banner.save(update_fields=["is_active", "updated_at"])
+                messages.success(request, "Statut de la bannière mis à jour.")
+            else:
+                banner.delete()
+                messages.success(request, "Bannière supprimée.")
+            return redirect("site_settings")
 
         if action == "identity_settings":
             identity_form = EnterpriseIdentityForm(request.POST, instance=enterprise)
@@ -2723,6 +2783,12 @@ def site_settings_view(request):
         enterprise_memberships__enterprise=enterprise,
         enterprise_memberships__is_active=True,
     ).distinct().order_by("first_name", "last_name", "email")
+    settings_banners = HomeBanner.objects.filter(enterprise=enterprise).order_by("order", "-created_at")
+    subscription_plans = [
+        {"name": "Mensuel", "price": 20, "period": "1 mois", "duration": "30 jours", "highlight": False},
+        {"name": "Trimestriel", "price": 50, "period": "3 mois", "duration": "90 jours", "highlight": True},
+        {"name": "Annuel", "price": 200, "period": "1 an", "duration": "365 jours", "highlight": False},
+    ]
     for current_user in users:
         current_user.profile, _ = Profile.objects.get_or_create(
             user=current_user,
@@ -2742,6 +2808,10 @@ def site_settings_view(request):
             "users": users,
             "can_manage_roles": can_manage_roles,
             "can_manage_access": can_manage_access,
+            "settings_banners": settings_banners,
+            "banner_form": banner_form,
+            "banner_edit": banner_edit,
+            "subscription_plans": subscription_plans,
         },
     )
 
@@ -2787,6 +2857,32 @@ def client_biometric_begin(request, user_id):
         return JsonResponse({'ok': True, 'options': public})
     except Exception as exc:
         return JsonResponse({'ok': False, 'error': str(exc) or 'Preparation biometrique impossible.'}, status=400)
+
+@admin_panel_required
+@require_POST
+def signatory_biometric_begin(request, signatory_id):
+    signatory = get_object_or_404(AccountSignatory, pk=signatory_id)
+    server = _webauthn_server(request)
+    existing = ([{'type': 'public-key', 'id': bytes(signatory.biometric_credential_id)}]
+                if signatory.biometric_credential_id else [])
+    options, state = server.register_begin({'id': f'signatory-{signatory.pk}'.encode(), 'name': signatory.full_name, 'displayName': signatory.full_name}, credentials=existing, user_verification='required', authenticator_attachment='platform')
+    request.session[f'signatory_webauthn_state_{signatory.pk}'] = state
+    return JsonResponse({'ok': True, 'options': _webauthn_creation_options_json(options)})
+
+@admin_panel_required
+@require_POST
+def signatory_biometric_complete(request, signatory_id):
+    signatory = get_object_or_404(AccountSignatory, pk=signatory_id)
+    state = request.session.pop(f'signatory_webauthn_state_{signatory.pk}', None)
+    if not state:
+        return JsonResponse({'ok': False, 'error': 'Session biometrique expiree.'}, status=400)
+    auth_data = _webauthn_server(request).register_complete(state, json.loads(request.body.decode()))
+    credential = auth_data.credential_data
+    signatory.biometric_credential_id = bytes(credential.credential_id)
+    signatory.biometric_public_key = cbor.encode(dict(credential.public_key))
+    signatory.biometric_sign_count = auth_data.counter or 0
+    signatory.save(update_fields=['biometric_credential_id','biometric_public_key','biometric_sign_count','updated_at'])
+    return JsonResponse({'ok': True})
 
 
 @admin_panel_required

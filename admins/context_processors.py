@@ -22,7 +22,7 @@ def global_site_context(request):
 
     tf_palettes = {
         "dark": {
-            "primary_color": "#d8a933",
+            "primary_color": "#00b8cc",
             "secondary_color": "#11120f",
             "heading_text_color": "#f8fafc",
             "body_text_color": "#e5e7eb",
@@ -31,7 +31,7 @@ def global_site_context(request):
             "sidebar_text_color": "#f8fafc",
         },
         "light": {
-            "primary_color": "#c49322",
+            "primary_color": "#009db0",
             "secondary_color": "#1a1b16",
             "heading_text_color": "#171813",
             "body_text_color": "#32342b",

@@ -1,18 +1,30 @@
 {% extends 'admins/base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.employee-create-page{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,34px)}
+.employee-create-card{overflow:hidden;border:1px solid var(--border-soft);border-radius:20px;background:var(--surface-card);box-shadow:0 16px 42px rgba(15,23,42,.08)}
+.employee-create-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 30px;border-bottom:1px solid var(--border-soft);background:linear-gradient(135deg,rgba(var(--brand-primary-rgb),.12),transparent 60%)}
+.employee-create-kicker{margin:0 0 5px;color:var(--brand-primary);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.employee-create-head h1{margin:0;font-size:clamp(25px,3vw,36px);letter-spacing:-.03em}.employee-create-head p{margin:7px 0 0}
+.employee-create-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:30px}.employee-create-form .field-group{margin:0;padding:16px;border:1px solid var(--border-soft);border-radius:14px;background:rgba(var(--brand-primary-rgb),.025)}.employee-create-form label{display:block;margin-bottom:7px;color:var(--heading-color);font-size:13px;font-weight:750}.employee-create-form .form-control{min-height:46px;border-radius:10px}.employee-create-form input[type=file]{padding:9px;border-style:dashed}.employee-create-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid var(--border-soft)}.employee-tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;padding:18px;border:1px solid var(--border-soft);border-radius:14px;background:rgba(var(--brand-primary-rgb),.04)}.employee-tools__title{width:100%;margin:0 0 2px;color:var(--heading-color);font-size:14px}.employee-tools .btn{display:inline-flex;align-items:center;gap:8px}.employee-tool-status{width:100%;margin:0;color:var(--text-muted);font-size:12px}
+.employee-camera-button{display:inline-flex;gap:7px;align-items:center;margin-top:9px}.employee-camera-modal{position:fixed;inset:0;z-index:6000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.7)}.employee-camera-modal[hidden]{display:none}.employee-camera-box{width:min(560px,100%);padding:18px;border-radius:18px;background:var(--surface-card);box-shadow:0 24px 60px rgba(0,0,0,.3)}.employee-camera-box video{display:block;width:100%;max-height:60vh;border-radius:12px;background:#000;object-fit:cover}.employee-camera-box>div{display:flex;gap:10px;margin-top:14px}
+.form-stepper{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--border-soft)}.form-stepper button{border:0;border-radius:999px;padding:8px 14px;background:var(--border-soft);color:var(--heading-color);font-weight:700;cursor:pointer}.form-stepper button:hover,.form-stepper button:focus-visible{background:rgba(var(--brand-primary-rgb),.16);outline:2px solid transparent}.form-stepper button.active{background:var(--brand-primary);color:#fff}.form-step-actions{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;padding-top:14px;border-top:1px solid var(--border-soft)}
+@media(max-width:700px){.employee-create-head{display:block;padding:22px}.employee-create-head .btn{margin-top:16px;width:100%}.employee-create-form{grid-template-columns:1fr;padding:20px}.employee-create-actions{display:grid}.employee-create-actions .btn{width:100%}}
+</style>
+{% endblock %}
 
 {% block content %}
+<script src="{% static 'assets/js/form_steps.js' %}"></script>
 <section id="main-content">
-    <section class="wrapper main-wrapper app-page-shell">
-        <div class="app-panel">
-            <div class="app-actions" style="justify-content: space-between; margin-bottom: 18px;">
-                <div>
-                    <h1 class="title" style="margin: 0;">Nouvel employe</h1>
-                    <p class="app-muted" style="margin: 6px 0 0;">Creez un compte employe actif avec son poste et son payroll.</p>
-                </div>
+    <section class="wrapper main-wrapper app-page-shell employee-create-page">
+        <div class="app-panel employee-create-card">
+            <div class="employee-create-head">
+                <div><p class="employee-create-kicker">Gestion du personnel</p><h1>Nouvel employé</h1><p class="app-muted">Créez un compte employé actif avec son poste et son payroll.</p></div>
                 <a href="{% url 'agent_list' %}" class="btn btn-outline-secondary">Retour aux employes</a>
             </div>
 
-            <form method="post" enctype="multipart/form-data" class="grid-form app-form">
+            <form method="post" enctype="multipart/form-data" class="grid-form app-form employee-create-form" data-step-form data-step-size="4">
                 {% csrf_token %}
                 <div class="field-group">
                     <label for="first_name">Prenom</label>
@@ -52,17 +64,22 @@
                 </div>
                 <div class="field-group">
                     <label for="identity_photo">Photo d'identite</label>
-                    <input id="identity_photo" type="file" name="identity_photo" class="form-control" accept="image/*">
+                    <input id="identity_photo" type="file" name="identity_photo" class="form-control" accept="image/*"><button type="button" class="btn btn-outline-secondary employee-camera-button" data-employee-webcam="identity_photo"><i class="fa fa-camera"></i> Pran foto idantite</button>
                 </div>
                 <div class="field-group">
                     <label for="id_document_photo">Piece d'identification</label>
-                    <input id="id_document_photo" type="file" name="id_document_photo" class="form-control" accept="image/*">
+                    <input id="id_document_photo" type="file" name="id_document_photo" class="form-control" accept="image/*"><button type="button" class="btn btn-outline-secondary employee-camera-button" data-employee-webcam="id_document_photo"><i class="fa fa-camera"></i> Pran foto pyès la</button>
                 </div>
-                <div class="app-actions profile-card--wide">
+                <div class="employee-tools"><p class="employee-tools__title">Outils d'identification</p><button type="button" class="btn btn-outline-secondary" data-employee-signature><i class="fa fa-pencil-square-o"></i> Signature</button><button type="button" class="btn btn-outline-secondary" data-employee-fingerprint><i class="fa fa-hand-paper-o"></i> Empreinte digitale</button><p class="employee-tool-status" data-employee-tool-status>Chwazi yon zouti pou kòmanse.</p></div>
+                <div class="employee-create-actions">
                     <button type="submit" class="btn btn-primary">Creer l'employe</button>
                 </div>
             </form>
         </div>
     </section>
 </section>
+<div class="employee-camera-modal" data-camera-modal hidden><div class="employee-camera-box"><video data-camera-video autoplay playsinline></video><canvas data-camera-canvas hidden></canvas><div><button type="button" class="btn btn-primary" data-camera-capture>Pran foto</button><button type="button" class="btn btn-light" data-camera-close>Fèmen</button></div></div></div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){var s=document.querySelector('[data-employee-tool-status]'),modal=document.querySelector('[data-camera-modal]'),video=document.querySelector('[data-camera-video]'),canvas=document.querySelector('[data-camera-canvas]'),stream,target;document.querySelectorAll('[data-employee-webcam]').forEach(function(button){button.addEventListener('click',async function(){target=button.dataset.employeeWebcam;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=stream;modal.hidden=false;}catch(e){if(s)s.textContent='Kamera pa disponib: '+e.message;}})});document.querySelector('[data-camera-capture]').addEventListener('click',function(){canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);canvas.toBlob(function(blob){var file=new File([blob],target+'.jpg',{type:'image/jpeg'}),dt=new DataTransfer();dt.items.add(file);document.getElementById(target).files=dt.files;closeCamera();if(s)s.textContent='Foto a ajoute avèk siksè.'},'image/jpeg',.9)});function closeCamera(){if(stream)stream.getTracks().forEach(function(t){t.stop()});modal.hidden=true;video.srcObject=null}document.querySelector('[data-camera-close]').addEventListener('click',closeCamera);document.querySelector('[data-employee-signature]')?.addEventListener('click',function(){if(s)s.textContent='Ajoute specimen siyati a nan seksyon dokiman yo.'});document.querySelector('[data-employee-fingerprint]')?.addEventListener('click',function(){var ok=window.PublicKeyCredential&&navigator.credentials;if(s)s.textContent=ok?'Navigatè a sipòte WebAuthn; anrejistreman ap fèt apre kreyasyon kont lan.':'WebAuthn pa disponib sou navigatè sa a.'});});
+</script>
 {% endblock %}

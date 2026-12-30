@@ -310,5 +310,24 @@
             });
         </script>
 
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('input[type="search"], input[name*="search" i]').forEach(function (input) {
+                if (input.dataset.realtimeBound) return;
+                input.dataset.realtimeBound = '1';
+                var scope = input.closest('.app-card, .panel, .content-body, #main-content') || document;
+                var items = Array.from(scope.querySelectorAll('[data-search], tbody tr, .settings-banner-row, .subscription-card, .alert-row, .slide, .device-card'))
+                    .filter(function (item) { return item !== input && !item.closest('form'); });
+                if (!items.length) return;
+                input.addEventListener('input', function () {
+                    var query = input.value.trim().toLowerCase();
+                    items.forEach(function (item) {
+                        var haystack = (item.dataset.search || item.textContent || '').toLowerCase();
+                        item.hidden = Boolean(query) && !haystack.includes(query);
+                    });
+                });
+            });
+        });
+        </script>
         {% include "partials/_auto_icons.html" %}
 </body>

@@ -3,6 +3,9 @@
 
 {% block extra_css %}
 <style>
+.signature-pad{margin-top:10px;padding:12px;border:1px solid var(--border-soft);border-radius:12px;background:#fff}.signature-pad[hidden]{display:none}.signature-pad canvas{display:block;width:100%;height:180px;border:1px dashed #aeb8c4;border-radius:8px;background:#fff;touch-action:none;cursor:crosshair}.signature-pad button{margin-top:8px}
+.account-info-accordion [data-account-accordion-body]{margin-top:12px}.account-accordion-icon{float:right;font-size:1.25rem;color:var(--primary,#00b8cc)}.account-info-accordion.is-collapsed [data-account-accordion-body]{display:none}
+.biometric-progress{height:8px;overflow:hidden;margin-top:12px;border-radius:999px;background:rgba(127,127,127,.2)}.biometric-progress__bar{width:0;height:100%;border-radius:inherit;background:var(--brand-primary);transition:width .35s ease}
     .admin-user-detail-page .profile-shell,
     .admin-user-detail-page .app-panel,
     .admin-user-detail-page .app-card {
@@ -869,8 +872,9 @@
         </div>
 
         <div class="app-grid cols-3" style="margin-bottom: 20px;">
-            <div class="app-card">
-                <h3 style="margin-top: 0;">Identite</h3>
+            <div class="app-card account-info-accordion" data-account-accordion>
+                <h3 style="margin-top: 0; cursor:pointer;" data-account-accordion-title>Identite <span class="account-accordion-icon">+</span></h3>
+                <div data-account-accordion-body>
                 <p><strong>Telephone:</strong> {{ selected_user.telephone }}</p>
                 <p><strong>NIF/CIN:</strong> {{ selected_user.nif_or_cin }}</p>
                 <p><strong>Etat civil:</strong> {{ selected_user.marital_status|default:"Non renseigne" }}</p>
@@ -884,9 +888,11 @@
                 <p><strong>Situation logement:</strong> {{ selected_user.housing_status|default:"Non renseignee" }}</p>
                 <p><strong>Date d'inscription:</strong> {{ selected_user.date_joined|date:"Y-m-d H:i" }}</p>
                 <p><strong>Derniere connexion:</strong> {{ selected_user.last_login|date:"Y-m-d H:i"|default:"Jamais" }}</p>
+                </div>
             </div>
-            <div class="app-card">
-                <h3 style="margin-top: 0;">Acces et roles</h3>
+            <div class="app-card account-info-accordion" data-account-accordion>
+                <h3 style="margin-top: 0; cursor:pointer;" data-account-accordion-title>Acces et roles <span class="account-accordion-icon">+</span></h3>
+                <div data-account-accordion-body>
                 <p><strong>Role:</strong> {{ selected_user.profile.type|default:"USER" }}</p>
                 <p><strong>Staff:</strong> {{ selected_user.is_staff|yesno:"Oui,Non" }}</p>
                 <p><strong>Superuser:</strong> {{ selected_user.is_superuser|yesno:"Oui,Non" }}</p>
@@ -896,9 +902,11 @@
                 {% if agent_pocket %}
                 <p><strong>Pocket employe:</strong> {{ agent_pocket.amount|floatformat:2 }} HTG</p>
                 {% endif %}
+                </div>
             </div>
-            <div class="app-card">
-                <h3 style="margin-top: 0;">Pieces</h3>
+            <div class="app-card account-info-accordion" data-account-accordion>
+                <h3 style="margin-top: 0; cursor:pointer;" data-account-accordion-title>Pieces <span class="account-accordion-icon">+</span></h3>
+                <div data-account-accordion-body>
                 <p>
                     <strong>Photo d'identite:</strong>
                     {% if selected_user.identity_photo %}
@@ -924,6 +932,7 @@
                     <span class="app-muted">Non enregistree</span>
                     {% endif %}
                 </p>
+                </div>
             </div>
         </div>
 
@@ -1073,6 +1082,17 @@
 
                             <div class="account-edit-section">
                                 <h3>Pieces du compte</h3>
+                                <div class="field-group account-col-6" style="margin-bottom:14px;">
+                                    <label>Signature du titulaire</label>
+                                    <div class="signature-pad" data-account-signature-pad>
+                                        <canvas width="520" height="180"></canvas>
+                                        <input type="hidden" name="account_signature_camera" data-account-signature-input>
+                                        <div>
+                                            <button type="button" class="btn btn-outline-primary" data-account-signature-clear>Effacer</button>
+                                            <small class="app-muted">Signez avec votre appareil électronique, stylet, écran tactile ou souris.</small>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="account-main-grid" style="margin-bottom: 14px;">
                                     <div class="field-group account-col-3">
                                         <label for="edit_id_document_type">Type de piece</label>
@@ -1207,6 +1227,7 @@
                                     </div>
                                     <button type="button" id="adminEnrollFingerprint" class="btn btn-outline-primary">Enregistrer l'empreinte</button>
                                     <small id="adminBioStatus" class="app-muted account-biometric-status"></small>
+                                    <div class="biometric-progress" aria-label="Progression de l'enregistrement"><div id="adminBioProgress" class="biometric-progress__bar"></div></div>
                                 </div>
                             </div>
                             <div class="client-transaction-action account-save-row">
@@ -1357,6 +1378,8 @@
                                             <button type="button" class="btn btn-light closeCamera">Fermer</button>
                                         </div>
                                     </div>
+                                    <button type="button" class="btn btn-outline-primary signature-pad-open" data-signature-pad-open><i class="fa fa-pencil"></i> Utiliser l'appareil électronique</button>
+                                    <div class="signature-pad" data-signature-pad hidden><canvas width="520" height="180"></canvas><button type="button" class="btn btn-light" data-signature-pad-clear>Effacer</button></div>
                                 </div>
                             </div>
                             <div class="field-group signature-wide">
@@ -1400,7 +1423,7 @@
                 <div class="field-group">
                     <label for="operation">Operation</label>
                     <select id="operation" name="operation" class="form-control" required>
-                        <option value="credit">Crediter le compte</option>
+                        <option value="credit" {% if not plans %}disabled{% endif %}>Crediter le compte{% if not plans %} (ajoutez un carnet d'abord){% endif %}</option>
                         <option value="debit">Retrait direct sur compte</option>
                     </select>
                 </div>
@@ -1412,6 +1435,15 @@
                     <label for="note">Note</label>
                     <input id="note" type="text" name="note" class="form-control" placeholder="Motif ou reference interne">
                 </div>
+                <div class="field-group" style="grid-column:1/-1;">
+                    <label><input type="checkbox" name="photo_verified" value="1"> Mwen verifye foto kliyan an avan retrè a</label>
+                    {% if selected_user.identity_photo %}<a href="{{ selected_user.identity_photo.url }}" target="_blank" class="app-muted">Gade foto kliyan an</a>{% else %}<small class="app-muted">Pa gen foto kliyan anrejistre; itilize anprent oswa kòd sekrè.</small>{% endif %}
+                </div>
+                <div class="field-group" style="grid-column:1/-1;">
+                    <label for="client_secret_code">Kòd sekrè kliyan an (opsyonèl)</label>
+                    <input id="client_secret_code" type="password" name="secret_code" class="form-control" inputmode="numeric" autocomplete="off" placeholder="Kòd PIN kliyan an">
+                </div>
+                {% if not plans %}<p class="app-muted" style="grid-column:1/-1;color:#b42318;">Ajoutez d'abord un carnet epay ou un carnet plan avant de crediter ce compte.</p>{% endif %}
                 <div class="client-transaction-action">
                     <button type="submit" class="btn btn-primary">Appliquer la transaction</button>
                 </div>
@@ -1444,6 +1476,18 @@
         </div>
         {% endif %}
 
+        <div class="app-panel account-info-accordion" data-account-accordion style="margin-bottom: 12px;">
+            <h2 data-account-accordion-title style="margin:0;cursor:pointer;">Kanè epay <span class="account-accordion-icon">+</span></h2>
+            <div data-account-accordion-body style="margin-top:12px;">
+                {% if saving_carnets %}<p>{{ saving_carnets|length }} kanè epay anrejistre.</p>{% else %}<p class="app-muted">Aucun kanè epay.</p>{% endif %}
+            </div>
+        </div>
+        <div class="app-panel account-info-accordion" data-account-accordion style="margin-bottom: 12px;">
+            <h2 data-account-accordion-title style="margin:0;cursor:pointer;">Kanè plan <span class="account-accordion-icon">+</span></h2>
+            <div data-account-accordion-body style="margin-top:12px;">
+                {% if plan_carnets %}<p>{{ plan_carnets|length }} kanè plan anrejistre.</p>{% else %}<p class="app-muted">Aucun kanè plan.</p>{% endif %}
+            </div>
+        </div>
         <div class="app-panel" style="margin-bottom: 20px;">
             <h2 style="margin-top: 0;">Carnets du client en temps reel</h2>
             <div class="app-table-wrap">
@@ -2101,7 +2145,8 @@ function ewPrepareCreationOptions(payload){
   if(!payload || typeof payload!=='object') throw new Error('Réponse biométrique vide ou invalide.');
   if(payload.ok===false) throw new Error(payload.error||'Préparation biométrique refusée.');
   const envelope=(payload.options && typeof payload.options==='object') ? payload.options : payload;
-  const source=envelope.publicKey || envelope.public_key || (envelope.challenge ? envelope : null);
+    let source=envelope.publicKey || envelope.public_key || (envelope.challenge ? envelope : null);
+    if(source && source.publicKey && !source.challenge) source=source.publicKey;
   if(!source || typeof source!=='object'){
     throw new Error(payload.error||'Réponse WebAuthn invalide : publicKey absent. Rechargez la page puis réessayez.');
   }
@@ -2137,11 +2182,19 @@ const adminEnrollFingerprint = document.getElementById('adminEnrollFingerprint')
 if (adminEnrollFingerprint) {
     adminEnrollFingerprint.addEventListener('click', async () => {
         const status = document.getElementById('adminBioStatus');
+        const progress = document.getElementById('adminBioProgress');
         try {
+            if (!window.isSecureContext && location.hostname === '127.0.0.1') {
+                location.href = location.href.replace('//127.0.0.1', '//localhost');
+                return;
+            }
+            if (!window.isSecureContext) {
+                throw new Error('Biometrie mande HTTPS oswa http://127.0.0.1/localhost. Ouvri paj la sou URL tunnel HTTPS la.');
+            }
             if (!window.PublicKeyCredential || !navigator.credentials) {
                 throw new Error('Biometrie non disponible sur cet appareil.');
             }
-            status.textContent = 'Enrolement en cours...';
+            status.textContent = 'Enrolement en cours...'; if (progress) progress.style.width = '20%';
             const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
             let response = await fetch('{% url "client_biometric_begin" selected_user.id %}', {
                 method: 'POST',
@@ -2150,7 +2203,7 @@ if (adminEnrollFingerprint) {
             });
             const payload = await readJsonResponse(response);
             if (!response.ok || payload.ok === false) throw new Error(payload.error || 'Erreur de preparation.');
-            const creationOptions = ewPrepareCreationOptions(payload);
+            const creationOptions = ewPrepareCreationOptions(payload); if (progress) progress.style.width = '55%';
             const credential = await navigator.credentials.create(creationOptions);
             if (!credential) throw new Error('Aucune donnée biométrique reçue. Opération annulée.');
             const registrationPayload = {
@@ -2171,12 +2224,17 @@ if (adminEnrollFingerprint) {
             });
             const done = await readJsonResponse(response);
             if (!response.ok || !done.ok) throw new Error(done.error || 'Erreur pendant l’enregistrement.');
-            status.textContent = 'Empreinte enregistree avec succes.';
+            status.textContent = 'Empreinte enregistree avec succes.'; if (progress) progress.style.width = '100%';
             adminEnrollFingerprint.disabled = true;
         } catch (error) {
-            status.textContent = 'Echec: ' + error.message;
+            status.textContent = 'Echec: ' + error.message; if (progress) progress.style.width = '0%';
         }
     });
 }
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){var open=document.querySelector('[data-signature-pad-open]'),pad=document.querySelector('[data-signature-pad]'),canvas=pad&&pad.querySelector('canvas'),clear=pad&&pad.querySelector('[data-signature-pad-clear]'),hidden=document.querySelector('input[name="signature_specimen_camera"]');if(!open||!pad||!canvas||!hidden)return;var ctx=canvas.getContext('2d'),drawing=false;ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#102a43';function point(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}function start(e){drawing=true;canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);var p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault()}function move(e){if(!drawing)return;var p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault()}function end(e){if(!drawing)return;hidden.value=canvas.toDataURL('image/png');drawing=false;if(e&&canvas.releasePointerCapture)try{canvas.releasePointerCapture(e.pointerId)}catch(_){} }open.addEventListener('click',function(){pad.hidden=false});clear.addEventListener('click',function(){ctx.clearRect(0,0,canvas.width,canvas.height);hidden.value=''});canvas.addEventListener('pointerdown',start);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);});
+document.addEventListener('DOMContentLoaded',function(){var box=document.querySelector('[data-account-signature-pad]'),canvas=box&&box.querySelector('canvas'),hidden=box&&box.querySelector('[data-account-signature-input]'),clear=box&&box.querySelector('[data-account-signature-clear]');if(!box||!canvas||!hidden)return;var ctx=canvas.getContext('2d'),drawing=false;ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#102a43';function point(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}function end(){if(drawing)hidden.value=canvas.toDataURL('image/png');drawing=false}canvas.addEventListener('pointerdown',function(e){drawing=true;canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);var p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault()});canvas.addEventListener('pointermove',function(e){if(!drawing)return;var p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault()});canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);clear&&clear.addEventListener('click',function(){ctx.clearRect(0,0,canvas.width,canvas.height);hidden.value=''})});
+document.querySelectorAll('[data-account-accordion]').forEach(function(card){var title=card.querySelector('[data-account-accordion-title]'),icon=card.querySelector('.account-accordion-icon');if(!title)return;title.addEventListener('click',function(){card.classList.toggle('is-collapsed');if(icon)icon.textContent=card.classList.contains('is-collapsed')?'+':'−';});});
 </script>
 {% endblock %}

@@ -2,6 +2,8 @@
 {% load static %}
 {% block extra_css %}
 <style>
+.payroll-period-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}.payroll-period-summary div{padding:12px;border:1px solid var(--border-soft);border-radius:10px;background:rgba(var(--brand-primary-rgb),.05)}.payroll-period-summary small{display:block;color:var(--text-muted);font-size:11px}.payroll-period-summary strong{display:block;margin-top:5px;font-size:15px}@media(max-width:700px){.payroll-period-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.payroll-history-body>h6.agent-modal-section-title:not(.payroll-month-title),.payroll-history-body>h6.agent-modal-section-title:not(.payroll-month-title)+.table-responsive,.payroll-history-body>h6.agent-modal-section-title:not(.payroll-month-title)+.text-muted{display:none!important}
 .status-badge {
     display: inline-block;
     padding: 6px 10px;
@@ -441,8 +443,11 @@
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
-                        <div class="modal-body">
+                        <div class="modal-body payroll-history-body">
                             <p><strong>Total des carnets actives :</strong> {{ agent.activated_books_count }}</p>
+                            <div class="payroll-period-summary"><div><small>Dépôts aujourd'hui</small><strong>{{ agent.deposit_amount_today }} HTG</strong></div><div><small>Dépôts du mois</small><strong>{{ agent.deposit_amount_month }} HTG</strong></div><div><small>Retraits aujourd'hui</small><strong>{{ agent.withdrawal_amount_today }} HTG</strong></div><div><small>Retraits du mois</small><strong>{{ agent.withdrawal_amount_month }} HTG</strong></div><div><small>Carnets aujourd'hui</small><strong>{{ agent.books_today }}</strong></div><div><small>Carnets du mois</small><strong>{{ agent.books_month }}</strong></div></div>
+                            <h6 class="agent-modal-section-title payroll-month-title">Payroll du mois en cours</h6>
+                            {% if agent.payrolls_month %}<div class="table-responsive payroll-month-table"><table class="history-table"><thead><tr><th>Date</th><th>Échéance</th><th>Activations</th><th>Montant</th><th>Statut</th></tr></thead><tbody>{% for payroll in agent.payrolls_month %}<tr><td>{{ payroll.created_at|date:"d/m/Y H:i" }}</td><td>{% if payroll.paid_at %}{{ payroll.paid_at|date:"d/m/Y H:i" }}{% else %}À payer{% endif %}</td><td>{{ payroll.activation_count }}</td><td>{{ payroll.amount }} HTG</td><td>{{ payroll.get_status_display }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="text-muted payroll-month-empty">Aucun payroll pour le mois en cours.</div>{% endif %}
 
                             <h6 class="agent-modal-section-title">Lignes payroll en attente</h6>
                             {% if agent.payroll_entries.all %}

@@ -440,12 +440,13 @@ document.addEventListener('DOMContentLoaded',function(){const s=[...document.que
 </script>{% endblock %}
 
 {% block body %}
-<main class="login-page ca-auth-page"><div class="login-container ca-auth-shell">
+<main class="login-page ca-auth-page"{% if site_settings.hero_image %} data-site-hero="{{ site_settings.hero_image.url }}"{% endif %}><div class="login-container ca-auth-shell">
     <section class="login-brand-panel ca-auth-ads" aria-label="Publicités">
         <div class="login-brand-inner">
             <div class="login-carousel ca-auth-carousel" aria-label="Bannières publicitaires">
-            <article class="login-slide ca-ad-slide is-active" style="background-image:url('{% static 'assets/images/login/colbert-zelle-banner.jpeg' %}')" aria-label="Colbert Autopart - Money Transfert Zelle"></article>
+            {% if login_banners %}{% for banner in login_banners %}<article class="login-slide ca-ad-slide{% if forloop.first %} is-active{% endif %}" style="background-image:url('{{ banner.image.url }}')" aria-label="{{ banner.image_alt|default:banner.title }}"></article>{% endfor %}{% else %}<article class="login-slide ca-ad-slide is-active" style="background-image:url('{% static 'assets/images/login/colbert-zelle-banner.jpeg' %}')" aria-label="Colbert Autopart - Money Transfert Zelle"></article>{% endif %}
             </div>
+            {% if login_banners|length > 1 %}<div class="login-dots">{% for banner in login_banners %}<button class="login-dot{% if forloop.first %} is-active{% endif %}" type="button" aria-label="Banner {{ forloop.counter }}"></button>{% endfor %}</div><button type="button" class="ca-auth-arrow prev" aria-label="Publicité précédente">‹</button><button type="button" class="ca-auth-arrow next" aria-label="Publicité suivante">›</button>{% endif %}
         </div>
     </section>
 

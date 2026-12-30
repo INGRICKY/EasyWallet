@@ -1,8 +1,10 @@
 {% extends 'admins/base.html' %}
+{% load static %}
 
 {% block content %}
 
 <style>
+.app-page-shell>.app-panel{border:1px solid var(--border-soft);border-radius:22px;box-shadow:0 18px 50px rgba(15,23,42,.08);overflow:hidden}.app-page-shell>.app-panel>.app-actions:first-child{padding:26px 30px;margin:0!important;border-bottom:1px solid var(--border-soft);background:linear-gradient(135deg,rgba(var(--brand-primary-rgb),.12),transparent 65%)}#strictClientForm{padding:30px;gap:18px}#strictClientForm>.field-group{padding:16px;border:1px solid var(--border-soft);border-radius:14px;background:rgba(var(--brand-primary-rgb),.025)}#strictClientForm>.field-group:focus-within{border-color:var(--brand-primary);box-shadow:0 0 0 3px rgba(var(--brand-primary-rgb),.10)}#strictClientForm label{font-weight:750;color:var(--heading-color)}#strictClientForm .form-control{min-height:46px;border-radius:10px}.form-stepper{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--border-soft)}.form-stepper button{border:0;border-radius:999px;padding:8px 14px;background:var(--border-soft);font-weight:700}.form-stepper button.active{background:var(--brand-primary);color:#fff}.form-step-actions{grid-column:1/-1;display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-soft)}
 .smart-scan-frame{position:relative;max-width:520px;border-radius:16px;overflow:hidden;background:#111}.smart-scan-frame video{display:block;width:100%;aspect-ratio:1.586/1;object-fit:cover}.scan-corner{position:absolute;width:34px;height:34px;border-color:var(--app-primary,#c89112);border-style:solid;pointer-events:none}.scan-corner.tl{left:12px;top:12px;border-width:3px 0 0 3px}.scan-corner.tr{right:12px;top:12px;border-width:3px 3px 0 0}.scan-corner.bl{left:12px;bottom:12px;border-width:0 0 3px 3px}.scan-corner.br{right:12px;bottom:12px;border-width:0 3px 3px 0}.document-scan-status{display:block;margin-top:8px}.document-scan-field.scan-ready .smart-scan-frame{box-shadow:0 0 0 3px rgba(46,125,50,.28)}
 .ocr-panel{margin-top:12px;padding:12px;border:1px solid var(--app-border,#ddd);border-radius:12px;background:var(--app-surface,#fff)}.ocr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ocr-value{font-weight:600;overflow-wrap:anywhere}@media(max-width:600px){.ocr-grid{grid-template-columns:1fr}}
 .biometric-enroll-card{padding:14px;border:1px solid var(--border-soft,#ddd);border-radius:8px;background:rgba(var(--brand-primary-rgb),.045)}.biometric-enroll-card label{display:flex;gap:10px;align-items:flex-start;font-weight:700}.biometric-enroll-card input{margin-top:4px}.biometric-enroll-card small{display:block;margin-top:6px}
@@ -24,7 +26,7 @@
       <div class="strict-security-card">
         <div class="security-icon">🔐</div>
         <div>
-          <h1 style="margin:0 0 8px">Finaliser l'identité biométrique</h1>
+          <h1 style="margin:0 0 8px">Enregistrer l'empreinte biométrique</h1>
           <p class="app-muted" style="margin:0">Client : <strong>{{ created_client.get_full_name }}</strong></p>
           <p style="margin:10px 0 0">Le compte a été créé en attente, mais il reste <strong>inactif</strong> tant que l'empreinte biométrique n'est pas enregistrée.</p>
         </div>
@@ -59,7 +61,8 @@ function ewPrepareCreationOptions(payload){
   if(!payload || typeof payload!=='object') throw new Error('Réponse biométrique vide ou invalide.');
   if(payload.ok===false) throw new Error(payload.error||'Préparation biométrique refusée.');
   const envelope=(payload.options && typeof payload.options==='object') ? payload.options : payload;
-  const source=envelope.publicKey || envelope.public_key || (envelope.challenge ? envelope : null);
+  let source=envelope.publicKey || envelope.public_key || (envelope.challenge ? envelope : null);
+  if(source && source.publicKey && !source.challenge) source=source.publicKey;
   if(!source || typeof source!=='object'){
     throw new Error(payload.error||'Réponse WebAuthn invalide : publicKey absent. Rechargez la page puis réessayez.');
   }
@@ -83,7 +86,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   const step=document.getElementById('bioStep');
   btn.addEventListener('click', async()=>{
     try{
-      if(!window.PublicKeyCredential || !navigator.credentials){throw new Error('Biométrie WebAuthn non disponible sur cet appareil ou contexte non sécurisé.');}
+      if(!window.isSecureContext && location.hostname==='127.0.0.1'){location.href=location.href.replace('//127.0.0.1','//localhost');return;}
+      if(!window.isSecureContext){throw new Error('Biometrie mande HTTPS oswa http://127.0.0.1/localhost. Ouvri paj la sou URL tunnel HTTPS la.');}
+      if(!window.PublicKeyCredential || !navigator.credentials){throw new Error('Biometrie WebAuthn non disponible sur cet appareil.');}
       btn.disabled=true; st.className='biometric-status is-working'; st.textContent='Vérification biométrique en cours…';
       const csrf=document.querySelector('#biometricCsrfForm [name=csrfmiddlewaretoken]').value;
       let r=await fetch('{% url "client_biometric_begin" created_client.id %}',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':csrf,'X-Requested-With':'XMLHttpRequest'}});
@@ -114,7 +119,7 @@ document.addEventListener('DOMContentLoaded',()=>{
                 <a href="{% url 'client_list' %}" class="btn btn-outline-secondary">Retour aux clients</a>
             </div>
 
-            <form id="strictClientForm" method="post" enctype="multipart/form-data" class="grid-form app-form" data-strict-identity="true">
+            <form id="strictClientForm" method="post" enctype="multipart/form-data" class="grid-form app-form" data-strict-identity="true" data-step-form data-step-size="5">
                 {% csrf_token %}
                 <div class="field-group">
                     <label for="first_name">Prenom</label>
@@ -178,27 +183,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 </div>
 
 
-                <div class="field-group profile-card--wide">
-                    <div class="strict-identity-header">
-                        <div>
-                            <h3 style="margin:0">Vérification d'identité obligatoire</h3>
-                            <small>Ordre strict : 1) scanner le recto, 2) scanner le verso, 3) créer le dossier, 4) enregistrer l'empreinte biométrique avant activation.</small>
-                        </div>
-                        <span class="strict-badge">MODE STRICT</span>
-                    </div>
-                    <div class="identity-check-flow" id="identityCheckFlow">
-                        <div class="verify-step is-current" id="rectoStep"><span>1</span><div><strong>Recto</strong><small>À scanner en direct</small></div></div>
-                        <div class="verify-step" id="versoStep"><span>2</span><div><strong>Verso</strong><small>Bloqué jusqu'au recto</small></div></div>
-                        <div class="verify-step" id="bioPreviewStep"><span>3</span><div><strong>Empreinte</strong><small>Après création</small></div></div>
-                    </div>
-                    <div class="security-note"><strong>Contrôle :</strong> les deux faces doivent provenir du scanner en direct, être nettes, complètes, non expirées et passer le contrôle KYC. Un simple fichier importé ne valide pas l'identité en mode strict.</div>
-                </div>
                 <div class="field-group"><label>Type de piece</label><select name="id_document_type" class="form-control" required><option value="">Choisir</option><option value="CIN">CIN</option><option value="NIF">NIF</option><option value="PASSPORT">Passeport</option><option value="DRIVER_LICENSE">Permis de conduire</option><option value="OTHER">Autre</option></select></div>
                 <div class="field-group"><label>Numero du document</label><input name="id_document_number" class="form-control" value="{{ form_data.id_document_number }}" required></div>
                 <div class="field-group"><label>Date d'emission</label><input type="date" name="id_document_issue_date" class="form-control" value="{{ form_data.id_document_issue_date }}"></div>
                 <div class="field-group"><label>Date d'expiration</label><input type="date" name="id_document_expiry_date" class="form-control" value="{{ form_data.id_document_expiry_date }}" required></div>
                 <div class="field-group profile-card--wide">
-                    <div class="ocr-panel" id="kycOcrPanel">
+                    <div class="ocr-panel" id="kycOcrPanel" hidden>
                         <strong>Lecture intelligente OCR</strong>
                         <div class="app-muted" id="ocrStatus">Scannez le recto et le verso. EasyWallet lira automatiquement les donnees visibles et les comparera au formulaire.</div>
                         <div class="ocr-grid" style="margin-top:8px">
@@ -254,12 +244,13 @@ document.addEventListener('DOMContentLoaded',()=>{
                         <small class="app-muted document-scan-status">Le scanner detecte la piece, la recadre et retire automatiquement l'arriere-plan.</small>
                     </div>
                 </div>
-                <div class="field-group profile-card--wide"><h3>Droit de signature secondaire</h3><small>Personne autorisee a effectuer un retrait apres le titulaire du compte.</small></div>
+
+                <div class="field-group profile-card--wide signatory-tab" data-form-tab="Droit de signature"><h3>Droit de signature secondaire</h3><small>Personne autorisée à effectuer un retrait après le titulaire du compte.</small></div>
                 <div class="field-group"><label>Nom complet du signataire</label><input name="signatory_full_name" class="form-control" value="{{ form_data.signatory_full_name }}"></div>
                 <div class="field-group"><label>Lien avec le titulaire</label><input name="signatory_relationship" class="form-control" value="{{ form_data.signatory_relationship }}"></div>
                 <div class="field-group"><label>CIN/NIF du signataire</label><input name="signatory_identification_number" class="form-control" value="{{ form_data.signatory_identification_number }}"></div>
                 <div class="field-group"><label>Photo du signataire</label><input type="file" name="signatory_photo" accept="image/*" class="form-control"></div>
-                <div class="field-group"><label>Specimen de signature</label><input type="file" name="signatory_signature" accept="image/*" class="form-control"></div>
+                <div class="field-group profile-card--wide"><label>Signature du signataire autorisé</label><input type="file" name="signatory_signature" accept="image/*" class="form-control"><div class="signature-pad" data-client-signature><canvas width="520" height="180"></canvas><input type="hidden" name="signatory_signature_camera"><button type="button" class="btn btn-light" data-signature-clear>Effacer</button><small class="app-muted">Siyen avèk stylus, tablette oswa ekran tactile.</small></div></div>
 
                 <div class="field-group profile-card--wide biometric-enroll-card biometric-required-card">
                     <h3>Empreinte biométrique obligatoire</h3>
@@ -269,15 +260,18 @@ document.addEventListener('DOMContentLoaded',()=>{
                 </div>
 
                 <div class="field-group profile-card--wide">
-                    <label for="plan_configuration">Plan initial</label>
-                    <select id="plan_configuration" name="plan_configuration" class="form-control">
-                        <option value="">Aucun plan maintenant</option>
+                    <label for="plan_configuration">Kanè initial</label>
+                    <select id="plan_configuration" name="initial_carnets" class="form-control" multiple size="6">
+                        <option value="bank">Kanè epay — compte bancaire (montant libre)</option>
                         {% for plan in plan_configurations %}
-                        <option value="{{ plan.pk }}">{{ plan.plan_type }} - {{ plan.amount }} HTG / {{ plan.duration_days }} jours</option>
+                        <option value="{{ plan.pk }}">{% if plan.savings_type == 'regular' %}Kanè plan{% else %}Kanè epay{% endif %} — {{ plan.plan_type }} - {{ plan.amount }} HTG / {{ plan.duration_days }} jours</option>
                         {% endfor %}
                     </select>
+                    <small class="app-muted">Kenbe Ctrl (oswa Cmd sou Mac) pou chwazi plizyè kanè.</small>
                 </div>
                 <div class="field-group profile-card--wide strict-submit-summary" id="strictSubmitSummary">
+                    <h3 style="margin-top:0">Dernière étape — Vérification complète</h3>
+                    <p class="app-muted">Confirmez ici les quatre éléments du dossier: photo du client, pièce d'identité recto/verso, empreinte biométrique et signature du titulaire.</p>
                     <strong>Avant de continuer</strong>
                     <div class="strict-check-row"><span id="rectoCheckIcon">○</span> Recto scanné en direct</div>
                     <div class="strict-check-row"><span id="versoCheckIcon">○</span> Verso scanné en direct</div>
@@ -700,4 +694,7 @@ if(strictForm){
 }
 </script>
 {% endif %}
+<script src="{% static 'assets/js/form_steps.js' %}"></script>
+<script src="{% static 'assets/js/client_signature.js' %}"></script>
+<script src="{% static 'assets/js/final_identity_step.js' %}"></script>
 {% endblock %}

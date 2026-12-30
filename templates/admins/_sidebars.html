@@ -77,14 +77,6 @@
             </li>
             {% endif %}
 
-            {% if 'subscriptions' in accessible_sections %}
-            <li>
-                <a href="{% url 'subscriptions' %}">
-                    <i class="fa fa-credit-card"></i>
-                    <span class="title">Abonnement</span>
-                </a>
-            </li>
-            {% endif %}
 
             {% if 'admin_users' in accessible_sections or 'admin_agents' in accessible_sections or 'employee_payroll' in accessible_sections or 'admin_clients' in accessible_sections %}
             <li class="menu-section">Gestion</li>
@@ -172,12 +164,6 @@
 
             {% if 'admin_settings' in accessible_sections %}
             <li>
-                <a href="{% url 'manage_home_banners' %}">
-                    <i class="fa fa-picture-o"></i>
-                    <span class="title">Bannieres home</span>
-                </a>
-            </li>
-            <li>
                 <a href="{% url 'site_settings' %}">
                     <i class="fa fa-cogs"></i>
                     <span class="title">Parametres</span>
@@ -185,9 +171,6 @@
             </li>
             {% endif %}
 
-            {% if 'devices' in accessible_sections %}
-            <li><a href="{% url 'device_dashboard' %}"><i class="fa fa-plug"></i><span class="title">Appareils</span></a></li>
-            {% endif %}
 
             {% if 'chat' in accessible_sections or 'documents' in accessible_sections or 'admin_space' in accessible_sections or 'home' in accessible_sections %}
             <li class="menu-section">Communication</li>
