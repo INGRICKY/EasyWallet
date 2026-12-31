@@ -1,0 +1,33 @@
+# Test service only. Review costs and storage before using real financial data.
+# No managed Render DB: the existing private Windows PostgreSQL server is used.
+services:
+  - type: web
+    name: easywallet-staging
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: "off"
+    healthCheckPath: /healthz/
+    envVars:
+      - key: PRODUCTION
+        value: "1"
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TS_AUTH_KEY
+        sync: false
+      - key: TS_DB_HOST
+        sync: false
+      - key: POSTGRESQL_ADDON_DB
+        sync: false
+      - key: POSTGRESQL_ADDON_USER
+        sync: false
+      - key: POSTGRESQL_ADDON_PASSWORD
+        sync: false
+      - key: RUN_MIGRATIONS
+        value: "0"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.dummy.EmailBackend
