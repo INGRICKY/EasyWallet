@@ -44,9 +44,9 @@ class Enterprise(models.Model):
             enterprise = cls.objects.filter(is_active=True).order_by("pk").first()
         if enterprise is None:
             enterprise = cls.objects.create(
-                legal_name="EasyWallet",
-                display_name="EasyWallet",
-                slug="easywallet",
+                legal_name="Colbert Auto Parts",
+                display_name="Colbert Auto Parts",
+                slug="colbert-auto-parts",
                 is_default=True,
             )
         return enterprise
@@ -101,7 +101,7 @@ class EnterpriseSettings(models.Model):
         on_delete=models.CASCADE,
         related_name="settings",
     )
-    site_name = models.CharField(max_length=120, default="EasyWallet")
+    site_name = models.CharField(max_length=120, default="Colbert Auto Parts")
     support_email = models.EmailField(blank=True, default="")
     support_telephone = models.CharField(max_length=50, blank=True, default="")
     logo = models.ImageField(upload_to="enterprises/logos/", blank=True, null=True)
