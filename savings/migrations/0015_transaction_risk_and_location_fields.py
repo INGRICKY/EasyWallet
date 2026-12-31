@@ -2,22 +2,42 @@ from django.db import migrations, models
 
 
 def add_missing_transaction_columns(apps, schema_editor):
+    # Older SQLite databases may already have some of these columns. Keep
+    # those values and add only missing columns, using the active DB dialect.
     table = "savings_transaction"
-    existing = {
-        row[1]
-        for row in schema_editor.connection.cursor().execute(f"PRAGMA table_info({table})").fetchall()
+    connection = schema_editor.connection
+    definitions = {
+        "sqlite": {
+            "risk_flags": "text NOT NULL DEFAULT '[]'",
+            "risk_score": "smallint unsigned NOT NULL DEFAULT 0",
+            "latitude": "decimal NULL",
+            "longitude": "decimal NULL",
+            "location_accuracy": "REAL NULL",
+        },
+        "postgresql": {
+            "risk_flags": "jsonb NOT NULL DEFAULT '[]'::jsonb",
+            "risk_score": 'smallint NOT NULL DEFAULT 0 CHECK ("risk_score" >= 0)',
+            "latitude": "numeric(9,6) NULL",
+            "longitude": "numeric(9,6) NULL",
+            "location_accuracy": "double precision NULL",
+        },
     }
-    statements = {
-        "risk_flags": "ALTER TABLE savings_transaction ADD COLUMN risk_flags text NOT NULL DEFAULT '[]'",
-        "risk_score": "ALTER TABLE savings_transaction ADD COLUMN risk_score smallint unsigned NOT NULL DEFAULT 0",
-        "latitude": "ALTER TABLE savings_transaction ADD COLUMN latitude decimal NULL",
-        "longitude": "ALTER TABLE savings_transaction ADD COLUMN longitude decimal NULL",
-        "location_accuracy": "ALTER TABLE savings_transaction ADD COLUMN location_accuracy REAL NULL",
-    }
-    with schema_editor.connection.cursor() as cursor:
-        for column, statement in statements.items():
+    if connection.vendor not in definitions:
+        raise NotImplementedError(
+            f"Transaction risk/location migration does not support {connection.vendor}."
+        )
+
+    quote = schema_editor.quote_name
+    with connection.cursor() as cursor:
+        existing = {
+            field.name
+            for field in connection.introspection.get_table_description(cursor, table)
+        }
+        for column, definition in definitions[connection.vendor].items():
             if column not in existing:
-                cursor.execute(statement)
+                cursor.execute(
+                    f"ALTER TABLE {quote(table)} ADD COLUMN {quote(column)} {definition}"
+                )
 
 
 class Migration(migrations.Migration):
