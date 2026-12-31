@@ -63,7 +63,7 @@ from enterprises.forms import EnterpriseBrandingForm, EnterpriseIdentityForm, En
 from enterprises.models import EnterpriseMembership, EnterpriseSettings
 
 from accounts.models import EmployeeStatus, ProfileType, Profile, AccountSignatory, BiometricCredential, UserCode
-from accounts.views import _webauthn_server, _webauthn_creation_options_json, _webauthn_json_value
+from accounts.views import _webauthn_server, _webauthn_creation_options_json, _webauthn_json_value, _store_biometric_credential
 from fido2 import cbor
 from fido2.cose import CoseKey
 from fido2.webauthn import AttestedCredentialData
@@ -2850,7 +2850,7 @@ def client_biometric_begin(request, user_id):
         existing = [{'type': 'public-key', 'id': bytes(c.credential_id)} for c in client.biometric_credentials.all()]
         options, state = server.register_begin(
             {'id': str(client.pk).encode(), 'name': client.email, 'displayName': client.get_full_name() or client.email},
-            credentials=existing, user_verification='required', authenticator_attachment='platform',
+            credentials=existing, user_verification='required',
         )
         request.session[f'admin_webauthn_register_state_{client.pk}'] = state
         public = _webauthn_creation_options_json(options)
@@ -2862,12 +2862,21 @@ def client_biometric_begin(request, user_id):
 @require_POST
 def signatory_biometric_begin(request, signatory_id):
     signatory = get_object_or_404(AccountSignatory, pk=signatory_id)
-    server = _webauthn_server(request)
-    existing = ([{'type': 'public-key', 'id': bytes(signatory.biometric_credential_id)}]
-                if signatory.biometric_credential_id else [])
-    options, state = server.register_begin({'id': f'signatory-{signatory.pk}'.encode(), 'name': signatory.full_name, 'displayName': signatory.full_name}, credentials=existing, user_verification='required', authenticator_attachment='platform')
-    request.session[f'signatory_webauthn_state_{signatory.pk}'] = state
-    return JsonResponse({'ok': True, 'options': _webauthn_creation_options_json(options)})
+    try:
+        server = _webauthn_server(request)
+        existing = ([{'type': 'public-key', 'id': bytes(signatory.biometric_credential_id)}]
+                    if signatory.biometric_credential_id else [])
+        options, state = server.register_begin(
+            {'id': f'signatory-{signatory.pk}'.encode(), 'name': signatory.full_name,
+             'displayName': signatory.full_name},
+            credentials=existing, user_verification='required',
+        )
+        public = _webauthn_creation_options_json(options)
+        request.session[f'signatory_webauthn_state_{signatory.pk}'] = state
+        return JsonResponse({'ok': True, 'options': public})
+    except (ValueError, TypeError, KeyError) as exc:
+        return JsonResponse({'ok': False, 'error': str(exc) or 'Préparation WebAuthn impossible.'}, status=400)
+
 
 @admin_panel_required
 @require_POST
@@ -2876,13 +2885,20 @@ def signatory_biometric_complete(request, signatory_id):
     state = request.session.pop(f'signatory_webauthn_state_{signatory.pk}', None)
     if not state:
         return JsonResponse({'ok': False, 'error': 'Session biometrique expiree.'}, status=400)
-    auth_data = _webauthn_server(request).register_complete(state, json.loads(request.body.decode()))
-    credential = auth_data.credential_data
-    signatory.biometric_credential_id = bytes(credential.credential_id)
-    signatory.biometric_public_key = cbor.encode(dict(credential.public_key))
-    signatory.biometric_sign_count = auth_data.counter or 0
-    signatory.save(update_fields=['biometric_credential_id','biometric_public_key','biometric_sign_count','updated_at'])
-    return JsonResponse({'ok': True})
+    try:
+        auth_data = _webauthn_server(request).register_complete(state, json.loads(request.body.decode()))
+        credential = auth_data.credential_data
+        credential_id = bytes(credential.credential_id)
+        if (BiometricCredential.objects.filter(credential_id=credential_id).exists()
+                or AccountSignatory.objects.exclude(pk=signatory.pk).filter(biometric_credential_id=credential_id).exists()):
+            raise ValueError("Identifiant WebAuthn déjà associé à un autre dossier.")
+        signatory.biometric_credential_id = credential_id
+        signatory.biometric_public_key = cbor.encode(dict(credential.public_key))
+        signatory.biometric_sign_count = auth_data.counter or 0
+        signatory.save(update_fields=['biometric_credential_id','biometric_public_key','biometric_sign_count','updated_at'])
+        return JsonResponse({'ok': True})
+    except (ValueError, TypeError, KeyError) as exc:
+        return JsonResponse({'ok': False, 'error': str(exc) or 'Enregistrement WebAuthn impossible.'}, status=400)
 
 
 @admin_panel_required
@@ -2905,13 +2921,11 @@ def client_biometric_complete(request, user_id):
         if not client.id_document_expiry_date or client.id_document_expiry_date < timezone.localdate():
             return JsonResponse({'ok': False, 'error': 'Activation refusee : piece expiree ou date expiration absente.'}, status=400)
 
-        BiometricCredential.objects.update_or_create(
-            credential_id=bytes(credential.credential_id),
-            defaults={'user': client, 'public_key': cbor.encode(dict(credential.public_key)), 'sign_count': auth_data.counter or 0, 'name': 'Empreinte client'},
-        )
-        if not client.is_active:
-            client.is_active = True
-            client.save(update_fields=['is_active'])
+        with db_transaction.atomic():
+            _store_biometric_credential(client, auth_data, 'Appareil WebAuthn client')
+            if not client.is_active:
+                client.is_active = True
+                client.save(update_fields=['is_active'])
         return JsonResponse({'ok': True, 'activated': True})
     except Exception as exc:
         return JsonResponse({'ok': False, 'error': str(exc) or 'Enregistrement biometrique impossible.'}, status=400)

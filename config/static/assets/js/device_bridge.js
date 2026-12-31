@@ -12,6 +12,34 @@
     return /^https:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin || "");
   }
 
+  function safeDevice(device) {
+    if (!device || typeof device !== "object" || Array.isArray(device)) return null;
+    var kinds = ["passbook_printer", "fido_authenticator", "keypad", "unknown"];
+    var transports = ["usb", "bluetooth", "network", "system"];
+    var id = String(device.id || "").slice(0, 128);
+    if (!id) return null;
+    return {
+      id: id,
+      name: String(device.name || id).slice(0, 160),
+      kind: kinds.indexOf(device.kind) >= 0 ? device.kind : "unknown",
+      transport: transports.indexOf(device.transport) >= 0 ? device.transport : "",
+      state: String(device.state || "unknown").slice(0, 32)
+    };
+  }
+
+  function installationId() {
+    var key = "easywallet_device_installation_id";
+    var value = root.localStorage.getItem(key);
+    if (/^[A-Za-z0-9_-]{16,64}$/.test(value || "")) return value;
+    if (root.crypto && root.crypto.randomUUID) value = "browser_" + root.crypto.randomUUID();
+    else if (root.crypto && root.crypto.getRandomValues) {
+      var bytes = root.crypto.getRandomValues(new Uint8Array(16));
+      value = "browser_" + Array.from(bytes, function (byte) { return byte.toString(16).padStart(2, "0"); }).join("");
+    } else throw new Error("Identifiant de poste indisponible sur ce navigateur.");
+    root.localStorage.setItem(key, value);
+    return value;
+  }
+
   function createClient(options) {
     options = options || {};
     var origin = options.origin || DEFAULT_ORIGIN;
@@ -23,7 +51,7 @@
     function capabilities() {
       var nav = root.navigator || {};
       return {
-        webauthn: !!nav.credentials,
+        webauthn: webauthnCapability().supported,
         hid: !!nav.hid,
         usb: !!nav.usb,
         bluetooth: !!nav.bluetooth
@@ -45,6 +73,13 @@
         var code = VALID_ERRORS.indexOf(data.error_code) >= 0 ? data.error_code : "device_unavailable";
         return { state: code === "device_busy" ? "busy" : "error", error_code: code };
       }
+      // Discovery is a distinct API response, not a print job or health result.
+      if (Array.isArray(data.devices)) {
+        return {
+          state: "ready", api_version: data.api_version,
+          devices: data.devices.slice(0, 100).map(safeDevice).filter(Boolean)
+        };
+      }
       if (data.ready === true && !data.state) {
         return {
           state: "ready", bridge_state: "ready", api_version: data.api_version,
@@ -57,7 +92,8 @@
           bridge_state: data.state,
           state: ["accepted", "printing", "completed"].indexOf(data.state) >= 0 ? "ready" : "error",
           bridge_job_id: String(data.bridge_job_id || "").slice(0, 128),
-          error_code: VALID_ERRORS.indexOf(data.error_code) >= 0 ? data.error_code : ""
+          error_code: VALID_ERRORS.indexOf(data.error_code) >= 0 ? data.error_code : "",
+          device: safeDevice(data.device || data.device_descriptor)
         };
         if (safe.state === "error" && !safe.error_code) safe.error_code = "device_unavailable";
         return safe;
@@ -135,8 +171,13 @@
   }
 
   function webauthnCapability() {
-    var supported = !!(root.navigator && root.navigator.credentials);
-    return { supported: supported, state: supported ? "ready" : "unsupported" };
+    var location = root.location || {};
+    var host = location.hostname || "";
+    var supportedOrigin = root.isSecureContext === true &&
+      (location.protocol === "https:" ||
+       (location.protocol === "http:" && (host === "localhost" || host.endsWith(".localhost"))));
+    var supported = supportedOrigin && !!(root.PublicKeyCredential && root.navigator && root.navigator.credentials);
+    return { supported: supported, state: supported ? "ready" : supportedOrigin ? "unsupported" : "insecure_origin" };
   }
 
   function attachKeypadDiagnostic(input, statusNode) {
@@ -165,6 +206,7 @@
 
   root.EasyWalletDeviceBridge = {
     createClient: createClient,
+    installationId: installationId,
     isHttpsLoopback: isHttpsLoopback,
     webauthnCapability: webauthnCapability,
     attachKeypadDiagnostic: attachKeypadDiagnostic

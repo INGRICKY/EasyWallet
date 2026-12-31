@@ -35,7 +35,10 @@ function ewPrepareCreationOptions(payload){
   return {publicKey};
 }
 document.getElementById('registerBio').onclick=async()=>{
+ const button=document.getElementById('registerBio');
+ button.disabled=true;
  try {
+  if(!window.isSecureContext || (location.protocol==='http:' && location.hostname!=='localhost' && !location.hostname.endsWith('.localhost'))) throw new Error('Utilisez HTTPS sur le réseau ou http://localhost sur ce PC.');
   if(!window.PublicKeyCredential || !navigator.credentials) throw new Error('WebAuthn indisponible. Utilisez HTTPS ou localhost et un navigateur compatible.');
   const r=await fetch('{% url "biometric_register_begin" %}',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':csrf,'X-Requested-With':'XMLHttpRequest'}});
   const payload=await r.json();
@@ -47,7 +50,7 @@ document.getElementById('registerBio').onclick=async()=>{
   const donePayload=await done.json();
   if(!done.ok || donePayload.ok===false) throw new Error(donePayload.error||'Enregistrement refusé.');
   location.reload();
- } catch(e){ alert('Biométrie : '+e.message); }
+ } catch(e){ alert('Biométrie : '+e.message); } finally { button.disabled=false; }
 };
 </script>
 {% endblock %}

@@ -812,9 +812,42 @@ def _webauthn_creation_options_json(options):
 
 
 def _webauthn_server(request):
-    rp_id = getattr(settings, 'WEBAUTHN_RP_ID', None) or request.get_host().split(':')[0]
+    from urllib.parse import urlsplit
+    from fido2.rpid import verify_rp_id
+
+    origin = f"{request.scheme}://{request.get_host()}"
+    host = urlsplit(origin).hostname
+    rp_id = getattr(settings, 'WEBAUTHN_RP_ID', None) or host
     rp_name = getattr(settings, 'WEBAUTHN_RP_NAME', 'EasyWallet')
+    if not host or not verify_rp_id(rp_id, origin):
+        raise ValueError(
+            "Origine WebAuthn non valide. Utilisez HTTPS sur le réseau ou "
+            "http://localhost sur ce PC et vérifiez le domaine WebAuthn configuré."
+        )
     return Fido2Server(PublicKeyCredentialRpEntity(id=rp_id, name=rp_name))
+
+
+def _store_biometric_credential(user, auth_data, name):
+    """Persist a verified credential without ever transferring it between users."""
+    from .models import AccountSignatory
+
+    credential = auth_data.credential_data
+    if credential is None:
+        raise ValueError("Identifiant WebAuthn absent.")
+    credential_id = bytes(credential.credential_id)
+    public_key = cbor.encode(dict(credential.public_key))
+    if AccountSignatory.objects.filter(biometric_credential_id=credential_id).exists():
+        raise ValueError("Cet authentificateur est déjà associé à un signataire.")
+    stored, _ = BiometricCredential.objects.get_or_create(
+        credential_id=credential_id,
+        defaults={
+            'user': user, 'public_key': public_key, 'sign_count': auth_data.counter or 0,
+            'name': str(name or 'Appareil WebAuthn')[:100],
+        },
+    )
+    if stored.user_id != user.pk or bytes(stored.public_key) != public_key:
+        raise ValueError("Identifiant WebAuthn déjà associé à un autre dossier.")
+    return stored
 
 
 @login_required
@@ -827,36 +860,38 @@ def biometric_settings(request):
 @login_required
 @require_POST
 def biometric_register_begin(request):
-    server = _webauthn_server(request)
-    existing = [{'type': 'public-key', 'id': bytes(c.credential_id)} for c in request.user.biometric_credentials.all()]
-    options, state = server.register_begin(
-        {'id': str(request.user.pk).encode(), 'name': request.user.email,
-         'displayName': request.user.get_full_name() or request.user.email},
-        credentials=existing,
-        user_verification='required',
-        authenticator_attachment='platform',
-    )
-    request.session['webauthn_register_state'] = state
-    public = _webauthn_creation_options_json(options)
-    return JsonResponse({'ok': True, 'options': public})
+    try:
+        server = _webauthn_server(request)
+        existing = [{'type': 'public-key', 'id': bytes(c.credential_id)} for c in request.user.biometric_credentials.all()]
+        options, state = server.register_begin(
+            {'id': str(request.user.pk).encode(), 'name': request.user.email,
+             'displayName': request.user.get_full_name() or request.user.email},
+            credentials=existing,
+            user_verification='required',
+        )
+        public = _webauthn_creation_options_json(options)
+        request.session['webauthn_register_state'] = state
+        return JsonResponse({'ok': True, 'options': public})
+    except (ValueError, TypeError, KeyError) as exc:
+        return JsonResponse({'ok': False, 'error': str(exc) or 'Préparation WebAuthn impossible.'}, status=400)
 
 
 @login_required
 @require_POST
 def biometric_register_complete(request):
-    server = _webauthn_server(request)
-    payload = json.loads(request.body.decode())
     state = request.session.pop('webauthn_register_state', None)
-    if not state: return JsonResponse({'ok': False, 'error': 'Session biométrique expirée.'}, status=400)
-    auth_data = server.register_complete(state, payload)
-    credential = auth_data.credential_data
-    BiometricCredential.objects.update_or_create(
-        credential_id=bytes(credential.credential_id),
-        defaults={'user': request.user, 'public_key': cbor.encode(dict(credential.public_key)), 'sign_count': auth_data.counter or 0,
-                  'name': payload.get('device_name') or 'Appareil biométrique'}
-    )
-    return JsonResponse({'ok': True})
-
+    if not state:
+        return JsonResponse({'ok': False, 'error': 'Session biométrique expirée.'}, status=400)
+    try:
+        server = _webauthn_server(request)
+        payload = json.loads(request.body.decode())
+        if not isinstance(payload, dict):
+            raise ValueError("Réponse WebAuthn invalide.")
+        auth_data = server.register_complete(state, payload)
+        _store_biometric_credential(request.user, auth_data, payload.get('device_name'))
+        return JsonResponse({'ok': True})
+    except (ValueError, TypeError, KeyError) as exc:
+        return JsonResponse({'ok': False, 'error': str(exc) or 'Enregistrement WebAuthn impossible.'}, status=400)
 
 @login_required
 @require_POST
