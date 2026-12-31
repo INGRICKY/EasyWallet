@@ -6,13 +6,22 @@ from .models import HomeBanner
 from django.utils import timezone
 
 from enterprises.models import Enterprise, EnterpriseSettings
+from .public_branding import get_public_branding
 
 
 def global_site_context(request):
     active_enterprise = getattr(request, "enterprise", None)
-    enterprise = active_enterprise or Enterprise.get_default()
-    site_settings = EnterpriseSettings.for_enterprise(enterprise)
     user = getattr(request, "user", None)
+    if active_enterprise is None and not (user and user.is_authenticated):
+        enterprise, site_settings, login_banners = get_public_branding()
+    else:
+        enterprise = active_enterprise or Enterprise.get_default()
+        site_settings = EnterpriseSettings.for_enterprise(enterprise)
+        # Private/authenticated requests retain the original uncached query.
+        login_banners = HomeBanner.objects.filter(enterprise=enterprise, is_active=True).filter(
+            Q(publish_from__isnull=True) | Q(publish_from__lte=timezone.now()),
+            Q(publish_until__isnull=True) | Q(publish_until__gte=timezone.now()),
+        ).order_by("order", "-created_at")[:8]
     profile = getattr(user, "profile", None) if user and user.is_authenticated else None
     resolved_appearance_mode = (
         getattr(profile, "preferred_appearance_mode", "") or site_settings.appearance_mode
@@ -58,10 +67,7 @@ def global_site_context(request):
         "topbar_print_count": 0,
         "admin_pocket_amount": 0,
         "agent_pocket_amount": 0,
-        "login_banners": HomeBanner.objects.filter(enterprise=enterprise, is_active=True).filter(
-            Q(publish_from__isnull=True) | Q(publish_from__lte=timezone.now()),
-            Q(publish_until__isnull=True) | Q(publish_until__gte=timezone.now()),
-        ).order_by("order", "-created_at")[:8],
+        "login_banners": login_banners,
     }
 
     if not user or not user.is_authenticated:

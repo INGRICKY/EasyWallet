@@ -444,38 +444,55 @@ def agent_space_view(request):
 @login_required
 def admin_space_view(request):
     transactions = Transaction.objects.order_by('-created_at')[:8]
-    plans_qs = SavingPlans.objects.all()
     today = timezone.localdate()
     week_start = today - timezone.timedelta(days=today.weekday())
-    today_book_fees = UserFee.objects.filter(created_at__date=today).aggregate(total=Sum('amount'))['total'] or 0
-    today_admin_commissions = PayrollEntry.objects.filter(
-        role=PayrollRole.ADMIN,
-        created_at__date=today,
-    ).aggregate(total=Sum('payroll_amount'))['total'] or 0
-    week_book_fees = UserFee.objects.filter(created_at__date__gte=week_start).aggregate(total=Sum('amount'))['total'] or 0
-    week_admin_commissions = PayrollEntry.objects.filter(
-        role=PayrollRole.ADMIN,
-        created_at__date__gte=week_start,
-    ).aggregate(total=Sum('payroll_amount'))['total'] or 0
+    # Group read-only aggregates on each table into a single query. The date
+    # filters, counts, sums, role filter and existing gain arithmetic are
+    # intentionally identical to the previous dashboard implementation.
+    user_counts = User.objects.aggregate(
+        clients=Count("pk", filter=Q(profile__type=ProfileType.USER)),
+        agents=Count("pk", filter=Q(profile__type=ProfileType.AGENT)),
+    )
+    plans = SavingPlans.objects.aggregate(
+        total=Count("pk"),
+        active=Count("pk", filter=Q(is_active=True)),
+        regular=Count("pk", filter=Q(savings_type="regular")),
+        irregular=Count("pk", filter=Q(savings_type="irregular")),
+        balance=Sum("balance"),
+    )
+    book_fees = UserFee.objects.aggregate(
+        today=Sum("amount", filter=Q(created_at__date=today)),
+        week=Sum("amount", filter=Q(created_at__date__gte=week_start)),
+        total=Sum("amount"),
+    )
+    admin_commissions = PayrollEntry.objects.filter(role=PayrollRole.ADMIN).aggregate(
+        today=Sum("payroll_amount", filter=Q(created_at__date=today)),
+        week=Sum("payroll_amount", filter=Q(created_at__date__gte=week_start)),
+    )
+    pending = Transaction.objects.filter(
+        status__in=[Status.PENDING, Status.WAITING_VALIDATION]
+    ).aggregate(
+        agent_requests=Count("pk", filter=Q(type=TansactionType.AGENT_REQUEST, status=Status.PENDING)),
+        total=Count("pk"),
+    )
+    today_book_fees = book_fees["today"] or 0
+    today_admin_commissions = admin_commissions["today"] or 0
+    week_book_fees = book_fees["week"] or 0
+    week_admin_commissions = admin_commissions["week"] or 0
     admin_context = {
-        'total_users': User.objects.filter(profile__type=ProfileType.USER).count(),
-        'total_agents': User.objects.filter(profile__type=ProfileType.AGENT).count(),
-        'total_saving_plans': plans_qs.count(),
-        'active_saving_plans': plans_qs.filter(is_active=True).count(),
-        'regular_saving_plans': plans_qs.filter(savings_type='regular').count(),
-        'irregular_saving_plans': plans_qs.filter(savings_type='irregular').count(),
+        'total_users': user_counts["clients"],
+        'total_agents': user_counts["agents"],
+        'total_saving_plans': plans["total"],
+        'active_saving_plans': plans["active"],
+        'regular_saving_plans': plans["regular"],
+        'irregular_saving_plans': plans["irregular"],
         'today_admin_gain': today_book_fees + today_admin_commissions,
         'week_admin_gain': week_book_fees + week_admin_commissions,
-        'pending_agent_requests': Transaction.objects.filter(
-            type=TansactionType.AGENT_REQUEST,
-            status=Status.PENDING,
-        ).count(),
-        'pending_transactions': Transaction.objects.filter(
-            status__in=[Status.PENDING, Status.WAITING_VALIDATION],
-        ).count(),
-        'total_savings_balance': SavingPlans.objects.aggregate(total=Sum('balance'))['total'] or 0,
+        'pending_agent_requests': pending["agent_requests"],
+        'pending_transactions': pending["total"],
+        'total_savings_balance': plans["balance"] or 0,
         'total_account_balance': SavingAccount.objects.aggregate(total=Sum('amount'))['total'] or 0,
-        'total_agent_fees': UserFee.objects.aggregate(total=Sum('amount'))['total'] or 0,
+        'total_agent_fees': book_fees["total"] or 0,
         'generated_payroll_amount': AgentPayroll.objects.aggregate(total=Sum('amount'))['total'] or 0,
         'recent_transactions': transactions,
     }

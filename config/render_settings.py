@@ -29,6 +29,10 @@ for _key in ("NAME", "USER", "PASSWORD"):
         raise ImproperlyConfigured(f"Missing PostgreSQL {_key} for Render.")  # noqa: F405
 _database.update(HOST="127.0.0.1", PORT="15432")
 _database["OPTIONS"] = {**_database.get("OPTIONS", {}), "connect_timeout": 3}
+# Reuse the private TCP/Tailscale connection across requests instead of
+# repeating the PostgreSQL authentication handshake on every request.
+_database["CONN_MAX_AGE"] = 60
+_database["CONN_HEALTH_CHECKS"] = True
 
 # Serve collected static assets only. Never point WhiteNoise at media/KYC files.
 MIDDLEWARE = list(MIDDLEWARE)  # noqa: F405
