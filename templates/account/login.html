@@ -3,6 +3,9 @@
 {% load account socialaccount %}
 
 {% block head_title %}Connexion{% endblock %}
+{# Les graphiques et scripts du tableau de bord ne sont pas nécessaires ici. #}
+{% block auth_legacy_css %}{% endblock %}
+{% block auth_legacy_js %}{% endblock %}
 
 {% block extra_css %}
 {{ block.super }}
@@ -191,7 +194,15 @@
         box-shadow: 0 8px 22px #0002;
     }
     .login-card-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .login-heading { margin: 0 0 30px; }
+    .login-page .login-heading {
+        display: block;
+        width: 100%;
+        margin: 0 0 30px;
+        padding: 0;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none;
+    }
     .login-heading h1 {
         margin: 0 0 9px;
         color: var(--auth-text);
@@ -406,6 +417,7 @@
         .login-container {
             grid-template-columns: minmax(0, .93fr) minmax(380px, 1.07fr);
             width: min(1120px, 100%);
+            height: auto;
             min-height: 630px;
             min-height: clamp(630px, calc(100svh - 80px), 750px);
             border: 1px solid #dfe6eb;
@@ -485,7 +497,7 @@
             box-shadow: none;
             justify-items: start;
         }
-        .login-heading {
+        .login-page .login-heading {
             margin: 0 0 29px;
         }
         .login-heading h1 {
@@ -562,7 +574,7 @@
         .login-brand-panel { padding: 0; }
         .login-form-panel { padding: 32px 28px; }
     }
-    /* Mobile et petits écrans : bannière plein écran, formulaire en verre. */
+    /* Mobile : diaporama plein écran, carte translucide sans flou. */
     @media (max-width: 760px) {
         .login-page {
             display: block;
@@ -643,12 +655,12 @@
             border: 1px solid #ffffff3d;
             border-radius: 20px;
             background: rgba(13, 21, 29, .48);
-            -webkit-backdrop-filter: none;
-            backdrop-filter: none;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
             box-shadow: 0 18px 44px #07111a49;
         }
         .login-card-logo { margin: 0 auto 22px; }
-        .login-heading { text-align: center; margin-bottom: 25px; }
+        .login-page .login-heading { text-align: center; margin-bottom: 25px; }
         .login-heading h1 { font-size: 34px; }
         .login-heading p, .auth-switch-mobile { color: #e1e8ee; }
         .login-page .login-card-pro .login-remember label { color: #e0e7ee !important; }
@@ -716,10 +728,11 @@
         if (slides.length < 2) return;
 
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const desktopHover = window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
         const pauseButton = root.querySelector('.login-carousel-pause');
         let current = 0;
         let timer = null;
-        let paused = motion.matches;
+        let paused = false;
         let hovering = false;
 
         function show(next) {
@@ -743,7 +756,7 @@
         }
         function start() {
             stop();
-            if (!paused && !hovering && !motion.matches &&
+            if (!paused && !(desktopHover.matches && hovering) && !motion.matches &&
                 !document.hidden && !root.contains(document.activeElement)) {
                 timer = window.setInterval(function () { show(current + 1); }, 6500);
             }
@@ -768,14 +781,19 @@
             syncPause();
             start();
         });
-        root.addEventListener('mouseenter', function () { hovering = true; stop(); });
+        root.addEventListener('mouseenter', function () {
+            if (desktopHover.matches) { hovering = true; stop(); }
+        });
         root.addEventListener('mouseleave', function () { hovering = false; start(); });
         root.addEventListener('focusin', stop);
         root.addEventListener('focusout', function () { window.setTimeout(start, 0); });
         document.addEventListener('visibilitychange', start);
         if (motion.addEventListener) motion.addEventListener('change', function () {
-            if (motion.matches) paused = true;
             syncPause();
+            start();
+        });
+        if (desktopHover.addEventListener) desktopHover.addEventListener('change', function () {
+            hovering = desktopHover.matches && root.matches(':hover');
             start();
         });
         show(0);
@@ -803,9 +821,9 @@
                         <figure class="login-slide{% if forloop.first %} is-active{% endif %}" {% if not forloop.first %}hidden{% endif %}>
                             <picture>
                                 {% if banner.desktop_image %}
-                                    <source media="(min-width: 961px)" srcset="{{ banner.desktop_image.url }}">
+                                    <source media="(min-width: 761px)" srcset="{{ banner.desktop_image.url }}">
                                 {% endif %}
-                                <img src="{{ banner.image.url }}" alt="{{ banner.image_alt|default:banner.title }}" {% if not forloop.first %}loading="lazy"{% endif %}>
+                                <img src="{{ banner.image.url }}" alt="{{ banner.image_alt|default:banner.title }}" loading="eager" decoding="async">
                             </picture>
                         </figure>
                     {% endfor %}
@@ -839,10 +857,10 @@
                          alt="{{ site_settings.site_name|default:'Colbert Auto Parts' }}">
                 </div>
 
-                <header class="login-heading">
+                <div class="login-heading">
                     <h1 id="login-title">Connexion</h1>
                     <p>Accédez à votre espace en toute simplicité.</p>
-                </header>
+                </div>
 
                 {% if request.session.login_error %}
                     <div class="login-alert" role="alert">{{ request.session.login_error }}</div>
