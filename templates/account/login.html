@@ -184,15 +184,15 @@
     .login-card-logo {
         display: grid;
         place-items: center;
-        width: 146px;
-        height: 72px;
-        padding: 5px;
+        width: min(100%, 210px);
+        height: 80px;
+        padding: 0;
         margin: 0 0 28px;
-        border: 1px solid #e2eef2;
-        border-radius: 12px;
-        background: #fff;
-        box-shadow: 0 8px 22px #0002;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
     }
+    .login-card-logo picture { display: block; width: 100%; height: 100%; }
     .login-card-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .login-page .login-heading {
         display: block;
@@ -487,8 +487,8 @@
             width: min(100%, 414px);
         }
         .login-card-logo {
-            width: 166px;
-            height: 72px;
+            width: min(100%, 210px);
+            height: 80px;
             padding: 0;
             margin: 0 0 25px;
             border: 0;
@@ -853,8 +853,17 @@
         <section class="login-form-panel" aria-labelledby="login-title">
             <div class="login-card-pro">
                 <div class="login-card-logo">
-                    <img src="{% if site_settings.logo %}{{ site_settings.logo.url }}{% else %}{% static 'assets/images/TF_icon.png' %}{% endif %}"
-                         alt="{{ site_settings.site_name|default:'Colbert Auto Parts' }}">
+                    {% if site_settings.logo %}
+                        <img src="{{ site_settings.logo.url }}"
+                             alt="{{ site_settings.site_name|default:'Colbert Auto Parts' }}">
+                    {% else %}
+                        <picture>
+                            <source media="(max-width: 760px)" srcset="{% static 'assets/images/login/colbert-logo-mobile.png' %}">
+                            <img src="{% static 'assets/images/login/colbert-logo-desktop.png' %}"
+                                 width="600" height="220"
+                                 alt="{{ site_settings.site_name|default:'Colbert Auto Parts' }}">
+                        </picture>
+                    {% endif %}
                 </div>
 
                 <div class="login-heading">
