@@ -699,7 +699,7 @@
         if (form) {
             const loginInput = form.querySelector('[data-field="login"] input, [data-field="email"] input');
             if (loginInput) {
-                loginInput.placeholder = 'exemple@domaine.com';
+                loginInput.placeholder = 'E-mail ou téléphone';
                 loginInput.setAttribute('autocomplete', 'username');
             }
 
@@ -925,7 +925,7 @@
                         {% else %}
                             <div class="login-field{% if field.errors %} has-error{% endif %}" data-field="{{ field.name }}">
                                 <label for="{{ field.id_for_label }}">
-                                    {% if field.name == 'login' or field.name == 'email' %}Adresse e-mail
+                                    {% if field.name == 'login' or field.name == 'email' %}E-mail ou numéro de téléphone
                                     {% elif field.name == 'password' %}Mot de passe
                                     {% else %}{{ field.label }}{% endif %}
                                 </label>
