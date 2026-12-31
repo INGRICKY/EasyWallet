@@ -406,8 +406,8 @@
         .login-container {
             grid-template-columns: minmax(0, .93fr) minmax(380px, 1.07fr);
             width: min(1120px, 100%);
-            height: min(720px, calc(100svh - 48px));
-            min-height: 0;
+            min-height: 630px;
+            min-height: clamp(630px, calc(100svh - 80px), 750px);
             border: 1px solid #dfe6eb;
             border-radius: 18px;
             background: #fff;
@@ -468,7 +468,6 @@
             --auth-teal: #087b83;
             --auth-line: #d5dde4;
             color-scheme: light;
-            overflow-y: auto;
             padding: clamp(32px, 4vw, 64px);
             background: #fff;
         }
@@ -563,20 +562,21 @@
         .login-brand-panel { padding: 0; }
         .login-form-panel { padding: 32px 28px; }
     }
-    /* Mobile et petits écrans : formulaire lisible sur fond uni. */
+    /* Mobile et petits écrans : bannière plein écran, formulaire en verre. */
     @media (max-width: 760px) {
         .login-page {
             display: block;
             min-height: 100vh;
             min-height: 100svh;
             padding: 0;
-            overflow-y: auto;
-            background: #10171e;
+            background: var(--auth-ink);
         }
         .login-container {
-            display: block;
+            position: relative;
+            isolation: isolate;
+            display: grid;
+            grid-template-columns: 1fr;
             width: 100%;
-            height: auto;
             min-height: 100vh;
             min-height: 100svh;
             border: 0;
@@ -585,47 +585,78 @@
             background: #10171e;
         }
         .login-brand-panel {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            display: block;
+            min-height: 0;
+            min-width: 0;
+            padding: 0;
+            gap: 0;
+            border: 0;
+            overflow: hidden;
+            background: #10171e;
+            pointer-events: none;
+        }
+        .login-brand-panel::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(180deg, #08111b1f, #08111b38 65%, #08111b61);
+            pointer-events: none;
+        }
+        .login-brand-mark,
+        .login-carousel-controls {
             display: none !important;
+        }
+        .login-carousel {
+            position: absolute;
+            inset: 0;
+            min-height: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            overflow: hidden;
+        }
+        .login-slide {
+            margin: 0;
+        }
+        .login-slide img {
+            object-fit: cover;
+            object-position: center center;
         }
         .login-form-panel {
             position: relative;
+            z-index: 1;
             display: grid;
             place-items: center;
-            width: 100%;
             min-height: 100vh;
             min-height: 100svh;
             padding: max(30px, env(safe-area-inset-top)) 16px max(30px, env(safe-area-inset-bottom));
-            background: radial-gradient(ellipse at 100% 0, #15343d80, transparent 52%),
-                        linear-gradient(145deg, #1a232d, #10171e 75%);
+            background: transparent;
         }
         .login-card-pro {
             width: min(100%, 440px);
             margin: auto;
-            padding: 30px 22px;
-            border: 1px solid #ffffff2e;
-            border-radius: 18px;
-            background: #17232d;
-            box-shadow: 0 18px 44px #07111a70;
+            padding: 27px 22px;
+            border: 1px solid #ffffff3d;
+            border-radius: 20px;
+            background: rgba(13, 21, 29, .48);
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+            box-shadow: 0 18px 44px #07111a49;
         }
-        .login-card-logo {
-            width: 146px;
-            height: 72px;
-            margin: 0 auto 22px;
-            border: 1px solid #e2eef2;
-            border-radius: 12px;
-            background: #fff;
-            box-shadow: 0 8px 22px #0002;
-            justify-items: center;
-        }
+        .login-card-logo { margin: 0 auto 22px; }
         .login-heading { text-align: center; margin-bottom: 25px; }
-        .login-heading h1 { color: #f6f8fb; font-size: 34px; }
-        .login-heading p, .auth-switch-mobile { color: #c5d0da; }
+        .login-heading h1 { font-size: 34px; }
+        .login-heading p, .auth-switch-mobile { color: #e1e8ee; }
         .login-page .login-card-pro .login-remember label { color: #e0e7ee !important; }
         .login-page .login-card-pro .login-field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
         .login-page .login-card-pro .login-field select,
         .login-page .login-card-pro .login-field textarea {
-            background: #202b35 !important;
-            border-color: #5c6b78 !important;
+            background: rgba(24, 36, 47, .62) !important;
+            border-color: #ffffff50 !important;
         }
         .login-page .login-card-pro .login-field input::placeholder { color: #c5cfdb; }
         .login-page .login-card-pro .login-field input:focus,
@@ -633,7 +664,6 @@
         .login-page .login-card-pro .login-field textarea:focus {
             border-color: var(--auth-teal) !important;
         }
-        .auth-switch-mobile { border-top-color: #ffffff1f; }
     }
     @media (max-width: 350px) {
         .login-form-panel { padding-left: 10px; padding-right: 10px; }
