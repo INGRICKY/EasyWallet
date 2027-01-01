@@ -444,38 +444,55 @@ def agent_space_view(request):
 @login_required
 def admin_space_view(request):
     transactions = Transaction.objects.order_by('-created_at')[:8]
-    plans_qs = SavingPlans.objects.all()
     today = timezone.localdate()
     week_start = today - timezone.timedelta(days=today.weekday())
-    today_book_fees = UserFee.objects.filter(created_at__date=today).aggregate(total=Sum('amount'))['total'] or 0
-    today_admin_commissions = PayrollEntry.objects.filter(
-        role=PayrollRole.ADMIN,
-        created_at__date=today,
-    ).aggregate(total=Sum('payroll_amount'))['total'] or 0
-    week_book_fees = UserFee.objects.filter(created_at__date__gte=week_start).aggregate(total=Sum('amount'))['total'] or 0
-    week_admin_commissions = PayrollEntry.objects.filter(
-        role=PayrollRole.ADMIN,
-        created_at__date__gte=week_start,
-    ).aggregate(total=Sum('payroll_amount'))['total'] or 0
+    # Group read-only aggregates on each table into a single query. The date
+    # filters, counts, sums, role filter and existing gain arithmetic are
+    # intentionally identical to the previous dashboard implementation.
+    user_counts = User.objects.aggregate(
+        clients=Count("pk", filter=Q(profile__type=ProfileType.USER)),
+        agents=Count("pk", filter=Q(profile__type=ProfileType.AGENT)),
+    )
+    plans = SavingPlans.objects.aggregate(
+        total=Count("pk"),
+        active=Count("pk", filter=Q(is_active=True)),
+        regular=Count("pk", filter=Q(savings_type="regular")),
+        irregular=Count("pk", filter=Q(savings_type="irregular")),
+        balance=Sum("balance"),
+    )
+    book_fees = UserFee.objects.aggregate(
+        today=Sum("amount", filter=Q(created_at__date=today)),
+        week=Sum("amount", filter=Q(created_at__date__gte=week_start)),
+        total=Sum("amount"),
+    )
+    admin_commissions = PayrollEntry.objects.filter(role=PayrollRole.ADMIN).aggregate(
+        today=Sum("payroll_amount", filter=Q(created_at__date=today)),
+        week=Sum("payroll_amount", filter=Q(created_at__date__gte=week_start)),
+    )
+    pending = Transaction.objects.filter(
+        status__in=[Status.PENDING, Status.WAITING_VALIDATION]
+    ).aggregate(
+        agent_requests=Count("pk", filter=Q(type=TansactionType.AGENT_REQUEST, status=Status.PENDING)),
+        total=Count("pk"),
+    )
+    today_book_fees = book_fees["today"] or 0
+    today_admin_commissions = admin_commissions["today"] or 0
+    week_book_fees = book_fees["week"] or 0
+    week_admin_commissions = admin_commissions["week"] or 0
     admin_context = {
-        'total_users': User.objects.filter(profile__type=ProfileType.USER).count(),
-        'total_agents': User.objects.filter(profile__type=ProfileType.AGENT).count(),
-        'total_saving_plans': plans_qs.count(),
-        'active_saving_plans': plans_qs.filter(is_active=True).count(),
-        'regular_saving_plans': plans_qs.filter(savings_type='regular').count(),
-        'irregular_saving_plans': plans_qs.filter(savings_type='irregular').count(),
+        'total_users': user_counts["clients"],
+        'total_agents': user_counts["agents"],
+        'total_saving_plans': plans["total"],
+        'active_saving_plans': plans["active"],
+        'regular_saving_plans': plans["regular"],
+        'irregular_saving_plans': plans["irregular"],
         'today_admin_gain': today_book_fees + today_admin_commissions,
         'week_admin_gain': week_book_fees + week_admin_commissions,
-        'pending_agent_requests': Transaction.objects.filter(
-            type=TansactionType.AGENT_REQUEST,
-            status=Status.PENDING,
-        ).count(),
-        'pending_transactions': Transaction.objects.filter(
-            status__in=[Status.PENDING, Status.WAITING_VALIDATION],
-        ).count(),
-        'total_savings_balance': SavingPlans.objects.aggregate(total=Sum('balance'))['total'] or 0,
+        'pending_agent_requests': pending["agent_requests"],
+        'pending_transactions': pending["total"],
+        'total_savings_balance': plans["balance"] or 0,
         'total_account_balance': SavingAccount.objects.aggregate(total=Sum('amount'))['total'] or 0,
-        'total_agent_fees': UserFee.objects.aggregate(total=Sum('amount'))['total'] or 0,
+        'total_agent_fees': book_fees["total"] or 0,
         'generated_payroll_amount': AgentPayroll.objects.aggregate(total=Sum('amount'))['total'] or 0,
         'recent_transactions': transactions,
     }
@@ -795,9 +812,42 @@ def _webauthn_creation_options_json(options):
 
 
 def _webauthn_server(request):
-    rp_id = getattr(settings, 'WEBAUTHN_RP_ID', None) or request.get_host().split(':')[0]
+    from urllib.parse import urlsplit
+    from fido2.rpid import verify_rp_id
+
+    origin = f"{request.scheme}://{request.get_host()}"
+    host = urlsplit(origin).hostname
+    rp_id = getattr(settings, 'WEBAUTHN_RP_ID', None) or host
     rp_name = getattr(settings, 'WEBAUTHN_RP_NAME', 'EasyWallet')
+    if not host or not verify_rp_id(rp_id, origin):
+        raise ValueError(
+            "Origine WebAuthn non valide. Utilisez HTTPS sur le réseau ou "
+            "http://localhost sur ce PC et vérifiez le domaine WebAuthn configuré."
+        )
     return Fido2Server(PublicKeyCredentialRpEntity(id=rp_id, name=rp_name))
+
+
+def _store_biometric_credential(user, auth_data, name):
+    """Persist a verified credential without ever transferring it between users."""
+    from .models import AccountSignatory
+
+    credential = auth_data.credential_data
+    if credential is None:
+        raise ValueError("Identifiant WebAuthn absent.")
+    credential_id = bytes(credential.credential_id)
+    public_key = cbor.encode(dict(credential.public_key))
+    if AccountSignatory.objects.filter(biometric_credential_id=credential_id).exists():
+        raise ValueError("Cet authentificateur est déjà associé à un signataire.")
+    stored, _ = BiometricCredential.objects.get_or_create(
+        credential_id=credential_id,
+        defaults={
+            'user': user, 'public_key': public_key, 'sign_count': auth_data.counter or 0,
+            'name': str(name or 'Appareil WebAuthn')[:100],
+        },
+    )
+    if stored.user_id != user.pk or bytes(stored.public_key) != public_key:
+        raise ValueError("Identifiant WebAuthn déjà associé à un autre dossier.")
+    return stored
 
 
 @login_required
@@ -810,36 +860,38 @@ def biometric_settings(request):
 @login_required
 @require_POST
 def biometric_register_begin(request):
-    server = _webauthn_server(request)
-    existing = [{'type': 'public-key', 'id': bytes(c.credential_id)} for c in request.user.biometric_credentials.all()]
-    options, state = server.register_begin(
-        {'id': str(request.user.pk).encode(), 'name': request.user.email,
-         'displayName': request.user.get_full_name() or request.user.email},
-        credentials=existing,
-        user_verification='required',
-        authenticator_attachment='platform',
-    )
-    request.session['webauthn_register_state'] = state
-    public = _webauthn_creation_options_json(options)
-    return JsonResponse({'ok': True, 'options': public})
+    try:
+        server = _webauthn_server(request)
+        existing = [{'type': 'public-key', 'id': bytes(c.credential_id)} for c in request.user.biometric_credentials.all()]
+        options, state = server.register_begin(
+            {'id': str(request.user.pk).encode(), 'name': request.user.email,
+             'displayName': request.user.get_full_name() or request.user.email},
+            credentials=existing,
+            user_verification='required',
+        )
+        public = _webauthn_creation_options_json(options)
+        request.session['webauthn_register_state'] = state
+        return JsonResponse({'ok': True, 'options': public})
+    except (ValueError, TypeError, KeyError) as exc:
+        return JsonResponse({'ok': False, 'error': str(exc) or 'Préparation WebAuthn impossible.'}, status=400)
 
 
 @login_required
 @require_POST
 def biometric_register_complete(request):
-    server = _webauthn_server(request)
-    payload = json.loads(request.body.decode())
     state = request.session.pop('webauthn_register_state', None)
-    if not state: return JsonResponse({'ok': False, 'error': 'Session biométrique expirée.'}, status=400)
-    auth_data = server.register_complete(state, payload)
-    credential = auth_data.credential_data
-    BiometricCredential.objects.update_or_create(
-        credential_id=bytes(credential.credential_id),
-        defaults={'user': request.user, 'public_key': cbor.encode(dict(credential.public_key)), 'sign_count': auth_data.counter or 0,
-                  'name': payload.get('device_name') or 'Appareil biométrique'}
-    )
-    return JsonResponse({'ok': True})
-
+    if not state:
+        return JsonResponse({'ok': False, 'error': 'Session biométrique expirée.'}, status=400)
+    try:
+        server = _webauthn_server(request)
+        payload = json.loads(request.body.decode())
+        if not isinstance(payload, dict):
+            raise ValueError("Réponse WebAuthn invalide.")
+        auth_data = server.register_complete(state, payload)
+        _store_biometric_credential(request.user, auth_data, payload.get('device_name'))
+        return JsonResponse({'ok': True})
+    except (ValueError, TypeError, KeyError) as exc:
+        return JsonResponse({'ok': False, 'error': str(exc) or 'Enregistrement WebAuthn impossible.'}, status=400)
 
 @login_required
 @require_POST

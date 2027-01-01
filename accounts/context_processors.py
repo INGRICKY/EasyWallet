@@ -1,6 +1,11 @@
-from savings.models import Transaction, Status, SavingAccount, SavingPlans, TansactionType
-from django.db.models import Sum
+from django.db.models import CharField, Count, Q, Sum
+from django.db.models.fields.json import KeyTextTransform, KeyTransform
+from django.db.models.functions import Cast
+
+from savings.models import Transaction, Status, SavingPlans, TansactionType
 from savings.views import sync_plan_activation, sync_plan_balance
+
+
 def get_notifications_count(request):
     if not getattr(request, 'user', None) or not request.user.is_authenticated:
         return {
@@ -9,19 +14,40 @@ def get_notifications_count(request):
             'user_solde': 0,
         }
 
-    user_withdrawal_transactions = Transaction.objects.filter(
-        type=TansactionType.WITHDRAWAL,
+    # Keep the previous str(payload_id) matching semantics for withdrawals:
+    # JSON may contain either a numeric ID or a string ID. The transfer lookup
+    # intentionally retains its original exact JSON comparison.
+    user_pk = request.user.pk
+    withdrawal = Q(type=TansactionType.WITHDRAWAL)
+    counts = (
+        Transaction.objects.filter(status__in=[Status.PENDING, Status.WAITING_VALIDATION])
+        .annotate(
+            withdrawal_user_text=Cast(
+                KeyTextTransform("user", KeyTransform("withdrawal_dict", "meta_data")),
+                output_field=CharField(),
+            ),
+            withdrawal_agent_text=Cast(
+                KeyTextTransform("agent", KeyTransform("withdrawal_dict", "meta_data")),
+                output_field=CharField(),
+            ),
+        )
+        .aggregate(
+            user_withdrawals=Count(
+                "pk", filter=withdrawal & Q(status=Status.PENDING, withdrawal_user_text=str(user_pk))
+            ),
+            pending_transfers=Count(
+                "pk", filter=Q(status=Status.PENDING, meta_data__transfer_dict__send_user=user_pk)
+            ),
+            agent_withdrawals=Count(
+                "pk", filter=withdrawal & Q(
+                    status=Status.WAITING_VALIDATION, withdrawal_agent_text=str(user_pk)
+                )
+            ),
+        )
     )
-    withdrawal_transactions_count = len([
-        transaction_obj for transaction_obj in user_withdrawal_transactions
-        if str(transaction_obj.meta_data.get('withdrawal_dict', {}).get('user')) == str(request.user.pk)
-        and transaction_obj.status == Status.PENDING
-    ]) + Transaction.objects.filter(meta_data__transfer_dict__send_user=request.user.pk,status=Status.PENDING).count()
-    agent_withdrawal_notifications_count = len([
-        transaction_obj for transaction_obj in user_withdrawal_transactions
-        if str(transaction_obj.meta_data.get('withdrawal_dict', {}).get('agent')) == str(request.user.pk)
-        and transaction_obj.status == Status.WAITING_VALIDATION
-    ])
+    withdrawal_transactions_count = counts["user_withdrawals"] + counts["pending_transfers"]
+    agent_withdrawal_notifications_count = counts["agent_withdrawals"]
+
     plans = SavingPlans.objects.filter(user=request.user.pk, is_end=False)
     for plan in plans:
         sync_plan_balance(plan)

@@ -12,11 +12,18 @@
   <div class="device-head"><div><h1>Appareils</h1><p class="app-muted">Diagnostic USB, Bluetooth, reseau, impression et authentification.</p></div><a class="btn btn-light" href="{% url 'passbook_printer_calibration' %}"><i class="fa fa-sliders"></i> Calibrer</a></div>
   <section class="device-grid" aria-label="Etat des appareils">
     <article class="device-card" data-device-card="bridge"><h2>Device Bridge</h2><span class="device-card__status" data-device-status="bridge">Verification en attente</span></article>
-    <article class="device-card" data-device-card="printer"><h2>Imprimante passbook</h2><span class="device-card__status" data-device-status="printer">Fallback systeme disponible</span></article>
+    <article class="device-card" data-device-card="printer"><h2>Imprimante passbook</h2><span class="device-card__status" data-device-status="printer">Recherche en attente</span>
+      <form data-device-printer-form hidden style="margin-top:12px">{% csrf_token %}
+        <label for="device-printer-select">Imprimante du poste</label>
+        <select class="form-control" id="device-printer-select" data-device-printer-select><option value="">Choisir une imprimante</option></select>
+        <button type="submit" class="btn btn-light" style="margin-top:8px">Enregistrer</button>
+        <p role="status" aria-live="polite" data-device-printer-save-status></p>
+      </form>
+    </article>
     <article class="device-card" data-device-card="biometric"><h2>Biometrique</h2><span class="device-card__status" data-device-status="biometric">WebAuthn a verifier</span></article>
     <article class="device-card" data-device-card="keypad"><h2>Clavier numerique</h2><span class="device-card__status" data-device-status="keypad">Mode clavier HID</span><input class="form-control" inputmode="numeric" data-keypad-test placeholder="Tester le clavier"></article>
     <article class="device-card" data-device-card="browser"><h2>Support navigateur</h2><span class="device-card__status" data-device-status="browser">Detection locale</span></article>
-    <article class="device-card" data-device-card="network"><h2>Reseau</h2><span class="device-card__status" data-device-status="network">HTTPS local securise</span></article>
+    <article class="device-card" data-device-card="network"><h2>Reseau</h2><span class="device-card__status" data-device-status="network">Vérification du poste</span></article>
   </section>
   <div class="device-actions"><button class="btn btn-primary" type="button" data-device-pair>Associer Device Bridge</button><button class="btn btn-light" type="button" data-device-refresh>Actualiser</button><a class="btn btn-light" href="{% url 'passbook_printer_calibration' %}">Tester impression</a><button class="btn btn-light" type="button" data-device-biometric-test>Tester biometrique</button><button class="btn btn-light" type="button" data-device-keypad-button>Tester clavier</button></div>
   {{ bridge_config|json_script:"device-bridge-config" }}
@@ -39,23 +46,83 @@
     var values = client.capabilities();
     status('browser').textContent = Object.keys(values).filter(function (key) { return values[key]; }).join(', ') || 'Fallback navigateur';
     var biometric = window.EasyWalletDeviceBridge.webauthnCapability();
-    status('biometric').textContent = biometric.supported ? 'WebAuthn pare' : 'WebAuthn indisponible';
+    status('biometric').textContent = biometric.supported ? 'WebAuthn disponible; appareil à vérifier' :
+      biometric.state === 'insecure_origin' ? 'HTTPS ou localhost requis' : 'WebAuthn indisponible';
+    status('network').textContent = biometric.state === 'insecure_origin' ? 'Origine WebAuthn non sécurisée' : 'Origine WebAuthn compatible';
+  }
+  var printerForm = document.querySelector('[data-device-printer-form]');
+  var printerSelect = document.querySelector('[data-device-printer-select]');
+  var savedStatus = document.querySelector('[data-device-printer-save-status]');
+  var printers = [];
+  var refreshGeneration = 0;
+  function renderPrinters(list) {
+    printers = list.filter(function (device) { return device.kind === 'passbook_printer'; });
+    printerSelect.replaceChildren(new Option('Choisir une imprimante', ''));
+    printers.forEach(function (printer) {
+      printerSelect.add(new Option(printer.name + (printer.transport ? ' (' + printer.transport + ')' : ''), printer.id));
+    });
+    printerForm.hidden = !printers.length;
+    status('printer').textContent = printers.length ? printers.length + ' imprimante(s) détectée(s)' : 'Aucune imprimante détectée — impression système disponible';
   }
   async function refresh() {
+    var generation = ++refreshGeneration;
+    status('bridge').textContent = 'Vérification en cours...';
     var result = await client.health();
-    status('bridge').textContent = result.state === 'ready' ? 'Connecte' : 'Hors ligne - fallback actif';
+    if (generation !== refreshGeneration) return;
+    if (result.state !== 'ready') {
+      status('bridge').textContent = 'Hors ligne (' + (result.error_code || 'device_unavailable') + ')';
+      renderPrinters([]);
+      status('printer').textContent = 'Installez/démarrez Device Bridge ou imprimez via Windows';
+      return;
+    }
+    status('bridge').textContent = 'Connecté';
+    var found = await client.devices();
+    if (generation !== refreshGeneration) return;
+    if (found.state !== 'ready' || !Array.isArray(found.devices)) {
+      renderPrinters([]);
+      status('printer').textContent = 'Détection impossible (' + (found.error_code || 'invalid_payload') + ')';
+      return;
+    }
+    renderPrinters(found.devices);
   }
   async function pair() {
     status('bridge').textContent = 'Association en cours...';
     var result = await client.pair();
     if (result.state === 'ready' && result.pairing_session) {
-      sessionStorage.setItem('easywallet_bridge_pairing_session', result.pairing_session);
-      window.easyWalletBridgePairingSession = result.pairing_session;
-      status('bridge').textContent = 'Associe et connecte';
+      try {
+        sessionStorage.setItem('easywallet_bridge_pairing_session', result.pairing_session);
+        window.easyWalletBridgePairingSession = result.pairing_session;
+        await refresh();
+        if (status('bridge').textContent === 'Connecté') status('bridge').textContent = 'Associé et connecté';
+      } catch (_) {
+        status('bridge').textContent = 'Session de poste inaccessible';
+      }
     } else {
-      status('bridge').textContent = 'Association impossible';
+      status('bridge').textContent = 'Association impossible (' + (result.error_code || 'unauthorized') + ')';
     }
   }
+  printerForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var printer = printers.find(function (item) { return item.id === printerSelect.value; });
+    if (!printer) { savedStatus.textContent = 'Sélectionnez une imprimante.'; return; }
+    var button = printerForm.querySelector('button');
+    button.disabled = true;
+    try {
+      var result = await fetch('{% url "device_preference_api" %}', {
+        method: 'POST', credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': printerForm.querySelector('[name=csrfmiddlewaretoken]').value},
+        body: JSON.stringify({
+          installation_id: window.EasyWalletDeviceBridge.installationId(),
+          bridge_enabled: true, selected_printer_id: printer.id, selected_printer_name: printer.name
+        })
+      });
+      var data = await result.json();
+      if (!result.ok || !data.ok) throw new Error(data.message || 'Enregistrement impossible.');
+      savedStatus.textContent = 'Imprimante enregistrée pour ce poste.';
+    } catch (error) {
+      savedStatus.textContent = 'Erreur : ' + error.message;
+    } finally { button.disabled = false; }
+  });
   renderCapabilities();
   var keypadInput = document.querySelector('[data-keypad-test]');
   window.EasyWalletDeviceBridge.attachKeypadDiagnostic(keypadInput, status('keypad'));
@@ -63,6 +130,7 @@
   document.querySelector('[data-device-pair]').addEventListener('click', pair);
   document.querySelector('[data-device-biometric-test]').addEventListener('click', function () { renderCapabilities(); });
   document.querySelector('[data-device-keypad-button]').addEventListener('click', function () { keypadInput.focus(); });
+  refresh();
 })();
 </script>
 {% endblock %}

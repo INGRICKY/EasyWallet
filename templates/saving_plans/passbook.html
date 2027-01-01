@@ -138,13 +138,13 @@
   var statusNode = document.querySelector('[data-device-passbook-status]');
   var csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
   function installationId() {
-    var key = 'easywallet_device_installation_id';
-    var value = localStorage.getItem(key);
-    if (!value) {
-      value = 'browser_' + (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '_device');
-      localStorage.setItem(key, value);
+    return window.EasyWalletDeviceBridge.installationId();
+  }
+  function requireBridgeState(result) {
+    if (!result || ['accepted', 'printing', 'completed', 'failed', 'unknown'].indexOf(result.bridge_state) < 0) {
+      throw new Error('État Device Bridge indisponible (' + ((result && result.error_code) || 'device_unavailable') + '). Vérifiez le travail avant toute nouvelle impression.');
     }
-    return value;
+    return result;
   }
   async function djangoPost(url, payload) {
     var response = await fetch(url, {
@@ -153,12 +153,16 @@
       headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrfInput ? csrfInput.value : ''},
       body: JSON.stringify(payload)
     });
-    var data = await response.json();
-    if (!response.ok) throw new Error(data.message || 'Operation appareil impossible.');
+    var data;
+    try { data = await response.json(); }
+    catch (_) { throw new Error('Réponse du serveur indisponible. Reconnectez-vous si nécessaire.'); }
+    if (!response.ok || !data.ok) throw new Error(data.message || 'Operation appareil impossible.');
     return data;
   }
   button.addEventListener('click', async function () {
-    var pairingSession = window.easyWalletBridgePairingSession || sessionStorage.getItem('easywallet_bridge_pairing_session');
+    var pairingSession;
+    try { pairingSession = window.easyWalletBridgePairingSession || sessionStorage.getItem('easywallet_bridge_pairing_session'); }
+    catch (_) { statusNode.textContent = 'Session de poste inaccessible.'; return; }
     if (!pairingSession) {
       statusNode.textContent = 'Device Bridge non associe. Utilisez impression systeme.';
       return;
@@ -177,16 +181,17 @@
       } else {
         bridgeResult = await client.submitPassbook(djangoJob.bridge_payload, pairingSession);
       }
-      if (!bridgeResult.bridge_state || bridgeResult.bridge_state === 'ready') throw new Error('Device Bridge hors ligne.');
+      requireBridgeState(bridgeResult);
       await djangoPost(djangoJob.update_url, {
         installation_id: workstation,
         state: bridgeResult.bridge_state,
         bridge_job_id: bridgeResult.bridge_job_id || '',
-        device_descriptor: bridgeResult.device || {}
+        device_descriptor: bridgeResult.device || {},
+        error_code: bridgeResult.error_code || ''
       });
       for (var poll = 0; poll < 60 && ['accepted', 'printing'].indexOf(bridgeResult.bridge_state) >= 0; poll++) {
         await new Promise(function (resolve) { setTimeout(resolve, 1000); });
-        bridgeResult = await client.jobStatus(bridgeResult.bridge_job_id, pairingSession);
+        bridgeResult = requireBridgeState(await client.jobStatus(bridgeResult.bridge_job_id, pairingSession));
         await djangoPost(djangoJob.update_url, {
           installation_id: workstation,
           state: bridgeResult.bridge_state,
@@ -200,7 +205,15 @@
         form.method = 'post';
         form.action = djangoJob.confirm_url;
         form.style.display = 'inline';
-        form.innerHTML = '<input type="hidden" name="csrfmiddlewaretoken" value="' + (csrfInput ? csrfInput.value : '') + '"><input type="hidden" name="installation_id" value="' + workstation + '"><button class="btn btn-success" type="submit">Konfime enpresyon fizik</button>';
+        [['csrfmiddlewaretoken', csrfInput ? csrfInput.value : ''], ['installation_id', workstation]].forEach(function (pair) {
+          var field = document.createElement('input');
+          field.type = 'hidden'; field.name = pair[0]; field.value = pair[1]; form.appendChild(field);
+        });
+        var confirmButton = document.createElement('button');
+        confirmButton.className = 'btn btn-success';
+        confirmButton.type = 'submit';
+        confirmButton.textContent = 'Konfime enpresyon fizik';
+        form.appendChild(confirmButton);
         statusNode.appendChild(form);
       } else if (bridgeResult.bridge_state === 'failed' || bridgeResult.bridge_state === 'unknown') {
         throw new Error('Enpresyon an pa konfime: ' + bridgeResult.bridge_state);
@@ -208,7 +221,7 @@
         statusNode.textContent = 'Travay la resevwa pa Device Bridge: ' + bridgeResult.bridge_state;
       }
     } catch (error) {
-      statusNode.textContent = error.message + ' Fallback impression systeme disponib.';
+      statusNode.textContent = error.message + ' Ne relancez pas une impression avant de vérifier le résultat physique.';
     } finally {
       button.disabled = false;
     }

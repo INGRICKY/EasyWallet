@@ -2184,16 +2184,13 @@ if (adminEnrollFingerprint) {
         const status = document.getElementById('adminBioStatus');
         const progress = document.getElementById('adminBioProgress');
         try {
-            if (!window.isSecureContext && location.hostname === '127.0.0.1') {
-                location.href = location.href.replace('//127.0.0.1', '//localhost');
-                return;
-            }
-            if (!window.isSecureContext) {
-                throw new Error('Biometrie mande HTTPS oswa http://127.0.0.1/localhost. Ouvri paj la sou URL tunnel HTTPS la.');
+            if (!window.isSecureContext || (location.protocol === 'http:' && location.hostname !== 'localhost' && !location.hostname.endsWith('.localhost'))) {
+                throw new Error('Biométrie : utilisez HTTPS sur le réseau ou http://localhost sur ce PC. Une adresse IP en HTTP ne convient pas.');
             }
             if (!window.PublicKeyCredential || !navigator.credentials) {
                 throw new Error('Biometrie non disponible sur cet appareil.');
             }
+            adminEnrollFingerprint.disabled = true;
             status.textContent = 'Enrolement en cours...'; if (progress) progress.style.width = '20%';
             const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
             let response = await fetch('{% url "client_biometric_begin" selected_user.id %}', {
@@ -2227,14 +2224,14 @@ if (adminEnrollFingerprint) {
             status.textContent = 'Empreinte enregistree avec succes.'; if (progress) progress.style.width = '100%';
             adminEnrollFingerprint.disabled = true;
         } catch (error) {
+            adminEnrollFingerprint.disabled = false;
             status.textContent = 'Echec: ' + error.message; if (progress) progress.style.width = '0%';
         }
     });
 }
 </script>
+<script src="{% static 'assets/js/client_signature.js' %}"></script>
 <script>
-document.addEventListener('DOMContentLoaded',function(){var open=document.querySelector('[data-signature-pad-open]'),pad=document.querySelector('[data-signature-pad]'),canvas=pad&&pad.querySelector('canvas'),clear=pad&&pad.querySelector('[data-signature-pad-clear]'),hidden=document.querySelector('input[name="signature_specimen_camera"]');if(!open||!pad||!canvas||!hidden)return;var ctx=canvas.getContext('2d'),drawing=false;ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#102a43';function point(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}function start(e){drawing=true;canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);var p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault()}function move(e){if(!drawing)return;var p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault()}function end(e){if(!drawing)return;hidden.value=canvas.toDataURL('image/png');drawing=false;if(e&&canvas.releasePointerCapture)try{canvas.releasePointerCapture(e.pointerId)}catch(_){} }open.addEventListener('click',function(){pad.hidden=false});clear.addEventListener('click',function(){ctx.clearRect(0,0,canvas.width,canvas.height);hidden.value=''});canvas.addEventListener('pointerdown',start);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);});
-document.addEventListener('DOMContentLoaded',function(){var box=document.querySelector('[data-account-signature-pad]'),canvas=box&&box.querySelector('canvas'),hidden=box&&box.querySelector('[data-account-signature-input]'),clear=box&&box.querySelector('[data-account-signature-clear]');if(!box||!canvas||!hidden)return;var ctx=canvas.getContext('2d'),drawing=false;ctx.lineWidth=2;ctx.lineCap='round';ctx.strokeStyle='#102a43';function point(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}function end(){if(drawing)hidden.value=canvas.toDataURL('image/png');drawing=false}canvas.addEventListener('pointerdown',function(e){drawing=true;canvas.setPointerCapture&&canvas.setPointerCapture(e.pointerId);var p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault()});canvas.addEventListener('pointermove',function(e){if(!drawing)return;var p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault()});canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);clear&&clear.addEventListener('click',function(){ctx.clearRect(0,0,canvas.width,canvas.height);hidden.value=''})});
 document.querySelectorAll('[data-account-accordion]').forEach(function(card){var title=card.querySelector('[data-account-accordion-title]'),icon=card.querySelector('.account-accordion-icon');if(!title)return;title.addEventListener('click',function(){card.classList.toggle('is-collapsed');if(icon)icon.textContent=card.classList.contains('is-collapsed')?'+':'−';});});
 </script>
 {% endblock %}

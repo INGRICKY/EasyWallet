@@ -4,6 +4,7 @@
 {% block content %}
 
 <style>
+.signature-pad{max-width:100%;padding:12px;border:1px solid var(--border-soft,#ccc);border-radius:12px;background:#fff}.signature-pad canvas{display:block;width:100%;max-width:520px;height:auto;aspect-ratio:520/180;touch-action:none;cursor:crosshair;border:1px dashed #aeb8c4;border-radius:8px;background:#fff}
 .app-page-shell>.app-panel{border:1px solid var(--border-soft);border-radius:22px;box-shadow:0 18px 50px rgba(15,23,42,.08);overflow:hidden}.app-page-shell>.app-panel>.app-actions:first-child{padding:26px 30px;margin:0!important;border-bottom:1px solid var(--border-soft);background:linear-gradient(135deg,rgba(var(--brand-primary-rgb),.12),transparent 65%)}#strictClientForm{padding:30px;gap:18px}#strictClientForm>.field-group{padding:16px;border:1px solid var(--border-soft);border-radius:14px;background:rgba(var(--brand-primary-rgb),.025)}#strictClientForm>.field-group:focus-within{border-color:var(--brand-primary);box-shadow:0 0 0 3px rgba(var(--brand-primary-rgb),.10)}#strictClientForm label{font-weight:750;color:var(--heading-color)}#strictClientForm .form-control{min-height:46px;border-radius:10px}.form-stepper{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--border-soft)}.form-stepper button{border:0;border-radius:999px;padding:8px 14px;background:var(--border-soft);font-weight:700}.form-stepper button.active{background:var(--brand-primary);color:#fff}.form-step-actions{grid-column:1/-1;display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-soft)}
 .smart-scan-frame{position:relative;max-width:520px;border-radius:16px;overflow:hidden;background:#111}.smart-scan-frame video{display:block;width:100%;aspect-ratio:1.586/1;object-fit:cover}.scan-corner{position:absolute;width:34px;height:34px;border-color:var(--app-primary,#c89112);border-style:solid;pointer-events:none}.scan-corner.tl{left:12px;top:12px;border-width:3px 0 0 3px}.scan-corner.tr{right:12px;top:12px;border-width:3px 3px 0 0}.scan-corner.bl{left:12px;bottom:12px;border-width:0 0 3px 3px}.scan-corner.br{right:12px;bottom:12px;border-width:0 3px 3px 0}.document-scan-status{display:block;margin-top:8px}.document-scan-field.scan-ready .smart-scan-frame{box-shadow:0 0 0 3px rgba(46,125,50,.28)}
 .ocr-panel{margin-top:12px;padding:12px;border:1px solid var(--app-border,#ddd);border-radius:12px;background:var(--app-surface,#fff)}.ocr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ocr-value{font-weight:600;overflow-wrap:anywhere}@media(max-width:600px){.ocr-grid{grid-template-columns:1fr}}
@@ -86,8 +87,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const step=document.getElementById('bioStep');
   btn.addEventListener('click', async()=>{
     try{
-      if(!window.isSecureContext && location.hostname==='127.0.0.1'){location.href=location.href.replace('//127.0.0.1','//localhost');return;}
-      if(!window.isSecureContext){throw new Error('Biometrie mande HTTPS oswa http://127.0.0.1/localhost. Ouvri paj la sou URL tunnel HTTPS la.');}
+      if(!window.isSecureContext || (location.protocol==='http:' && location.hostname!=='localhost' && !location.hostname.endsWith('.localhost'))){throw new Error('Biométrie : utilisez HTTPS sur le réseau ou http://localhost sur ce PC. Une adresse IP en HTTP ne convient pas.');}
       if(!window.PublicKeyCredential || !navigator.credentials){throw new Error('Biometrie WebAuthn non disponible sur cet appareil.');}
       btn.disabled=true; st.className='biometric-status is-working'; st.textContent='Vérification biométrique en cours…';
       const csrf=document.querySelector('#biometricCsrfForm [name=csrfmiddlewaretoken]').value;
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       if(!c) throw new Error('Aucune donnée biométrique reçue. Opération annulée.');
       const registrationPayload={id:c.id,rawId:bufToB64u(c.rawId),type:c.type,response:{clientDataJSON:bufToB64u(c.response.clientDataJSON),attestationObject:bufToB64u(c.response.attestationObject)},clientExtensionResults:c.getClientExtensionResults?c.getClientExtensionResults():{}};
       r=await fetch('{% url "client_biometric_complete" created_client.id %}',{method:'POST',credentials:'same-origin',headers:{'X-CSRFToken':csrf,'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},body:JSON.stringify(registrationPayload)});
-      const done=await r.json(); if(!r.ok)throw new Error(done.error||'Enregistrement biométrique impossible.');
+      const done=await r.json(); if(!r.ok || !done.ok || !done.activated)throw new Error(done.error||'Enregistrement biométrique impossible.');
       st.className='biometric-status is-success'; st.textContent='Empreinte enregistrée. Identité vérifiée et compte activé.';
       step.classList.remove('is-current'); step.classList.add('is-complete'); step.querySelector('small').textContent='Enregistrée avec succès';
       btn.hidden=true; finish.hidden=false;
